@@ -1,0 +1,12 @@
+[package]
+name = "lang-regex"
+version = "0.1.0"
+edition = "2024"
+
+[[bin]]
+name = "lang-regex"
+path = "main.rs"
+
+[dependencies]
+lib = { path = "../../lib/rust" }
+regex = "1.13.2"

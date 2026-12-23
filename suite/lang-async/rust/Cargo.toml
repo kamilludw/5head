@@ -1,0 +1,12 @@
+[package]
+name = "lang-async"
+version = "0.1.0"
+edition = "2024"
+
+[[bin]]
+name = "lang-async"
+path = "main.rs"
+
+[dependencies]
+lib = { path = "../../lib/rust" }
+tokio = { version = "1.55.0", features = ["rt", "sync", "macros"] }
