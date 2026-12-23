@@ -22,3 +22,11 @@ An exchange that asks several DSPs for a price and must answer in time. `DSPS` i
 ## tiny
 
 A session store, the kind of service nobody wants to spend 100 MB on. `PUT /kv/:key` with a JSON object `{value}` (a string) stores it and answers 200 `{key,version}`, the version counting that key's writes from 1. `GET /kv/:key` answers 200 `{key,value,version}` or 404.
+
+## Bun's own library
+
+`<service>/bun/main.ts` uses `Bun.serve` directly, without the adapter: `routes` with typed `params`, a fixed `Response` for `/healthz`, the `error` hook and `req.json()`.
+
+- `bid` shares its core with the others, as it already calls nothing but `fetch`, `AbortSignal.timeout` and `JSON`.
+- `push` writes events to `type: 'direct'` streams.
+- `tiny` stores `/kv/a%20b` under `a b`, as Go does: the router decodes parameters. The shared TypeScript core keeps `a%20b`.

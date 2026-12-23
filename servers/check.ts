@@ -1,6 +1,7 @@
 // Runs every variant of the three services against the same calls and compares the answers with the spec.
 // Usage, inside the 5head image: bun servers/check.ts
-const VARIANTS = ['node', 'bun', 'bun-aot', 'go', 'rust']
+import { VARIANTS, type Variant } from '../suite/variants.ts'
+
 const PORT = 8080
 const base = `http://127.0.0.1:${PORT}`
 let failures = 0
@@ -17,9 +18,9 @@ async function call(method: string, path: string, body?: string): Promise<[numbe
   return [res.status, await res.text()]
 }
 
-async function withServer(service: string, variant: string, env: Record<string, string>, test: (label: string) => Promise<void>) {
+async function withServer(service: string, variant: Variant, env: Record<string, string>, test: (label: string) => Promise<void>) {
   const out = `/repo/out/servers/${service}`
-  const command = variant === 'node' ? ['node', `${out}/node.mjs`] : variant === 'bun' ? ['bun', `${out}/bun.js`] : [`${out}/${variant}`]
+  const command = variant === 'node' ? ['node', `${out}/node.mjs`] : variant === 'bun' || variant === 'bun-std' ? ['bun', `${out}/${variant}.js`] : [`${out}/${variant}`]
   const server = Bun.spawn(command, { env: { ...process.env, PORT: String(PORT), ...env }, stdout: 'inherit', stderr: 'inherit' })
   try {
     while (!(await fetch(`${base}/healthz`).then((r) => r.ok, () => false))) await Bun.sleep(5)

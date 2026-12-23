@@ -193,7 +193,8 @@ async function statements(t: Target): Promise<Map<string, number>> {
   const rows = await t.db`SELECT query, sum(calls)::int AS calls FROM pg_stat_statements s JOIN pg_database d ON d.oid = s.dbid
     WHERE d.datname = current_database() AND query NOT LIKE '%pg_stat_statements%' AND query NOT LIKE '%md5(%' GROUP BY query`
   // The drivers spell transaction control differently: `start transaction`, `BEGIN ISOLATION LEVEL ...`, `commit`.
-  const normal = (q: string) => /^(begin|start transaction|commit|rollback)\b/i.exec(q)?.[1]!.toUpperCase().replace('START TRANSACTION', 'BEGIN') ?? q
+  // Bun's SQL templates put a space of their own behind every parameter.
+  const normal = (q: string) => /^(begin|start transaction|commit|rollback)\b/i.exec(q)?.[1]!.toUpperCase().replace('START TRANSACTION', 'BEGIN') ?? q.replace(/(\$\d+) +/g, '$1')
   return new Map(rows.map((row: any) => [normal(row.query), row.calls]))
 }
 

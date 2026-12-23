@@ -83,3 +83,18 @@ for each path:
 ### Resolution
 
 Cancels open orders and refunds their escrow, pays 100 per winning contract, deletes the market's positions. Payouts are summed per user in the app. `paidUsers` counts users who got more than 0.
+
+## Bun's own library
+
+`bun/` is the same app written for Bun alone. It shares only `ts/src/{domain,config}.ts`, and has no npm package and no `node:` import.
+
+| `ts/src` | `bun/` |
+| --- | --- |
+| Route table and adapter | `routes` of `Bun.serve` with typed `params`, a fixed `Response` for `/healthz`, the `error` hook |
+| `sql.unsafe` with parameter arrays | `Bun.SQL` templates and `sql.begin` |
+| Row to object by hand | `transform: SQL.camel`; `.values()` for the CSV |
+| `ReadableStream` over a generator | The async generator is the body |
+| `createHmac`, `timingSafeEqual` of `node:crypto` | `Bun.CryptoHasher` with a key, the global `crypto.timingSafeEqual` |
+
+- Answers, statements and round trips are the same. A template puts a space of its own behind every parameter, which `conformance.ts` ignores.
+- Three `UPDATE`s stay `sql.unsafe`: their text has `$2` before `$1`, and a template numbers parameters in order of appearance.

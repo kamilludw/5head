@@ -1,17 +1,22 @@
 // Turns the raw results of one machine into its RESULTS.md, and into the dashboard's data.
 // Usage: [MACHINE=name] bun bench/report.ts
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
-import { type Variant, PROJECTS } from '../suite/variants.ts'
+import { type Project, type Variant, PROJECTS, VARIANTS } from '../suite/variants.ts'
 import { MACHINE, RESULTS, ROOT } from './machine.ts'
-
-const ALL: Variant[] = ['node', 'bun', 'bun-aot', 'go', 'rust']
-const HEADERS = ['Node', 'Bun JIT', 'bun compile', 'Go', 'Rust']
 
 type Row = Record<string, any>
 const load = (name: string): Row[] => {
   const path = `${RESULTS}/${name}.json`
   return existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : []
 }
+
+const NAMES: Record<Variant, string> = {
+  node: 'Node', bun: 'Bun JIT', 'bun-aot': 'bun compile', 'bun-std': 'Bun JIT, own library', 'bun-std-aot': 'bun compile, own library', go: 'Go', rust: 'Rust',
+}
+const batchRows = load('batch')
+/** What has been measured so far. */
+const ALL = VARIANTS.filter((variant) => batchRows.some((row) => row.variant === variant))
+const HEADERS = ALL.map((variant) => NAMES[variant])
 
 function median(values: number[]): number {
   const sorted = values.toSorted((a, b) => a - b)
@@ -61,8 +66,21 @@ function byVariant(metric: string, rows: Row[], key: (row: Row) => string, value
 const steady = (row: Row) => median(row.iterationsMs.slice(row.iterationsMs.length >> 1))
 const cpu = (row: Row) => row.userMs + row.sysMs
 
+/** What Bun's own library changes, and how much two runs of the same code differ. */
+function stdSection(value: (id: string, variant: Variant, of: (row: Row) => number) => number): void {
+  const pairs = [['bun', 'bun-std'], ['bun-aot', 'bun-std-aot']] as const
+  const ratio = (id: string, [before, after]: (typeof pairs)[number]) => value(id, after, steady) / value(id, before, steady)
+  const measured = PROJECTS.filter((p) => pairs.every((pair) => Number.isFinite(ratio(p.id, pair))))
+  const [changed, unchanged] = [measured.filter((p) => p.std !== undefined), measured.filter((p) => p.std === undefined)]
+  if (changed.length === 0 || unchanged.length === 0) return
+  const differences = unchanged.flatMap((p) => pairs.map((pair) => Math.abs(ratio(p.id, pair) - 1)))
+  section("Bun's own library", `Steady iteration in ms, before and after replacing packages and hand-written code. The other ${unchanged.length} projects have nothing to replace and run the same code twice; those pairs differ by ${(median(differences) * 100).toFixed(1)}% in the median and ${(Math.max(...differences) * 100).toFixed(0)}% at most.`,
+    table(['Project', 'Uses', 'Result', NAMES.bun, NAMES['bun-std'], 'Ratio', NAMES['bun-aot'], NAMES['bun-std-aot'], 'Ratio'],
+      changed.map((p) => [p.id, p.std!.uses, p.std!.answer === 'same' ? 'the same' : 'its own', ...pairs.flatMap((pair) => [...pair.map((variant) => show(value(p.id, variant, steady))), show(ratio(p.id, pair))])])))
+}
+
 function batchSections(): void {
-  const rows = load('batch')
+  const rows = batchRows
   if (rows.length === 0) return
   const cli = new Set(PROJECTS.filter((p) => p.kind === 'cli').map((p) => p.id))
   const timed = rows.filter((row) => !cli.has(row.project))
@@ -79,11 +97,16 @@ function batchSections(): void {
     ['Whole run, CPU', cpu],
     ['Peak memory', (row) => row.maxRssKb],
   ]
-  const shared = PROJECTS.map((p) => p.id).filter((id) => ALL.every((variant) => Number.isFinite(value(id, variant, steady))))
-  const ratios = (base: Variant) =>
-    table([`Geometric mean over ${shared.length} projects, ${base === 'rust' ? 'Rust' : base === 'go' ? 'Go' : 'Bun JIT'} = 1`, ...HEADERS],
-      metrics.map(([name, of]) => [name, ...ALL.map((variant) => show(geomean(shared.map((id) => value(id, variant, of) / value(id, base, of)))))]))
-  section('Batch projects: summary', 'Lower is better.', ratios('rust'), ratios('go'))
+  const complete = PROJECTS.filter((p) => ALL.every((variant) => Number.isFinite(value(p.id, variant, steady))))
+  const ratios = (projects: Project[], base: Variant) =>
+    table([`Geometric mean over ${projects.length} projects, ${NAMES[base]} = 1`, ...HEADERS],
+      metrics.map(([name, of]) => [name, ...ALL.map((variant) => show(geomean(projects.map((p) => value(p.id, variant, of) / value(p.id, base, of)))))]))
+  // Until the std variants are measured, the projects they turn native are projects like the others.
+  const native = ALL.includes('bun-std') ? complete.filter((p) => p.std?.native) : []
+  const written = complete.filter((p) => !native.includes(p))
+  section('Batch projects: summary', 'Lower is better.', ratios(written, 'rust'), ratios(written, 'go'),
+    ...(native.length === 0 ? [] : [`Not in those: ${native.length} projects where Bun's own library does most of the work, in native code.`, ratios(native, 'rust')]))
+  if (ALL.includes('bun-std')) stdSection(value)
 
   section('Batch projects: steady state', 'Median time of one iteration over the second half of the run, in ms.', table(['Project', ...HEADERS], byVariant('Project', timed, project, steady, 'low')))
   section('Batch projects: first iteration', 'What the first unit of work costs in a fresh process, in ms.', table(['Project', ...HEADERS], byVariant('Project', timed, project, (row) => row.iterationsMs[0], 'low')))
@@ -95,7 +118,9 @@ function batchSections(): void {
 
   const noisy = [...new Set(timed.map(project))].flatMap((id) => ALL.map((variant) => ({ id, variant, values: timed.filter((r) => r.project === id && r.variant === variant).map(steady) })))
     .filter(({ values }) => values.length > 2 && spread(values) > 0.08)
-  section('Noise', noisy.length === 0 ? 'No batch result varies by more than 8% between repetitions.' : `Batch results whose repetitions differ by more than 8%: ${noisy.map((n) => `${n.id}/${n.variant} (${(spread(n.values) * 100).toFixed(0)}%)`).join(', ')}.`)
+  const outside = rows.map((row) => row.outside).filter((cores) => cores !== undefined)
+  const calm = outside.length === 0 ? [] : [`Other programs on the Mac kept ${median(outside).toFixed(1)} cores busy during the median measurement, ${Math.max(...outside).toFixed(1)} at most.`]
+  section('Noise', ...calm, noisy.length === 0 ? 'No batch result varies by more than 8% between repetitions.' : `Batch results whose repetitions differ by more than 8%: ${noisy.map((n) => `${n.id}/${n.variant} (${(spread(n.values) * 100).toFixed(0)}%)`).join(', ')}.`)
 }
 
 function coldStartSection(): void {
@@ -185,6 +210,8 @@ function densitySection(): void {
     table(['Idle CPU, ms per second', ...HEADERS], byVariant('Idle CPU, ms per second', rows, setup, (row) => row.idleCpuMsPerSecond, 'low')))
 }
 
+const EXECUTABLE = ALL.filter((variant) => variant !== 'node' && variant !== 'bun' && variant !== 'bun-std')
+
 function sizeSection(): void {
   const lines = (directory: string, extension: string): number => {
     if (!existsSync(directory)) return 0
@@ -199,7 +226,7 @@ function sizeSection(): void {
       ['suite, without the lib', ...([['ts', '.ts'], ['go', '.go'], ['rust', '.rs']] as const).map(([dir, ext]) => show(suite.reduce((sum, id) => sum + lines(`${ROOT}/suite/${id}/${dir}`, ext), 0)))],
       ['exchange', show(lines(`${ROOT}/exchange/ts/src`, '.ts')), show(lines(`${ROOT}/exchange/go`, '.go')), show(lines(`${ROOT}/exchange/rust/src`, '.rs'))],
     ]),
-    table(['Executable, MB', 'bun compile', 'Go', 'Rust'], ['exchange', 'servers/bid', 'servers/tiny', 'inv-filter'].map((id) => [id, ...['bun-aot', 'go', 'rust'].map((v) => size(`${ROOT}/out/${id}/${v}`))])))
+    table(['Executable, MB', ...EXECUTABLE.map((variant) => NAMES[variant])], ['exchange', 'servers/bid', 'servers/tiny', 'inv-filter'].map((id) => [id, ...EXECUTABLE.map((variant) => size(`${ROOT}/out/${id}/${variant}`))])))
 }
 
 batchSections()
@@ -233,10 +260,10 @@ function dashboard(): void {
     return existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : undefined
   }
   const status = (outcome: Row | undefined) => (outcome === undefined ? 'Being built' : outcome.ok ? 'Same answer' : 'Fails its check')
-  const none: Numbers = { node: null, bun: null, 'bun-aot': null, go: null, rust: null }
+  const none = Object.fromEntries(VARIANTS.map((variant) => [variant, null])) as Numbers
   const numbers = (section: string, metric: string, item: string): Numbers | undefined => {
     const found = measures.find((m) => m.section === section && m.metric === metric && m.item === item)
-    return found && (Object.fromEntries(ALL.map((variant) => [variant, found[variant]])) as Numbers)
+    return found && ({ ...none, ...Object.fromEntries(ALL.map((variant) => [variant, found[variant]])) } as Numbers)
   }
   /** Fewer than three repetitions is a trial of the driver, not a benchmark. */
   const benchmarked = (file: string) => new Set(load(file).map((row) => row.rep)).size >= 3
@@ -246,14 +273,14 @@ function dashboard(): void {
     ...services.map(({ from, check: name, ...rest }) => {
       const found = numbers(...from)
       const basis = found === undefined ? 'None yet' : benchmarked(FILES[rest.id.split('-')[0]!]!) ? 'Benchmark' : 'Trial'
-      return { ...rest, status: status(check(name)), basis, ...(found ?? none) }
+      return { ...rest, uses: null, native: false, status: status(check(name)), basis, ...(found ?? none) }
     }),
-    ...PROJECTS.filter((p) => p.id !== 'lib-check').map(({ id, title, kind }) => {
+    ...PROJECTS.filter((p) => p.id !== 'lib-check').map(({ id, title, kind, std }) => {
       const outcome = check(id)
       const found = numbers(...((kind === 'cli' ? ['Command-line tools', 'Wall ms', id] : ['Batch projects: steady state', 'Project', id]) as [string, string, string]))
       const trial = outcome?.ok ? { ...none, ...outcome.ms } : none
       return {
-        id, area: AREAS[id.split('-')[0]!]!, title, measure: kind === 'cli' ? 'ms, start to exit' : 'ms per round',
+        id, area: AREAS[id.split('-')[0]!]!, title, uses: std?.uses ?? null, native: std?.native ?? false, measure: kind === 'cli' ? 'ms, start to exit' : 'ms per round',
         status: status(outcome), basis: found && benchmarked('batch') ? 'Benchmark' : trial.rust !== null || trial.node !== null ? 'Trial' : 'None yet', ...(found ?? trial),
       }
     }),

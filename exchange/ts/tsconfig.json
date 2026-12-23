@@ -1,6 +1,7 @@
 {
   "compilerOptions": {
     "target": "ESNext",
+    "lib": ["ESNext"],
     "module": "Preserve",
     "moduleResolution": "bundler",
     "allowImportingTsExtensions": true,
@@ -12,5 +13,5 @@
     "noEmit": true,
     "types": ["node", "bun"]
   },
-  "include": ["src", "../spec/*.ts"]
+  "include": ["src", "../bun", "../spec/*.ts"]
 }

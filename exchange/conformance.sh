@@ -1,14 +1,14 @@
 #!/bin/sh
-# Starts all five variants, each on its own clone of the seed, and runs spec/conformance.ts against them.
+# Starts all variants, each on its own clone of the seed, and runs spec/conformance.ts against them.
 set -e
 cd "$(dirname "$0")/.."
 targets=
-for v in node bun bun-aot go rust; do
+for v in node bun bun-aot bun-std bun-std-aot go rust; do
   db=conf_$(echo $v | tr - _)
   docker exec 5head-db psql -q -U postgres -c "DROP DATABASE IF EXISTS $db WITH (FORCE)" -c "CREATE DATABASE $db TEMPLATE seed"
   case $v in
     node) cmd='node out/exchange/node.mjs' ;;
-    bun) cmd='bun out/exchange/bun.js' ;;
+    bun|bun-std) cmd="bun out/exchange/$v.js" ;;
     *) cmd="out/exchange/$v" ;;
   esac
   docker rm -f 5head-x-$v >/dev/null 2>&1 || true
@@ -18,7 +18,7 @@ for v in node bun bun-aot go rust; do
 done
 sleep 1
 docker run --rm --network 5head -v "$PWD:/repo:ro" 5head bun exchange/spec/conformance.ts $targets && ok=0 || ok=1
-for v in node bun bun-aot go rust; do
+for v in node bun bun-aot bun-std bun-std-aot go rust; do
   docker logs 5head-x-$v 2>&1 | head -5 | sed "s/^/[$v] /"
   docker rm -f 5head-x-$v >/dev/null
 done
