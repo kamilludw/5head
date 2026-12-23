@@ -1,0 +1,11 @@
+[package]
+name = "bin-sha256"
+version = "0.1.0"
+edition = "2024"
+
+[[bin]]
+name = "bin-sha256"
+path = "main.rs"
+
+[dependencies]
+lib = { path = "../../lib/rust" }
