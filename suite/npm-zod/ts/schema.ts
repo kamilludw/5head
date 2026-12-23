@@ -1,10 +1,7 @@
 import { z } from 'zod'
+import { COUNTRIES, VENUES, WEEKDAYS } from './codes.ts'
 
 const DAY_MS = 86_400_000
-
-export const COUNTRIES = ['BE', 'DK', 'FI', 'GB', 'NL', 'NO', 'PL', 'SE'] as const
-export const VENUES = ['airport', 'cinema', 'gym', 'mall', 'metro', 'pub', 'retail', 'street'] as const
-export const WEEKDAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const
 
 const Name = z.string().trim().min(3).max(60)
 

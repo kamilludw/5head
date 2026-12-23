@@ -20,3 +20,7 @@ LZ77 compression in the LZ4 block format, and decompression, of 4 MiB of log tex
 Go and Rust copy literals with `append` and `extend_from_slice`; TypeScript has no cheap copy for a few bytes, so it uses a loop there, as codecs in JavaScript do.
 
 Hash, per block: its compressed size; when `i % 8 == 7`, every compressed byte and then their number.
+
+## Bun's own library
+
+Bun has no LZ4. `Bun.zstdCompressSync` and `Bun.zstdDecompressSync` take its place, at level 1: the fastest that Bun documents, and like the code above it looks up one hash table and takes the match it finds there. Zstandard then also codes literals and lengths with an entropy coder, so it does more, and its output is a good deal smaller. Same blocks, same round trip, same comparison (`Buffer.equals`); the compressed bytes and sizes, and so the checksum, are its own.

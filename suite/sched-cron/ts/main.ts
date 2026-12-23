@@ -1,4 +1,5 @@
 import { Hash, Rng, run } from '../../lib/ts/bench.ts'
+import { FIELDS, drawExpression } from './expressions.ts'
 
 const EXPRESSIONS = 6_000
 const INSTANTS = 6
@@ -6,19 +7,6 @@ const FIRES = 5
 const LAST_INSTANT = 60_000_000
 const SEARCH_YEARS = 10
 const MINUTES_PER_DAY = 1440
-const DAMAGE = '?x-/,*9 '
-
-type Field = { min: number; max: number; names: string[] }
-
-const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC']
-const WEEKDAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT']
-const FIELDS: Field[] = [
-  { min: 0, max: 59, names: [] },
-  { min: 0, max: 23, names: [] },
-  { min: 1, max: 31, names: [] },
-  { min: 1, max: 12, names: MONTHS },
-  { min: 0, max: 7, names: WEEKDAYS },
-]
 
 /** The day number of a date. Years start in March here, which puts the leap day last. */
 function daysFromCivil(year: number, month: number, day: number): number {
@@ -189,35 +177,6 @@ function nextFire(schedule: Schedule, after: number): number | undefined {
   if (day === undefined) return undefined
   if (day === today && time !== undefined) return day * MINUTES_PER_DAY + time
   return day * MINUTES_PER_DAY + schedule.hours[0]! * 60 + schedule.minutes[0]!
-}
-
-function drawField(rng: Rng, { min, max, names }: Field): string {
-  const kind = rng.below(8)
-  const named = rng.below(2) === 0
-  const drawValue = () => min + rng.below(max - min + 1)
-  const write = (value: number) => (named ? names[value - min] : undefined) ?? String(value)
-  if (kind < 3) return '*'
-  if (kind === 3) return `*/${2 + rng.below(14)}`
-  if (kind === 4) return `${write(drawValue())}/${2 + rng.below(6)}`
-  const items = Array.from({ length: 1 + rng.below(3) }, () => {
-    const shape = rng.below(4)
-    const a = drawValue()
-    if (shape < 2) return write(a)
-    const b = drawValue()
-    const range = `${write(Math.min(a, b))}-${write(Math.max(a, b))}`
-    return shape === 2 ? range : `${range}/${2 + rng.below(6)}`
-  })
-  return items.join(',')
-}
-
-function drawExpression(rng: Rng): string {
-  let text = FIELDS.map((field) => drawField(rng, field)).join(' ')
-  if (rng.below(4) === 0) text = text.toLowerCase()
-  if (rng.below(12) === 0) {
-    const at = rng.below(text.length)
-    text = text.slice(0, at) + DAMAGE[rng.below(DAMAGE.length)]! + text.slice(at + 1)
-  }
-  return text
 }
 
 function hashFires(hash: Hash, rng: Rng, schedule: Schedule): void {

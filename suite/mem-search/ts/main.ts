@@ -1,13 +1,9 @@
 import { Hash, Rng, run } from '../../lib/ts/bench.ts'
 import { ln } from '../../lib/ts/math.ts'
+import { LIVE, TEXTS, makeText, makeWords } from './texts.ts'
 
-const WORDS = 20_000
-const TEXTS = 30_000
-const LIVE = 20_000
 const K1 = 1.2
 const B = 0.75
-const SYLLABLES = ['ba', 'cor', 'den', 'el', 'fi', 'gra', 'hu', 'in', 'jo', 'kel', 'li', 'mon', 'ne', 'or', 'pa', 'qui', 'ra', 'sto', 'ti', 'ul', 'ver', 'wa', 'xe', 'zo']
-const SEPARATORS = [' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ', ', '. ', '-']
 
 type Posting = { doc: number; count: number }
 type Result = { doc: number; score: number }
@@ -152,25 +148,6 @@ function findPosting(list: Posting[], doc: number): number {
     else high = mid
   }
   return low
-}
-
-function makeWords(rng: Rng): string[] {
-  return Array.from({ length: WORDS }, () => {
-    let word = ''
-    for (let n = 2 + rng.below(3); n > 0; n--) word += SYLLABLES[rng.below(24)]!
-    return word
-  })
-}
-
-function makeText(rng: Rng, words: string[], count: number): string {
-  let text = ''
-  for (let n = 0; n < count; n++) {
-    const u = rng.float()
-    const word = words[Math.floor(u * u * u * WORDS)]!
-    text += rng.below(8) === 0 ? word[0]!.toUpperCase() + word.slice(1) : word
-    if (n < count - 1) text += SEPARATORS[rng.below(16)]!
-  }
-  return text
 }
 
 const words = makeWords(new Rng(1))

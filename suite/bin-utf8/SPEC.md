@@ -15,3 +15,12 @@ UTF-8 by hand on byte arrays: validate and decode damaged text, count kinds of c
   4. Read that back and write it as UTF-8. It is well-formed, so a unit in `d800..dbff` always has its partner.
 - Every array is allocated once, for the longest result there could be: a code point per byte, 4 bytes per code point, 3 bytes per UTF-16 unit.
 - Hash: the number of replacements, the 11 counts, the number of UTF-16 bytes, then the UTF-8 text: its number of bytes; when `i % 8 == 7`, every byte and then their number.
+
+## Bun's own library
+
+1. A `TextDecoder` turns the bytes into a string. It replaces bad input by the same rule. With `ignoreBOM`, or it would drop a U+FEFF at the start.
+2. The classes are counted over the code points of the string, by the same function.
+3. `Buffer.from(text, 'utf16le')`.
+4. `toString('utf16le')`, and `Buffer.from` that string as UTF-8.
+
+The decoder does not say how many sequences it replaced. That is the number of U+FFFD in the string less those that were in the input already, which `Buffer.indexOf` finds. Same results.

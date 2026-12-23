@@ -19,3 +19,7 @@ An HTML template engine written by hand, rendering dynamic creatives for many sc
 - One iteration, with `Rng(i)`: parse the templates; build one feed of nested lists and maps for each of the 12 countries (see `makeFeed` for the order of the draws); then render 4000 creatives. Creative `n` is template `n % 5` for screen `below(5000)`, with the scopes feed of the screen's country, then `{screen: {…}}`.
 - The parser is a recursive descent over the source; the renderer walks the tree and appends to one string per creative. Escaping copies the runs between special characters.
 - Hash, per creative, encoded as it would go to the player: its number of bytes in UTF-8; when `i % 8 == 7`, every byte and then their number.
+
+## Bun's own library
+
+`Bun.escapeHTML` in place of the escaping written by hand. It writes `&#x27;` for an apostrophe, one byte more than `&#39;`. Nothing else differs, and Bun has nothing for the rest of the engine.

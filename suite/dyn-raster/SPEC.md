@@ -13,3 +13,7 @@ A canvas is a buffer of RGBA bytes, row by row. All pixel arithmetic is on integ
 - **Checksums**: the image as PNG scanlines (a filter byte 0, then the row's pixels), over which run Adler-32, reduced after every scanline, and CRC-32 with a table of 256 entries.
 
 One iteration draws the scene of `makeScene` from `Rng(i)`, with texts from `makePool(1000, 1)`: gradient, 16 translucent circles, a headline with a hard shadow, three product cards (drop shadow, card, texts, round badge) and a footer. Hash: the two checksums.
+
+## Bun's own library
+
+`Bun.hash.adler32` and `Bun.hash.crc32` in place of the loops and the table written by hand. The result is the same. `Bun.Image` is no help with the shrinking: it takes an encoded image and gives back an encoded one, never pixels, and its bilinear filter gives other values.

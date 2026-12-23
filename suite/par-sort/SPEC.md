@@ -8,3 +8,7 @@ Sorts and aggregates play records on 4 threads, then merges the parts. The recor
 - The main thread merges the four sorted blocks, taking the first of the four heads by the same order each time, and adds up the four maps.
 - Threads: exactly 4. TypeScript keeps 4 workers for the whole run and sends blocks and results with `postMessage`, which makes a structured clone. Go starts 4 goroutines per iteration, Rust 4 scoped threads; both sort references to the records. Starting the JavaScript workers is part of setup.
 - Hash, on the main thread: the id of every record in merged order, the screen and campaign of the first 1,000, then name, plays, impressions and revenue per campaign, by name.
+
+## Bun's own library
+
+The web's `Worker` in place of `node:worker_threads`. The rest is the same code.

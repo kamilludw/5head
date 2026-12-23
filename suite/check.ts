@@ -1,7 +1,7 @@
 // Type checks, lints, builds and runs projects in every variant, and compares what they print.
 // Usage, inside the 5head image: bun suite/check.ts [--no-run] [id ...]
 import { existsSync, mkdirSync } from 'node:fs'
-import { type Project, type Variant, commandOf, findProjects, variantsOf } from './variants.ts'
+import { type Project, type Variant, commandOf, findProjects, isStd, variantsOf } from './variants.ts'
 
 const SUITE = '/repo/suite'
 const flags = process.argv.slice(2).filter((arg) => arg.startsWith('--'))
@@ -14,18 +14,35 @@ async function sh(command: string[], cwd = SUITE): Promise<string> {
   return stdout
 }
 
+const transpiler = new Bun.Transpiler({ loader: 'ts' })
+
+/** Bun's own library means no packages and no `node:` modules, also not by way of a file in `ts/`. */
+async function assertOnlyBun(path: string, seen = new Set<string>()): Promise<void> {
+  if (seen.has(path)) return
+  seen.add(path)
+  for (const { path: imported } of transpiler.scanImports(await Bun.file(path).text())) {
+    if (imported === 'bun' || imported.startsWith('bun:')) continue
+    if (!imported.startsWith('.')) throw new Error(`${path} imports ${imported}`)
+    await assertOnlyBun(Bun.resolveSync(imported, path.slice(0, path.lastIndexOf('/'))), seen)
+  }
+}
+
 async function build(project: Project): Promise<void> {
   const { id } = project
   const out = `/repo/out/${id}`
   mkdirSync(out, { recursive: true })
-  const entries = [`${id}/ts/main.ts`, `${id}/ts/worker.ts`].filter((path) => existsSync(`${SUITE}/${path}`))
-  const bundle = (target: string, dir: string) =>
-    sh(['bun', 'build', ...entries, `--target=${target}`, '--minify', `--root=${id}/ts`, `--outdir=${out}/${dir}`])
+  const entriesIn = (source: string) => [`${id}/${source}/main.ts`, `${id}/${source}/worker.ts`].filter((path) => existsSync(`${SUITE}/${path}`))
+  const bundle = (source: string, target: string, dir: string) =>
+    sh(['bun', 'build', ...entriesIn(source), `--target=${target}`, '--minify', `--root=${id}/${source}`, `--outdir=${out}/${dir}`])
+  const std = project.std === undefined ? 'ts' : 'bun'
+  if (std === 'bun') for (const entry of entriesIn('bun')) await assertOnlyBun(`${SUITE}/${entry}`)
   const steps = [
-    sh(['bun', 'check', ...entries]),
-    bundle('node', 'node'),
-    bundle('bun', 'bun'),
-    sh(['bun', 'compile', ...entries, `--outfile=${out}/bun-aot`]),
+    sh(['bun', 'check', ...new Set([...entriesIn('ts'), ...entriesIn(std)])]),
+    bundle('ts', 'node', 'node'),
+    bundle('ts', 'bun', 'bun'),
+    bundle(std, 'bun', 'bun-std'),
+    sh(['bun', 'compile', ...entriesIn('ts'), `--outfile=${out}/bun-aot`]),
+    sh(['bun', 'compile', ...entriesIn(std), `--outfile=${out}/bun-std-aot`]),
   ]
   if (project.kind !== 'js-only') {
     steps.push(
@@ -62,6 +79,13 @@ async function runOne(project: Project, variant: Variant): Promise<Result> {
   return { variant, answer: checksum, ms, note }
 }
 
+/** All agree, except that the two std variants may have an answer of their own where the project says so. */
+function agree(project: Project, results: Result[]): boolean {
+  const answers = (some: Result[]) => new Set(some.map((r) => r.answer)).size
+  if (project.std?.answer !== 'own') return answers(results) === 1
+  return answers(results.filter((r) => !isStd(r.variant))) === 1 && answers(results.filter((r) => isStd(r.variant))) === 1
+}
+
 /**
  * Leaves the outcome for bench/report.ts. The times come from one run on a machine that may be busy. A cli has none:
  * most of its time here goes to loading the executable through the macOS bind mount.
@@ -79,13 +103,13 @@ for (const project of projects) {
     if (flags.includes('--no-run')) continue
     const results: Result[] = []
     for (const variant of variantsOf(project)) results.push(await runOne(project, variant))
-    const same = results.every((r) => r.answer === results[0]!.answer)
+    const same = agree(project, results)
     failed ||= !same
     await save(project, same, results)
     console.log(`${same ? 'ok  ' : 'FAIL'} ${project.id}`)
     for (const r of results) {
       const answer = project.kind === 'cli' ? Bun.hash.crc32(r.answer).toString(16) : r.answer
-      console.log(`     ${r.variant.padEnd(8)} ${answer}  ${r.note}`)
+      console.log(`     ${r.variant.padEnd(11)} ${answer}  ${r.note}`)
     }
   } catch (error) {
     failed = true

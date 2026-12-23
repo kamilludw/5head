@@ -11,3 +11,12 @@ A full-text index that lives in memory: documents come and go, and queries want 
 - Setup: index documents 0 to 19,999.
 - One iteration, from `Rng(i + 10)`: 100 times, replace the document in slot `below(20,000)` by the next new one; then run 60 queries, each `makeText(rng, 3)`.
 - Hash: per query the number of results, then the document and score of each; at the end the number of terms and the total length.
+
+## Bun's own library
+
+`bun:sqlite`, in memory, with an FTS5 table in place of the index, the ranking and the heap.
+
+- The table is contentless (`content=''`, `contentless_delete=1`): the texts are in an array already, so it holds only the index. The tokeniser `ascii` gives the same tokens. The 100 replacements are one transaction, each a `DELETE` and an `INSERT` with the document number as `rowid`.
+- A query is its distinct terms, quoted and joined with `OR`, ordered by `bm25` and then by document number, ten at most.
+- The number of terms and the total length are not in the hash. The index above has them at hand; FTS5 would go through all of its index to count them, a quarter of the time, for nothing but the checksum. Counted once, they were the same.
+- The scores are FTS5's own, and so is the checksum. `k1` and `b` are the same, but `idf = ln((N - df + 0.5) / (df + 0.5))`, without the `1 +`, and at least 0.000001; and a better score is a lower one, below zero. In 720 queries 97% of the documents among the ten best were the same.

@@ -1,6 +1,6 @@
 import { eachDayOfInterval, getISOWeek, getISOWeekYear, isWeekend } from 'date-fns'
+import type { Campaign } from './campaign.ts'
 import { formatDay, parseDay } from './days.ts'
-import type { Campaign } from './state.ts'
 
 export type Week = { name: string; days: number; cents: number }
 

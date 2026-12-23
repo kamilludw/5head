@@ -21,3 +21,9 @@ Canonical Huffman coding of byte blocks: count, build the tree, assign codes, en
 - The decoder has a table of 4,096 entries, indexed by the next 12 bits, with symbol and length in 16 bits. Behind the end it reads zeros.
 
 Hash, per block: the 128 bytes of lengths, then the encoded size; when `i % 8 == 7`, every encoded byte and then their number instead of the size.
+
+## Bun's own library
+
+`Bun.deflateSync` with the strategy `Z_HUFFMAN_ONLY`, and `Bun.inflateSync`. DEFLATE normally looks for repeated strings first; with this strategy that step is left out, and what remains is the same work: count, build a tree, assign canonical codes, write bits, decode with a table. Same blocks, same round trip, same comparison (`Buffer.compare`).
+
+What differs is the format, so the checksum is its own: codes of up to 15 bits, a new set of codes after at most 24,576 bytes, and code lengths that are themselves compressed. There are no 128 bytes of lengths to hash; the hash takes the encoded size of each block, and its bytes when `i % 8 == 7`.

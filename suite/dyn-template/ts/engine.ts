@@ -161,20 +161,20 @@ class Renderer {
   }
 }
 
-function member(value: Value, name: string): Value | undefined {
+export function member(value: Value, name: string): Value | undefined {
   return typeof value === 'object' && !Array.isArray(value) ? value[name] : undefined
 }
 
-function isTrue(value: Value | undefined): boolean {
+export function isTrue(value: Value | undefined): boolean {
   if (Array.isArray(value)) return value.length > 0
   return value !== undefined && value !== false && value !== 0 && value !== ''
 }
 
-function textOf(value: Value): string {
+export function textOf(value: Value): string {
   return typeof value === 'object' ? '' : String(value)
 }
 
-function applyFilter(filter: Filter, value: Value): Value {
+export function applyFilter(filter: Filter, value: Value): Value {
   switch (filter.kind) {
     case 'upper':
       return textOf(value).toUpperCase()

@@ -8,3 +8,7 @@ Forecasts the next two weeks for every screen, on 4 threads that share one grid 
 - Per screen: fit the first 98 days of the window with each of six `(alpha, gamma)` and forecast the other 14; the lowest sum of absolute errors wins, the first one on a tie. Fit the whole window with the winner and forecast the 14 days after it, as `max(0, floor(x + 0.5))`.
 - Threads: exactly 4, each with a quarter of the screens in one block. TypeScript keeps 4 workers for the whole run, with history and results in shared memory, and only tells them the start day. Go starts 4 goroutines per iteration, Rust 4 scoped threads. Starting the JavaScript workers is part of setup.
 - Hash, on the main thread: every forecast, screen by screen, then the winning pair of every screen.
+
+## Bun's own library
+
+The web's `Worker` in place of `node:worker_threads`. It has no `workerData`, so the first message brings the shared arrays. The calculation is the same code.

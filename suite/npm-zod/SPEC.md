@@ -11,3 +11,9 @@ Zod 4 checks campaign documents and turns them into typed values. TypeScript onl
 An impossible date yields two issues: Zod still runs the refinement of the flight, and that fails as well.
 
 Where the work goes: Zod writes the reader of each object schema as JavaScript source and loads it with `new Function` on first use, code which `bun compile` interprets. Checks, unions, transforms and issues are ordinary code.
+
+## Bun's own library
+
+Bun has no schema validator, so plain TypeScript takes the place of Zod. `bun/part.ts` is a small class for a value in a document that knows its place and reports what is wrong with it; `bun/campaign.ts` has the types and reads them, field by field. The types are written by hand, as nothing derives them from a schema.
+
+For these documents the parsed values are the same, and so are the paths, codes and order of the issues; an impossible date yields two here as well.

@@ -1,12 +1,8 @@
 import { Hash, Rng, run } from '../../lib/ts/bench.ts'
+import { makeDocument, revise } from './documents.ts'
 
 const DOCUMENTS = 8
-const LINES = 3000
 const CONTEXT = 3
-const WORDS = [
-  'screen', 'loop', 'slot', 'region', 'street', 'floor', 'price', 'window', 'hour', 'day', 'list', 'map',
-  'when', 'then', 'else', 'return', 'set', 'get', 'from', 'to', 'count', 'limit', 'first', 'last',
-]
 
 /** The old lines from oldStart up to oldEnd give way to the new lines from newStart up to newEnd. */
 type Change = { oldStart: number; oldEnd: number; newStart: number; newEnd: number }
@@ -14,37 +10,6 @@ type Change = { oldStart: number; oldEnd: number; newStart: number; newEnd: numb
 const PREFIXES = { keep: ' ', drop: '-', add: '+' }
 type HunkLine = { kind: keyof typeof PREFIXES; text: string }
 type Hunk = { oldStart: number; oldCount: number; newStart: number; newCount: number; lines: HunkLine[] }
-
-function drawLine(rng: Rng): string {
-  const indent = '  '.repeat(rng.below(4))
-  const kind = rng.below(10)
-  if (kind === 0) return ''
-  if (kind === 1) return `${indent}}`
-  const words = Array.from({ length: 2 + rng.below(6) }, () => WORDS[rng.below(WORDS.length)]!)
-  return indent + words.join(' ')
-}
-
-function makeDocument(seed: number): string {
-  const rng = new Rng(seed)
-  return Array.from({ length: LINES }, () => drawLine(rng)).join('\n')
-}
-
-function revise(rng: Rng, text: string): string {
-  const lines = text.split('\n')
-  const revised: string[] = []
-  for (let at = 0; at < lines.length; at++) {
-    const fate = rng.below(100)
-    if (fate < 3) continue
-    if (fate === 9) {
-      at += rng.below(20)
-      continue
-    }
-    const fresh = fate < 9 ? 1 : fate === 10 ? 1 + rng.below(20) : 0
-    for (let n = 0; n < fresh; n++) revised.push(drawLine(rng))
-    if (fate >= 6) revised.push(lines[at]!)
-  }
-  return revised.join('\n')
-}
 
 /** Equal lines get equal numbers. */
 function numberLines(lines: string[], numbers: Map<string, number>): Int32Array {

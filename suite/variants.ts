@@ -1,6 +1,9 @@
 import projects from './projects.json'
 
-export type Variant = 'node' | 'bun' | 'bun-aot' | 'go' | 'rust'
+/** `bun-std` and `bun-std-aot` are Bun again, with its own library in place of packages and hand-written code. */
+export type Variant = 'node' | 'bun' | 'bun-aot' | 'bun-std' | 'bun-std-aot' | 'go' | 'rust'
+export const VARIANTS: Variant[] = ['node', 'bun', 'bun-aot', 'bun-std', 'bun-std-aot', 'go', 'rust']
+
 export type Project = {
   id: string
   title: string
@@ -11,19 +14,30 @@ export type Project = {
   args?: string[]
   /** Script that writes a cli's input. */
   prepare?: string
+  /** What `bun/` does differently from `ts/`. Without it Bun has nothing to offer here, and the std variants run `ts/`. */
+  std?: {
+    uses: string
+    /** `own` if the result is as valid as the others' but not the same. */
+    answer: 'same' | 'own'
+    /** Most of the timed work happens in Bun's native code. */
+    native: boolean
+  }
 }
 
 export const PROJECTS = projects as Project[]
 
 export function variantsOf(project: Project): Variant[] {
-  return project.kind === 'js-only' ? ['node', 'bun', 'bun-aot'] : ['node', 'bun', 'bun-aot', 'go', 'rust']
+  return project.kind === 'js-only' ? VARIANTS.filter((variant) => variant !== 'go' && variant !== 'rust') : VARIANTS
 }
+
+export const isStd = (variant: Variant) => variant === 'bun-std' || variant === 'bun-std-aot'
 
 export function commandOf(project: Project, variant: Variant): string[] {
   const out = `/repo/out/${project.id}`
   const args = project.args ?? [String(project.iterations ?? 1)]
   if (variant === 'node') return ['node', `${out}/node/main.js`, ...args]
   if (variant === 'bun') return ['bun', `${out}/bun/main.js`, ...args]
+  if (variant === 'bun-std') return ['bun', `${out}/bun-std/main.js`, ...args]
   return [`${out}/${variant}`, ...args]
 }
 

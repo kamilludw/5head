@@ -11,3 +11,11 @@ An editor for campaigns: `immer` turns changes to a draft into a new state with 
 Dates are UTC only. `days.ts` has a small subclass of `Date` whose getters and setters are the UTC ones; date-fns makes its results of the class it is given, so nothing reads the zone of the machine. No function is used that reads the clock or a locale.
 
 Where the work goes: Immer wraps every object that a change touches in a `Proxy`. date-fns makes a new `Date` in almost every call. Neither generates code.
+
+## Bun's own library
+
+No packages: `Temporal.PlainDate` in place of `date-fns`, and plain immutable updates in place of `immer`.
+
+- An action returns a new state that shares what it leaves alone with the old one (`bun/actions.ts`). `bun/patches.ts` compares two states, passing over all that they share, and lists the differences as patches; the inverse patches are the same comparison the other way round. It also applies patches, copying each object on the way once.
+- States and plans are the same after every step. So are the patches, except that merging flights gives a patch per field that changed, where Immer replaces the list. But they often come in another order, so the checksum is another one.
+- Nothing freezes the state.

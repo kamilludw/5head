@@ -11,3 +11,11 @@ What a small minifier does: `acorn` parses modules, `acorn-walk` visits their tr
 - Hash: per module how many names were changed, and the number of bytes of the output in UTF-8; when `i % 8 == 7`, every byte and then their number. Then both tables of counts, by name.
 
 Where the work goes: many small objects and property reads. The three packages dispatch on the type of a node through tables of functions, so call sites see many targets. None of them generates code.
+
+## Bun's own library
+
+`Bun.Transpiler` with `minify: { identifiers: true }` in place of all three packages: one call parses a module, gives short names and prints it. The option is missing from the types and the documentation of the transpiler. Dead code is left in, as in the original.
+
+Which names are short differs: imports, constants of the module that are not exported and private fields get one too, and the most frequent variables get theirs first. Exports keep their names, and the modules compute the same values.
+
+**This version does less.** Bun hands out no syntax tree, and `scan` lists only imports and exports, so there are no counts of nodes, calls and renamed variables. The hash has only the output, by the same rule as above.

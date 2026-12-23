@@ -22,3 +22,17 @@ Parse the cron expressions that start reports, creative syncs and screen restart
   - 5-7: `1 + below(3)` items. Each draws `shape = below(4)` and a value; 0 and 1 are that value alone, 2 and 3 draw a second one and give the range from the lower to the higher, 3 adds `/n`, `n = 2 + below(6)`.
 - After the five fields: `below(4) == 0` puts the text in lower case; `below(12) == 0` damages it, replacing the character at `below(length)` with the one at `below(8)` of `?x-/,*9 `. The result may still be valid.
 - Hash, per expression: the error's number and field, or every fire, and 0 where the search found none (which ends that question).
+
+## Bun's own library
+
+`Bun.cron.parse(expression, from, { tz: 'UTC' })` in place of the parser, the calendar and the search. It takes the text each time and gives one fire, so an expression is parsed again for every fire. One more call, before the instants are drawn, tells whether the expression is valid.
+
+Compared over 20,000 drawn expressions, Bun differs in these rules:
+
+- Only a plain `*` leaves a day field out of "either does". With `*/2` or `*,5` a day matches when either field does, where the original asks for both. This changes the fires of 2,647 expressions.
+- Fields may have several spaces between them, and spaces at either end: 16 expressions are valid here only.
+- A step above 127 is refused: 1 expression.
+- An error is a `TypeError` with a message, but no field. The hash gets -1 for it.
+- The search ends after 8 years, not 10. That changed nothing: by Bun's rule for days, an expression that fires at all does so within 8 years.
+
+Where the two disagree on whether an expression is valid, the draws after it differ too, and so does the rest of the iteration.

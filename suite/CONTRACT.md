@@ -1,6 +1,6 @@
 # Suite contract
 
-Each project is one program written three times: TypeScript (run by Node, Bun, and `bun compile`), Go and Rust. Equal checksums prove the three do the same work.
+Each project is one program written three times: TypeScript (run by Node, Bun, and `bun compile`), Go and Rust. Some have a fourth version for Bun's own library. Equal checksums prove the three do the same work.
 
 ## Files
 
@@ -11,6 +11,7 @@ suite/<id>/SPEC.md             what it does, the algorithm, and what each iterat
 suite/<id>/ts/main.ts
 suite/<id>/go/main.go
 suite/<id>/rust/{Cargo.toml,main.rs}
+suite/<id>/bun/main.ts         only where Bun's own library has something to offer
 ```
 
 ## Program shape
@@ -30,6 +31,16 @@ An iteration takes 10 to 50 ms in Rust; peak memory stays under 1 GB in every ru
 - TypeScript: real types and small classes or object literals; no `any`; validate or convert what comes from `JSON.parse`. Typed arrays where the data is a numeric grid or buffer, plain arrays of objects otherwise. No runtime-specific API (`Bun.*`, native addons): one source for all three JavaScript variants.
 - Go and Rust: standard library, plus serde/serde_json where JSON is involved. Two projects need what everyone uses because Rust's standard library has none: `lang-regex` the `regex` crate, `lang-async` tokio.
 - Never look at a benchmark result and then change only one language.
+
+## Bun's own library
+
+`bun-std` and `bun-std-aot` are the same programs as an experienced Bun developer would write them, who takes what is built into Bun before installing or writing anything.
+
+- `bun/` has no npm package and no `node:` import, neither itself nor through a file in `ts/`. `check.ts` makes sure of that. No `bun:ffi`, WebAssembly, `Bun.unsafe`, `bun:jsc` or runtime settings either.
+- `"std"` in `projects.json` says what it uses. A project without it has nothing that Bun could replace; the two variants then run `ts/` once more, which also shows how much two runs of the same code differ.
+- `"answer": "own"`: the built-in gives another valid result, such as a different escape or an equally short diff. The two variants must then agree with each other, and the SPEC says what differs.
+- `"native": true`: most of the timed work happens in Bun's native code. Those projects say little about the compiler, so the report keeps them out of the overall score.
+- A built-in stays, also where it is slower than the code it replaces.
 
 ## Determinism
 

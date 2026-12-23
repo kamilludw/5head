@@ -12,3 +12,7 @@ How the heat of the screens spreads through a wall: diffusion on a grid of doubl
   - Go starts 4 goroutines per phase and waits for them with a `sync.WaitGroup`.
   - Rust starts 4 scoped threads per phase, because safe Rust lends each thread its rows of the grid (`chunks_mut`) for one phase only, and they are other rows of other grids in the next. So Rust pays for 168 thread starts per iteration.
 - Hash, on the main thread: the exact sum of every row, then the exact temperature of every 101st cell, from cell 0.
+
+## Bun's own library
+
+The web's `Worker` in place of `node:worker_threads`. It has no `workerData`, so the first message brings the shared grids. The rest is the same code.

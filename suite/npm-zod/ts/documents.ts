@@ -1,5 +1,6 @@
 import type { Rng } from '../../lib/ts/bench.ts'
-import { COUNTRIES, type CampaignDocument, VENUES, WEEKDAYS } from './schema.ts'
+import { COUNTRIES, VENUES, WEEKDAYS } from './codes.ts'
+import type { CampaignDocument } from './schema.ts'
 
 const DAY_MS = 86_400_000
 const ADVERTISERS = ['Burger Barn', 'City Theatre', 'Fjord Water', 'Lumen Energy', 'Nordic Air', 'Oak Bank', 'Pixel Phones', 'Swift Parcels', 'Tiger Cola', 'Vela Optics']

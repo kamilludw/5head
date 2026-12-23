@@ -1,8 +1,5 @@
 import { Hash, Rng, run } from '../../lib/ts/bench.ts'
-
-const DATA_SIZE = 1_048_576
-const DIGESTS = 2000
-const LENGTH_LIMITS = [64, 512, 4096, 16_384]
+import { DIGESTS, LENGTH_LIMITS, drawSlice, makeData } from './data.ts'
 
 const BLOCK_SIZE = 64
 const DIGEST_SIZE = 32
@@ -139,16 +136,6 @@ function hmacSha256(key: Uint8Array, message: Uint8Array): Uint8Array {
   outer.update(keyBlock.map((byte) => byte ^ 0x5c))
   outer.update(inner.digest())
   return outer.digest()
-}
-
-function makeData(): Uint8Array {
-  const rng = new Rng(1)
-  return Uint8Array.from({ length: DATA_SIZE }, () => rng.next() >>> 24)
-}
-
-function drawSlice(rng: Rng, data: Uint8Array, length: number): Uint8Array {
-  const from = rng.below(data.length - length)
-  return data.subarray(from, from + length)
 }
 
 const data = makeData()

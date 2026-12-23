@@ -8,3 +8,7 @@ Summarises one day of play logs: read an 11 MB file, parse every line, group, so
 - Hash maps keyed by string hold, per screen, plays, failures and time shown; per campaign, plays, time shown and the set of screens. An array holds plays per hour, another every load time.
 - Percentiles of the load time are by nearest rank: position `ceil(p * n / 100)` in the sorted list.
 - Report: totals, load times, plays per hour with a bar (longest 40 characters, rounded down), the ten screens and the ten campaigns with the most time shown, and the ten screens with the highest share of failures among those with at least 100 plays. Ties go to the lower name. Percentages have one decimal, rounded half up in integer arithmetic.
+
+## Bun's own library
+
+`Bun.file(path).text()` reads the log, `Bun.write` prints. Parsing and grouping are the same code.

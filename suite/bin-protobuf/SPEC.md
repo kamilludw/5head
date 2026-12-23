@@ -41,3 +41,7 @@ message Screen {                          message Deal {
 - The first fault ends it: 1 `truncated` (a value or a length reaches past the end of its message), 2 `varint` (more than eight bytes, or 2^53 and more), 3 `tag` (field number 0, or a wire type to skip that is not 0, 1, 2 or 5), 4 `text` (not valid UTF-8), 5 `double` (not finite).
 
 Hash, per request: the encoded size, the fault or 0, and without a fault what was decoded, in the order of `hashRequest`: numbers (those that need more than 32 bits as doubles) and the number of elements in each list; when `i % 8 == 7` also all strings and bytes.
+
+## Bun's own library
+
+The writer and the reader work on a `Buffer`: `writeDoubleLE`, `writeUInt32LE` and `readDoubleLE` for the fixed sizes, `write` for text into UTF-8, and a `TextDecoder` with `fatal` for text out of it, whose error becomes the fault `text`. Bun has nothing for varints, tags or messages, so all of that stays. Same bytes, same faults.

@@ -12,3 +12,12 @@ Compare two versions of a document line by line, write the patch, apply it, and 
 - **Apply.** Copies the old lines up to a hunk, checks each kept and dropped line of the hunk against the old version, and takes the kept and added ones. The result, joined by newlines, must equal the new version, or the program stops.
 - One iteration takes `Rng(i)` through all 8 documents.
 - Hash, per document: the number of edits; per hunk the four numbers of its heading; the length of the patch text in bytes, and when `i % 8 == 7` the bytes themselves.
+
+## Bun's own library
+
+`Bun.diff.createPatch` makes the patch as text, `parsePatch` reads its hunks back, and `applyPatch` applies them, in place of all the code after the documents. Ties between equally short diffs are resolved as above, so with a newline at the end of both versions the patches are the same byte for byte. The documents have none, and there Bun does as `diff` and `git` do:
+
+- The patch marks such a last line with `\ No newline at end of file`.
+- A line includes its newline. If a last line stays but is no longer the last, or becomes the last, it is dropped and added again. An empty last line does not count as a line. This changed the number of edits, by up to 2, in 31 of 200 comparisons.
+
+The heading's line numbers go into the hash as they are in the patch, from 1.

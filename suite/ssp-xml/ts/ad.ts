@@ -87,11 +87,11 @@ function twoDigits(n: number): string {
   return String(n).padStart(2, '0')
 }
 
-function formatPrice(cents: number): string {
+export function formatPrice(cents: number): string {
   return `${Math.floor(cents / 100)}.${twoDigits(cents % 100)}`
 }
 
-function formatDuration(seconds: number): string {
+export function formatDuration(seconds: number): string {
   return `${twoDigits(Math.floor(seconds / 3600))}:${twoDigits(Math.floor(seconds / 60) % 60)}:${twoDigits(seconds % 60)}`
 }
 

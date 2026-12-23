@@ -10,3 +10,7 @@ Reads a campaign config and prints what is wrong with it. The work is tiny on pu
 - An id is made of lower-case letters, digits and hyphens, and occurs once in its list.
 - Warnings: a daily cap that keeps the campaign from spending its budget within its dates; a creative that no campaign uses.
 - Every finding has a path such as `campaigns[3].start`. The report lists errors, then warnings, each sorted by path, then message; then a table of the campaigns in the order of the file, where a campaign is `ok` if it has no errors; then how many are `ok` and their total budget.
+
+## Bun's own library
+
+`Bun.file(path).json()` reads and parses in one call, `Bun.write` prints.

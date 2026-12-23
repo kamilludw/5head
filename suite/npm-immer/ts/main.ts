@@ -1,8 +1,10 @@
 import { type Patch, applyPatches, enablePatches, freeze, produceWithPatches } from 'immer'
 import { Hash, Rng, run } from '../../lib/ts/bench.ts'
-import { drawAction, reduce } from './actions.ts'
+import { reduce } from './actions.ts'
 import { planWeeks } from './calendar.ts'
-import { type Campaign, type State, TAGS, makeState } from './state.ts'
+import { type State, hashCampaign } from './campaign.ts'
+import { drawAction } from './draw.ts'
+import { makeState } from './state.ts'
 
 const CAMPAIGNS = 200
 const ACTIONS = 400
@@ -12,24 +14,6 @@ function hashPatches(hash: Hash, patches: Patch[]): void {
   for (const { op, path } of patches) {
     hash.addString(op)
     hash.addString(path.join('/'))
-  }
-}
-
-function hashCampaign(hash: Hash, { id, status, lines, revision }: Campaign): void {
-  hash.addString(id)
-  hash.addString(status)
-  hash.add(revision)
-  for (const line of lines) {
-    hash.add(line.id)
-    hash.addString(line.venue)
-    for (const { id: flight, start, end, budgetCents } of line.flights) {
-      hash.add(flight)
-      hash.addString(start)
-      hash.addString(end)
-      hash.add(budgetCents)
-    }
-    for (const day of line.blackouts) hash.addString(day)
-    for (const tag of TAGS) hash.add(line.tags[tag] ? 1 : 0)
   }
 }
 

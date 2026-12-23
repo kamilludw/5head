@@ -12,3 +12,7 @@ Unsigned 64-bit integers, wrapping at 2^64: a generator, two hashes over bytes, 
   3. 160,000 keys: from `word = next`, the length is `8 + word % 24`, the start as above. FNV-1a of each key; its top 6 bits choose one of 64 buckets to count it in, and all are added up in 64 bits.
   4. 500,000 ids from 4 nodes that share a clock, which starts at 1,700,000,000,000. From `word = next`: if its top 13 bits are 0, the clock moves by -2, 1, 2 or 3 (chosen by bits 2 and 3); then node `word & 3` makes an id. All ids are sorted, and folded with `fold = (fold xor id) * 0x100000001b3` from 0. Unpacked again, they give for each node the number of milliseconds it used (ids with sequence 0) and its highest sequence.
 - Hash, in order: the digests; the 64 bucket counts, the sum of the keys' hashes; the fold; per node milliseconds and highest sequence. A 64-bit number is hashed as its high, then its low 32 bits.
+
+## Bun's own library
+
+`Bun.hash.xxHash64`, which takes the digest before as its seed, a `bigint`. Bun has no FNV-1a and no splitmix64, so the rest is the same code. Same results.

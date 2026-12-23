@@ -10,3 +10,7 @@ Asks one question of a JSON export: read a file of about 5 MB, join, filter, gro
 - Groups, in a hash map keyed by country and venue: screens and bookings that count, impressions, revenue, how many campaigns, the advertisers in alphabetical order, and the three screens with the most revenue (ties by code). A screen without a booking that counts is left out.
 - Groups are sorted by revenue descending, then country, then venue; the first 40 are printed.
 - Report: JSON, indented by two spaces, keys in this order: `network`, `exportedAt`, `period` (`from`, `to`), `screens`, `bookings`, `revenueCents` (over all groups), `groups` (`country`, `venue`, `screens`, `bookings`, `impressions`, `revenueCents`, `campaigns`, `advertisers`, `top` (`code`, `name`, `city`, `size` as `1080x1920`, `bookings`, `revenueCents`)). All numbers in it are integers.
+
+## Bun's own library
+
+`Bun.file(path).text()` reads the export, `Bun.write` prints. The rest is the same code.

@@ -32,3 +32,10 @@ Faults, in the order of their numbers from 0: `unterminated` (the text ends insi
 - Impression, tracking and error URLs add up along the chain. If it fails, the error URLs get the code in place of `[ERRORCODE]`.
 - The file: `video/mp4`, not streaming, within the bit rate, upright or not (`height > width`) as the screen is. The least `|width - screen width| + |height - screen height|` wins, then the highest bit rate, then the first.
 - Hash, per chain: the outcome, the documents read, the fault's number + 1 (0 if none); the number of impressions and each URL; the number of trackings, each event and URL. If it failed, the number of error URLs and each. Else the server's name, title, advertiser, price, length, click-through URL and the file's URL and bit rate.
+
+## Bun's own library
+
+`Bun.XML.stringify` writes a document from a tree of nodes, and `Bun.XML.parse` reads one into an object by element name, in place of the writer and the pull parser. What the program finds out about each chain is the same, but for the kind of fault:
+
+- Bun reports a document that is not well-formed as a `SyntaxError`, with only a message to say what is wrong. All of these are `syntax` here. The program finds the `value` faults itself, as before.
+- Bun writes a document in one way: URLs escaped, not as CDATA, and characters beyond ASCII as they are. The two draws of step 5 are made and not used. In text it escapes only `&`, `<` and `>`.

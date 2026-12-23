@@ -24,3 +24,7 @@ A patch refers to values in the snapshots and does not copy them.
 ## Hash
 
 The number removed and their codes; the number added and their codes; the number changed, and for each its code, then per change the field's position in the list of fields and both values (numbers as floats; tags as their number, then each).
+
+## Bun's own library
+
+`Bun.deepEquals` tells whether a field has changed, in place of a comparison written by hand. The result is the same.

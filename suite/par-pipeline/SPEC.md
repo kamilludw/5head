@@ -26,3 +26,7 @@ Only sums, sets and maxima come out, so the order in which batches arrive does n
 - Go starts 4 goroutines per iteration with buffered channels, Rust 4 scoped threads with `sync_channel`.
 
 Hash, on the main thread: the three counts; then per place, by key, the key and its four numbers; then per campaign, by name, the name, advertiser, plays, revenue, number of screens, and the id and screen of the last play.
+
+## Bun's own library
+
+The web's `Worker`, `MessageChannel` and `MessagePort` in place of those of `node:worker_threads`. A worker's ports come with its first message. The stages are the same code.
