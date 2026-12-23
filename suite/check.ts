@@ -60,9 +60,14 @@ async function runOne(project: Project, variant: Variant): Promise<Result> {
   return { variant, answer: checksum, ms, note }
 }
 
-/** Leaves the outcome for bench/report.ts. The times come from one run on a machine that may be busy. */
-const save = (id: string, ok: boolean, results: Result[]) =>
-  Bun.write(`/repo/out/checks/${id}.json`, `${JSON.stringify({ ok, at: new Date().toISOString(), ms: Object.fromEntries(results.map((r) => [r.variant, r.ms])) })}\n`)
+/**
+ * Leaves the outcome for bench/report.ts. The times come from one run on a machine that may be busy. A cli has none:
+ * most of its time here goes to loading the executable through the macOS bind mount.
+ */
+function save(project: Project, ok: boolean, results: Result[]): Promise<number> {
+  const ms = project.kind === 'cli' ? {} : Object.fromEntries(results.map((r) => [r.variant, r.ms]))
+  return Bun.write(`/repo/out/checks/${project.id}.json`, `${JSON.stringify({ ok, at: new Date().toISOString(), ms })}\n`)
+}
 
 let failed = false
 for (const project of projects) {
@@ -74,7 +79,7 @@ for (const project of projects) {
     for (const variant of variantsOf(project)) results.push(await runOne(project, variant))
     const same = results.every((r) => r.answer === results[0]!.answer)
     failed ||= !same
-    await save(project.id, same, results)
+    await save(project, same, results)
     console.log(`${same ? 'ok  ' : 'FAIL'} ${project.id}`)
     for (const r of results) {
       const answer = project.kind === 'cli' ? Bun.hash.crc32(r.answer).toString(16) : r.answer
@@ -82,7 +87,7 @@ for (const project of projects) {
     }
   } catch (error) {
     failed = true
-    await save(project.id, false, [])
+    await save(project, false, [])
     console.log(`FAIL ${project.id}\n${error instanceof Error ? error.message : error}`)
   }
 }

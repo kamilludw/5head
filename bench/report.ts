@@ -246,7 +246,7 @@ function dashboard(): void {
       const trial = outcome?.ok ? { ...none, ...outcome.ms } : none
       return {
         id, area: AREAS[id.split('-')[0]!]!, title, measure: kind === 'cli' ? 'ms, start to exit' : 'ms per round',
-        status: status(outcome), basis: found && benchmarked('batch') ? 'Benchmark' : outcome?.ok ? 'Trial' : 'None yet', ...(found ?? trial),
+        status: status(outcome), basis: found && benchmarked('batch') ? 'Benchmark' : trial.rust !== null || trial.node !== null ? 'Trial' : 'None yet', ...(found ?? trial),
       }
     }),
   ]

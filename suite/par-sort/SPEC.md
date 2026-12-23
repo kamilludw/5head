@@ -1,0 +1,10 @@
+# par-sort
+
+Sorts and aggregates play records on 4 threads, then merges the parts. The records are objects with strings in them, so JavaScript has to copy them to its workers and back; Go and Rust threads just point at the ones in memory. That difference is what this project shows.
+
+- Setup: 240,000 records from `Rng(1)`. Each draws, in this order: `screen` (`SCR-` and `below(20,000)`, six digits), `campaign` (`cmp-` and `floor(u * u * 500)`, three digits, `u = float()`), `priceCents = 50 + below(2000)`, `impressions = 1 + below(400)`, `playedAt = 1,790,000,000 + below(604,800)`. `id` counts from 1.
+- One iteration takes the 160,000 records from `Rng(i).below(80,001)` on and cuts them into 4 blocks of 40,000, one per thread.
+- A thread sorts its block by price descending, then `playedAt`, then `id`, and sums plays, impressions and revenue (`priceCents`) per campaign in a hash map. It hands back both.
+- The main thread merges the four sorted blocks, taking the first of the four heads by the same order each time, and adds up the four maps.
+- Threads: exactly 4. TypeScript keeps 4 workers for the whole run and sends blocks and results with `postMessage`, which makes a structured clone. Go starts 4 goroutines per iteration, Rust 4 scoped threads; both sort references to the records. Starting the JavaScript workers is part of setup.
+- Hash, on the main thread: the id of every record in merged order, the screen and campaign of the first 1,000, then name, plays, impressions and revenue per campaign, by name.
