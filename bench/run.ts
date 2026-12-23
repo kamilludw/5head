@@ -179,19 +179,26 @@ async function warmUp(): Promise<void> {
 }
 
 async function bid(): Promise<void> {
+  // At the ceiling nothing may time out. With the usual deadline the breakers open under overload, and a service that
+  // skips its DSPs answers very fast without doing any work.
+  const setups = [
+    { setup: 'healthy', mode: 'good', connections: 50, deadlineMs: 50 },
+    { setup: 'failing', mode: 'failing', connections: 50, deadlineMs: 50 },
+    { setup: 'ceiling', mode: 'good', connections: 800, deadlineMs: 5000 },
+  ]
   for (let rep = 0; rep < reps(3); rep++) {
-    for (const mode of ['good', 'failing']) {
+    for (const { setup, mode, connections, deadlineMs } of setups) {
       await withContainer('dsps', { cpus: CPUS.dsps }, ['/repo/out/bench', 'dsps', mode], async (dsps) => {
-        const env = { DSPS: Array.from({ length: 8 }, (_, i) => `http://${dsps}:9000/${i}`).join(','), DEADLINE_MS: '50' }
+        const env = { DSPS: Array.from({ length: 8 }, (_, i) => `http://${dsps}:9000/${i}`).join(','), DEADLINE_MS: String(deadlineMs) }
         for (const variant of rotate(ALL, rep)) {
-          // 50 clients leave every runtime headroom, so latency shows overhead; 800 show the ceiling.
           await withContainer('app', { cpus: '0', env }, serverCommand('servers/bid', variant), async (container) => {
             await waitHealthy(`${container}:8080`)
-            await measure(container, 'bid', 50, 4)
-            for (const connections of [50, 800]) {
-              const { timeline: _, ...result } = await measure(container, 'bid', connections, 6)
-              record({ mode, connections, variant, rep, ...result, memory: await bench(container, 'memory') })
-            }
+            await measure(container, 'bid', connections, 4)
+            const { timeline: _, bidCounters, ...result } = await measure(container, 'bid', connections, 6)
+            const [, bids, noBids, failures, skipped] = (bidCounters as number[]).map((n) => n / result.requests)
+            const answered = bids! + noBids!
+            if (setup !== 'failing' && answered < 7.5) log(`bid ${setup} ${variant}: breakers opened, only ${answered.toFixed(1)} of 8 DSPs answered`)
+            record({ setup, variant, rep, ...result, answered, failures, skipped, memory: await bench(container, 'memory') })
           })
         }
       })
