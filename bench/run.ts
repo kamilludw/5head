@@ -1,13 +1,13 @@
-// Drives every benchmark from the host and writes raw results to results/<name>.json.
+// Drives every benchmark from the host and writes raw results to results/<machine>/<name>.json.
 // Usage: bun bench/run.ts <batch|coldstart|exchange|warmup|bid|push|density> [--reps=N] [project ...]
 //
-// Pinning, on the 10 virtual CPUs of the Docker VM: the program under test gets CPU 0 (or 0-3 where a benchmark
-// says so), Postgres 4-6, load and fake DSPs 7-9. Repetitions are interleaved and rotate the variants, so that a
+// Pinning, on the virtual CPUs of the Docker VM: the program under test gets CPU 0 (or 0-3 where a benchmark says
+// so), Postgres and the load share the rest. With 10 that is 4-6 for Postgres, 7-9 for load and fake DSPs. Repetitions are interleaved and rotate the variants, so that a
 // slow minute on the host hits all of them.
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, renameSync, writeFileSync } from 'node:fs'
 import { type Variant, commandOf, findProjects, variantsOf } from '../suite/variants.ts'
+import { RESULTS, ROOT, describeMachine } from './machine.ts'
 
-const ROOT = new URL('..', import.meta.url).pathname
 const ALL: Variant[] = ['node', 'bun', 'bun-aot', 'go', 'rust']
 const DATABASE = 'postgres://postgres:5head@5head-db:5432'
 
@@ -27,6 +27,12 @@ async function sh(...command: string[]): Promise<string> {
   return stdout.trim()
 }
 
+const [version, cpuCount, memory] = (await sh('docker', 'info', '--format', '{{.ServerVersion}} {{.NCPU}} {{.MemTotal}}')).split(' ')
+const vcpus = Number(cpuCount)
+if (vcpus < 8) throw new Error(`Docker has ${vcpus} CPUs. The pinning needs 8 or more: Docker Desktop, Settings, Resources.`)
+const firstLoad = 4 + ((vcpus - 4) >> 1)
+const CPUS = { postgres: `4-${firstLoad - 1}`, load: `${firstLoad}-${vcpus - 1}`, bidLoad: `${firstLoad}`, dsps: `${firstLoad + 1}-${vcpus - 1}` }
+
 const inside = (container: string, ...command: string[]) => sh('docker', 'exec', container, ...command)
 const bench = async (container: string, ...args: string[]) => JSON.parse(await inside(container, '/repo/out/bench', ...args))
 
@@ -38,7 +44,7 @@ async function withContainer<T>(name: string, options: Options, command: string[
   await sh('docker', 'rm', '-f', container).catch(() => '')
   const env = Object.entries(options.env ?? {}).flatMap(([key, value]) => ['-e', `${key}=${value}`])
   await sh('docker', 'run', '-d', '--init', '--name', container, '--network', '5head', '--cpuset-cpus', options.cpus,
-    '--ulimit', 'nofile=65536:65536', ...(options.limits ?? []), '-v', `${ROOT}:/repo:ro`, ...env, '5head', ...(command.length > 0 ? command : ['sleep', 'infinity']))
+    '--ulimit', 'nofile=65536:65536', ...(options.limits ?? []), '-v', '5head-artefacts:/repo:ro', ...env, '5head', ...(command.length > 0 ? command : ['sleep', 'infinity']))
   try {
     return await use(container)
   } catch (error) {
@@ -66,11 +72,12 @@ function serverCommand(directory: string, variant: Variant): string[] {
   return [`/repo/out/${directory}/${variant}`]
 }
 
+/** Renamed when the benchmark is complete, so that a run cut short never passes for a result. */
+const PARTIAL = `${RESULTS}/${benchmark}.partial`
 const results: object[] = []
 function record(result: object): void {
   results.push(result)
-  mkdirSync(`${ROOT}/results`, { recursive: true })
-  writeFileSync(`${ROOT}/results/${benchmark}.json`, `[\n${results.map((r) => JSON.stringify(r)).join(',\n')}\n]\n`)
+  writeFileSync(PARTIAL, `[\n${results.map((r) => JSON.stringify(r)).join(',\n')}\n]\n`)
 }
 
 const log = (...parts: (string | number)[]) => console.log(parts.join('  '))
@@ -174,7 +181,7 @@ async function warmUp(): Promise<void> {
 async function bid(): Promise<void> {
   for (let rep = 0; rep < reps(3); rep++) {
     for (const mode of ['good', 'failing']) {
-      await withContainer('dsps', { cpus: '8-9' }, ['/repo/out/bench', 'dsps', mode], async (dsps) => {
+      await withContainer('dsps', { cpus: CPUS.dsps }, ['/repo/out/bench', 'dsps', mode], async (dsps) => {
         const env = { DSPS: Array.from({ length: 8 }, (_, i) => `http://${dsps}:9000/${i}`).join(','), DEADLINE_MS: '50' }
         for (const variant of rotate(ALL, rep)) {
           // 50 clients leave every runtime headroom, so latency shows overhead; 800 show the ceiling.
@@ -246,7 +253,7 @@ async function density(): Promise<void> {
   const source: Record<string, string> = { node: 'node.mjs', bun: 'bun.js', ...binary }
   for (let rep = 0; rep < reps(3); rep++) {
     for (const { variant, setup, start } of rotate(setups, rep * 3)) {
-      const file = setup === 'shared' ? 'tiny.aot' : source[variant]!
+      const file = setup === 'shared' ? 'shared.aot' : source[variant]!
       const extension = variant === 'node' ? '.mjs' : variant === 'bun' ? '.js' : ''
       const script = setup === 'same'
         ? `for i in $(seq ${copies}); do PORT=$((8080+i)) ${start} & done; wait`
@@ -270,4 +277,13 @@ async function density(): Promise<void> {
 const benchmarks: Record<string, () => Promise<void>> = { batch, coldstart: coldStart, exchange, warmup: warmUp, bid, push, density }
 const run = benchmarks[benchmark ?? '']
 if (run === undefined) throw new Error(`usage: bun bench/run.ts <${Object.keys(benchmarks).join('|')}> [--reps=N] [project ...]`)
-await withContainer('load', { cpus: '7' }, [], run)
+// Executables must not run from the macOS bind mount: paging them in through it takes longer than starting most of
+// them. A volume is on the VM's own disk, like the node and bun of the image.
+await sh('docker', 'run', '--rm', '-v', `${ROOT}:/from:ro`, '-v', '5head-artefacts:/repo', '5head', 'sh', '-c',
+  'rm -rf /repo/* && mkdir -p /repo/suite && cp -r /from/out /repo/ && cp -r /from/suite/cli-validate /repo/suite/')
+await sh('docker', 'update', '--cpuset-cpus', CPUS.postgres, '5head-db')
+mkdirSync(RESULTS, { recursive: true })
+await withContainer('load', { cpus: benchmark === 'bid' ? CPUS.bidLoad : CPUS.load }, [], run)
+const machine = describeMachine({ version: version!, cpus: vcpus, memory: Number(memory) }, await sh('git', 'rev-parse', '--short', 'HEAD'))
+writeFileSync(`${RESULTS}/machine.json`, `${JSON.stringify(machine, null, 2)}\n`)
+renameSync(PARTIAL, `${RESULTS}/${benchmark}.json`)

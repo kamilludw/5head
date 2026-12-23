@@ -134,4 +134,7 @@ for (const variant of VARIANTS) {
 }
 dsps.stop(true)
 console.log(failures === 0 ? `ok: tiny, bid and push behave the same in ${VARIANTS.join(', ')}` : `${failures} failures`)
+await Bun.write('/repo/out/checks/servers.json', `${JSON.stringify({ ok: failures === 0, at: new Date().toISOString() })}\n`)
 process.exit(failures === 0 ? 0 : 1)
+
+export {} // a module, so that it may use top-level await

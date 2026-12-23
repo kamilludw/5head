@@ -19,5 +19,5 @@ for s in bid push tiny; do
   go build -o $out/go ./$s/go
   cp $CARGO_TARGET_DIR/release/$s $out/rust
 done
-bun compile --no-compile-runtime tiny/ts/bun.ts --outfile=/repo/out/servers/tiny/tiny >/dev/null
+bun compile --no-compile-runtime tiny/ts/bun.ts --outfile=/repo/out/servers/tiny/shared.aot >/dev/null
 ls -l /repo/out/servers/*

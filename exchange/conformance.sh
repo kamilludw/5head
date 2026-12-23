@@ -22,4 +22,6 @@ for v in node bun bun-aot go rust; do
   docker logs 5head-x-$v 2>&1 | head -5 | sed "s/^/[$v] /"
   docker rm -f 5head-x-$v >/dev/null
 done
+mkdir -p out/checks
+echo "{\"ok\":$([ $ok = 0 ] && echo true || echo false),\"at\":\"$(date -u +%FT%TZ)\"}" > out/checks/exchange.json
 exit $ok

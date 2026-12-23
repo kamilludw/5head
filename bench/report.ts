@@ -1,0 +1,265 @@
+// Turns the raw results of one machine into its RESULTS.md, and into the dashboard's data.
+// Usage: [MACHINE=name] bun bench/report.ts
+import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
+import { type Variant, PROJECTS } from '../suite/variants.ts'
+import { MACHINE, RESULTS, ROOT } from './machine.ts'
+
+const ALL: Variant[] = ['node', 'bun', 'bun-aot', 'go', 'rust']
+const HEADERS = ['Node', 'Bun JIT', 'bun compile', 'Go', 'Rust']
+
+type Row = Record<string, any>
+const load = (name: string): Row[] => {
+  const path = `${RESULTS}/${name}.json`
+  return existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : []
+}
+
+function median(values: number[]): number {
+  const sorted = values.toSorted((a, b) => a - b)
+  const mid = sorted.length >> 1
+  return sorted.length % 2 === 1 ? sorted[mid]! : (sorted[mid - 1]! + sorted[mid]!) / 2
+}
+const geomean = (values: number[]) => Math.exp(values.reduce((sum, v) => sum + Math.log(v), 0) / values.length)
+const mb = (kb: number) => kb / 1024
+const show = (n: number) => (!Number.isFinite(n) ? '-' : n >= 1000 ? Math.round(n).toLocaleString('en-GB') : n >= 100 ? n.toFixed(0) : n >= 10 ? n.toFixed(1) : n.toFixed(2))
+
+/** Half the distance between the quartiles, as a share of the median: how much repetitions disagree. */
+function spread(values: number[]): number {
+  const sorted = values.toSorted((a, b) => a - b)
+  const at = (q: number) => sorted[Math.min(sorted.length - 1, Math.floor(q * sorted.length))]!
+  return (at(0.75) - at(0.25)) / 2 / median(values)
+}
+
+function table(headers: string[], rows: string[][]): string {
+  return [headers, headers.map((_, i) => (i === 0 ? '---' : '---:')), ...rows].map((cells) => `| ${cells.join(' | ')} |`).join('\n')
+}
+
+type Numbers = Record<Variant, number | null>
+type Measure = { section: string; metric: string; item: string; best: 'low' | 'high' } & Numbers
+const measures: Measure[] = []
+
+const sections: string[] = []
+function section(title: string, ...body: string[]): void {
+  sections.push(`## ${title}\n\n${body.join('\n\n')}`)
+  for (const measure of measures) measure.section ||= title
+}
+
+/** One row per key, one column per variant, the lowest or highest value in bold. */
+function byVariant(metric: string, rows: Row[], key: (row: Row) => string, value: (row: Row) => number, best: 'low' | 'high'): string[][] {
+  return [...new Set(rows.map(key))].map((name) => {
+    const cells = ALL.map((variant) => {
+      const values = rows.filter((row) => key(row) === name && row.variant === variant).map(value)
+      return values.length === 0 ? NaN : median(values)
+    })
+    const known = cells.filter(Number.isFinite)
+    const numbers = Object.fromEntries(ALL.map((variant, i) => [variant, Number.isFinite(cells[i]) ? cells[i] : null])) as Numbers
+    measures.push({ section: '', metric, item: name, best, ...numbers })
+    const winner = best === 'low' ? Math.min(...known) : Math.max(...known)
+    return [name, ...cells.map((cell) => (cell === winner ? `**${show(cell)}**` : show(cell)))]
+  })
+}
+
+const steady = (row: Row) => median(row.iterationsMs.slice(row.iterationsMs.length >> 1))
+const cpu = (row: Row) => row.userMs + row.sysMs
+
+function batchSections(): void {
+  const rows = load('batch')
+  if (rows.length === 0) return
+  const cli = new Set(PROJECTS.filter((p) => p.kind === 'cli').map((p) => p.id))
+  const timed = rows.filter((row) => !cli.has(row.project))
+  const project = (row: Row) => row.project
+
+  const value = (id: string, variant: Variant, of: (row: Row) => number) => {
+    const values = timed.filter((row) => row.project === id && row.variant === variant).map(of)
+    return values.length === 0 ? NaN : median(values)
+  }
+  const metrics: [string, (row: Row) => number][] = [
+    ['Steady iteration', steady],
+    ['First iteration', (row) => row.iterationsMs[0]],
+    ['Whole run, wall', (row) => row.wallMs],
+    ['Whole run, CPU', cpu],
+    ['Peak memory', (row) => row.maxRssKb],
+  ]
+  const shared = PROJECTS.map((p) => p.id).filter((id) => ALL.every((variant) => Number.isFinite(value(id, variant, steady))))
+  const ratios = (base: Variant) =>
+    table([`Geometric mean over ${shared.length} projects, ${base === 'rust' ? 'Rust' : base === 'go' ? 'Go' : 'Bun JIT'} = 1`, ...HEADERS],
+      metrics.map(([name, of]) => [name, ...ALL.map((variant) => show(geomean(shared.map((id) => value(id, variant, of) / value(id, base, of)))))]))
+  section('Batch projects: summary', 'Lower is better.', ratios('rust'), ratios('go'))
+
+  section('Batch projects: steady state', 'Median time of one iteration over the second half of the run, in ms.', table(['Project', ...HEADERS], byVariant('Project', timed, project, steady, 'low')))
+  section('Batch projects: first iteration', 'What the first unit of work costs in a fresh process, in ms.', table(['Project', ...HEADERS], byVariant('Project', timed, project, (row) => row.iterationsMs[0], 'low')))
+  section('Batch projects: peak memory', 'Peak resident memory in MB.', table(['Project', ...HEADERS], byVariant('Project', timed, project, (row) => mb(row.maxRssKb), 'low')))
+  section('Batch projects: CPU time', 'User plus system time of the whole process in ms, compiler and garbage collector threads included.', table(['Project', ...HEADERS], byVariant('Project', timed, project, cpu, 'low')))
+
+  const short = rows.filter((row) => cli.has(row.project))
+  section('Command-line tools', 'Wall time from spawn to exit in ms, then peak memory in MB.', table(['Wall ms', ...HEADERS], byVariant('Wall ms', short, project, (row) => row.wallMs, 'low')), table(['Peak memory MB', ...HEADERS], byVariant('Peak memory MB', short, project, (row) => mb(row.maxRssKb), 'low')))
+
+  const noisy = [...new Set(timed.map(project))].flatMap((id) => ALL.map((variant) => ({ id, variant, values: timed.filter((r) => r.project === id && r.variant === variant).map(steady) })))
+    .filter(({ values }) => values.length > 2 && spread(values) > 0.08)
+  section('Noise', noisy.length === 0 ? 'No batch result varies by more than 8% between repetitions.' : `Batch results whose repetitions differ by more than 8%: ${noisy.map((n) => `${n.id}/${n.variant} (${(spread(n.values) * 100).toFixed(0)}%)`).join(', ')}.`)
+}
+
+function coldStartSection(): void {
+  const rows = load('coldstart')
+  if (rows.length === 0) return
+  const service = (row: Row) => row.service
+  // The first start of each batch reads the executable from disk; the others find it in the page cache.
+  section('Cold start', 'Milliseconds from spawn to the first 200. First with the executable already in the page cache, then the first start after the container came up.',
+    table(['Later starts, ms', ...HEADERS], byVariant('Later starts, ms', rows, service, (row) => median(row.readyMs.slice(1)), 'low')),
+    table(['First start, ms', ...HEADERS], byVariant('First start, ms', rows, service, (row) => row.readyMs[0], 'low')))
+}
+
+function exchangeSections(): void {
+  const rows = load('exchange')
+  if (rows.length === 0) return
+  const scenario = (row: Row) => row.scenario
+  for (const cores of [1, 4]) {
+    const some = rows.filter((row) => row.cores === cores)
+    if (some.length === 0) continue
+    section(`Exchange on ${cores} core${cores > 1 ? 's' : ''}`,
+      `HTTP and Postgres, 64 connections, closed loop.${cores > 1 ? ' Node and Bun run one process per core.' : ''} Requests per second, CPU milliseconds per 1000 requests, p99 in ms, memory in MB (private pages, then file-backed) after the scenario.`,
+      table(['Requests/s', ...HEADERS], byVariant('Requests/s', some, scenario, (row) => row.rps, 'high')),
+      table(['CPU ms per 1000', ...HEADERS], byVariant('CPU ms per 1000', some, scenario, (row) => row.cpuMsPer1000, 'low')),
+      table(['p99 ms', ...HEADERS], byVariant('p99 ms', some, scenario, (row) => row.latencyUs.p99 / 1000, 'low')),
+      table(['CPU cores used', ...HEADERS], byVariant('CPU cores used', some, scenario, (row) => row.cpuShare, 'low')),
+      table(['Memory', ...HEADERS], [
+        ...byVariant('Memory MB', some.filter((r) => r.scenario === 'healthz'), () => 'idle, private', (row) => mb(row.idle.anonKb), 'low'),
+        ...byVariant('Memory MB', some, () => 'highest under load, private', (row) => mb(row.loaded.anonKb), 'low'),
+        ...byVariant('Memory MB', some, () => 'under load, file-backed', (row) => mb(row.loaded.fileKb), 'low'),
+      ]))
+  }
+}
+
+function warmUpSection(): void {
+  const rows = load('warmup')
+  if (rows.length === 0) return
+  const during = (from: number, to: number) => (row: Row) => row.timeline.slice(from, to).reduce((a: number, b: number) => a + b, 0)
+  const windows: [string, number, number][] = [['0 to 0.5 s', 0, 5], ['0.5 to 1 s', 5, 10], ['1 to 2 s', 10, 20], ['2 to 5 s', 20, 50], ['5 to 10 s', 50, 100]]
+  for (const scenario of ['mixed', 'simulate']) {
+    const some = rows.filter((row) => row.scenario === scenario)
+    section(`Warm-up: ${scenario}`, 'Requests per second in the first seconds of a fresh process at full load.',
+      table(['Window', ...HEADERS], windows.flatMap(([name, from, to]) => byVariant('Requests/s', some, () => name, (row) => during(from, to)(row) / ((to - from) / 10), 'high'))))
+  }
+}
+
+function bidSection(): void {
+  const rows = load('bid')
+  if (rows.length === 0) return
+  const key = (row: Row) => `${row.mode}, ${row.connections} clients`
+  section('Bid fan-out', 'Eight DSPs per request, 50 ms deadline, one core.',
+    table(['Requests/s', ...HEADERS], byVariant('Requests/s', rows, key, (row) => row.rps, 'high')),
+    table(['CPU ms per 1000', ...HEADERS], byVariant('CPU ms per 1000', rows, key, (row) => row.cpuMsPer1000, 'low')),
+    table(['p50 ms', ...HEADERS], byVariant('p50 ms', rows, key, (row) => row.latencyUs.p50 / 1000, 'low')),
+    table(['p99 ms', ...HEADERS], byVariant('p99 ms', rows, key, (row) => row.latencyUs.p99 / 1000, 'low')),
+    table(['Failed DSP calls per request', ...HEADERS], byVariant('Failed DSP calls per request', rows, key, (row) => row.bidCounters[3] / row.requests, 'low')),
+    table(['Private memory MB', ...HEADERS], byVariant('Private memory MB', rows, key, (row) => mb(row.memory.anonKb), 'low')))
+}
+
+function pushSection(): void {
+  const rows = load('push')
+  if (rows.length === 0) return
+  const kind = (row: Row) => (row.kind === 'ws' ? 'WebSocket' : 'Server-sent events')
+  section('Idle connections', `${rows[0]!.count.toLocaleString('en-GB')} open connections on one core.`,
+    table(['KB per connection', ...HEADERS], byVariant('KB per connection', rows, kind, (row) => (row.held.anonKb - row.empty.anonKb) / row.count, 'low')),
+    table(['Private memory with all open, MB', ...HEADERS], byVariant('Private memory with all open, MB', rows, kind, (row) => mb(row.held.anonKb), 'low')),
+    table(['CPU ms for 5,000 heartbeats in 10 s', ...HEADERS], byVariant('CPU ms for 5,000 heartbeats in 10 s', rows.filter((r) => r.kind === 'ws'), kind, (row) => row.heartbeatCpuMs, 'low')),
+    table(['Broadcast to last receiver, ms', ...HEADERS], byVariant('Broadcast to last receiver, ms', rows, kind, (row) => median(row.lastReceiverMs), 'low')))
+}
+
+function densitySection(): void {
+  const rows = load('density')
+  if (rows.length === 0) return
+  const total = (m: Row) => mb(m.anonKb + m.fileKb)
+  const labels: Record<string, string> = { same: '20 copies of one program', different: '20 different programs', shared: '20 different programs, one shared Bun' }
+  const setup = (row: Row) => labels[row.setup]!
+  section('Many small services', 'Memory of all 20 processes together in MB, shared pages counted once.',
+    table(['Idle', ...HEADERS], byVariant('Idle', rows, setup, (row) => total(row.idle), 'low')),
+    table(['After some traffic', ...HEADERS], byVariant('After some traffic', rows, setup, (row) => total(row.used), 'low')),
+    table(['Idle CPU, ms per second', ...HEADERS], byVariant('Idle CPU, ms per second', rows, setup, (row) => row.idleCpuMsPerSecond, 'low')))
+}
+
+function sizeSection(): void {
+  const lines = (directory: string, extension: string): number => {
+    if (!existsSync(directory)) return 0
+    return readdirSync(directory, { recursive: true, encoding: 'utf8' })
+      .filter((file) => file.endsWith(extension) && !file.includes('node_modules'))
+      .reduce((sum, file) => sum + readFileSync(`${directory}/${file}`, 'utf8').split('\n').filter((line) => line.trim() !== '').length, 0)
+  }
+  const size = (path: string) => (existsSync(path) ? (statSync(path).size / 1e6).toFixed(1) : '-')
+  const suite = PROJECTS.filter((p) => p.kind !== 'js-only' && p.id !== 'lib-check').map((p) => p.id)
+  section('Size', 'Non-blank lines of code, then executables in MB. Node and Bun JIT also need their runtime: 130 MB and 90 MB or so.',
+    table(['Lines of code', 'TypeScript', 'Go', 'Rust'], [
+      ['suite, without the lib', ...([['ts', '.ts'], ['go', '.go'], ['rust', '.rs']] as const).map(([dir, ext]) => show(suite.reduce((sum, id) => sum + lines(`${ROOT}/suite/${id}/${dir}`, ext), 0)))],
+      ['exchange', show(lines(`${ROOT}/exchange/ts/src`, '.ts')), show(lines(`${ROOT}/exchange/go`, '.go')), show(lines(`${ROOT}/exchange/rust/src`, '.rs'))],
+    ]),
+    table(['Executable, MB', 'bun compile', 'Go', 'Rust'], ['exchange', 'servers/bid', 'servers/tiny', 'inv-filter'].map((id) => [id, ...['bun-aot', 'go', 'rust'].map((v) => size(`${ROOT}/out/${id}/${v}`))])))
+}
+
+batchSections()
+coldStartSection()
+exchangeSections()
+warmUpSection()
+bidSection()
+pushSection()
+densitySection()
+sizeSection()
+const machinePath = `${RESULTS}/machine.json`
+const machine: Row | undefined = existsSync(machinePath) ? JSON.parse(readFileSync(machinePath, 'utf8')) : undefined
+const where = machine === undefined ? '' : ` Measured on ${machine.cpu} with ${machine.cores} cores and ${machine.memoryGb} GB, in a Docker VM with ${machine.vmCpus} CPUs and ${machine.vmMemoryGb} GB.`
+mkdirSync(RESULTS, { recursive: true })
+writeFileSync(`${RESULTS}/RESULTS.md`, `# Results: ${MACHINE}\n\nGenerated by \`bun bench/report.ts\` from the raw results beside it.${where} Medians over all repetitions; the best value in each row is bold.\n\n${sections.join('\n\n')}\n`)
+
+/** Data for the dashboard: every project with the one number that sums it up, where lower is always better. */
+function dashboard(): void {
+  const services: { id: string; area: string; title: string; check: string; measure: string; from: [section: string, metric: string, item: string] }[] = [
+    { id: 'exchange', area: 'Whole application', title: 'Prediction market: HTTP, Postgres, matching engine', check: 'exchange', measure: 'CPU ms per 1,000 requests', from: ['Exchange on 1 core', 'CPU ms per 1000', 'mixed'] },
+    { id: 'bid-good', area: 'Bid fan-out', title: 'Eight healthy DSPs per request, 50 ms deadline', check: 'servers', measure: 'CPU ms per 1,000 requests', from: ['Bid fan-out', 'CPU ms per 1000', 'good, 50 clients'] },
+    { id: 'bid-failing', area: 'Bid fan-out', title: 'The same with slow, broken and hanging DSPs', check: 'servers', measure: 'CPU ms per 1,000 requests', from: ['Bid fan-out', 'CPU ms per 1000', 'failing, 50 clients'] },
+    { id: 'push-ws', area: 'Idle connections', title: '5,000 open WebSockets', check: 'servers', measure: 'KB per connection', from: ['Idle connections', 'KB per connection', 'WebSocket'] },
+    { id: 'push-sse', area: 'Idle connections', title: '5,000 open server-sent event streams', check: 'servers', measure: 'KB per connection', from: ['Idle connections', 'KB per connection', 'Server-sent events'] },
+    { id: 'density-same', area: 'Many small services', title: '20 copies of one service', check: 'servers', measure: 'MB for all 20, idle', from: ['Many small services', 'Idle', '20 copies of one program'] },
+    { id: 'density-different', area: 'Many small services', title: '20 different services', check: 'servers', measure: 'MB for all 20, idle', from: ['Many small services', 'Idle', '20 different programs'] },
+  ]
+  const AREAS: Record<string, string> = { inv: 'Inventory', sched: 'Scheduling', cons: 'Constraints', dyn: 'Dynamic content', cli: 'Command line', json: 'JSON', mem: 'In memory', npm: 'npm packages', num: 'Numeric', par: 'Parallel' }
+  const check = (id: string): Row | undefined => {
+    const path = `${ROOT}/out/checks/${id}.json`
+    return existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : undefined
+  }
+  const status = (outcome: Row | undefined) => (outcome === undefined ? 'Being built' : outcome.ok ? 'Same answer' : 'Fails its check')
+  const none: Numbers = { node: null, bun: null, 'bun-aot': null, go: null, rust: null }
+  const numbers = (section: string, metric: string, item: string): Numbers | undefined => {
+    const found = measures.find((m) => m.section === section && m.metric === metric && m.item === item)
+    return found && (Object.fromEntries(ALL.map((variant) => [variant, found[variant]])) as Numbers)
+  }
+  /** Fewer than three repetitions is a trial of the driver, not a benchmark. */
+  const benchmarked = (file: string) => new Set(load(file).map((row) => row.rep)).size >= 3
+  const FILES: Record<string, string> = { exchange: 'exchange', bid: 'bid', push: 'push', density: 'density' }
+
+  const rows = [
+    ...services.map(({ from, check: name, ...rest }) => {
+      const found = numbers(...from)
+      const basis = found === undefined ? 'None yet' : benchmarked(FILES[rest.id.split('-')[0]!]!) ? 'Benchmark' : 'Trial'
+      return { ...rest, status: status(check(name)), basis, ...(found ?? none) }
+    }),
+    ...PROJECTS.filter((p) => p.id !== 'lib-check').map(({ id, title, kind }) => {
+      const outcome = check(id)
+      const found = numbers(...((kind === 'cli' ? ['Command-line tools', 'Wall ms', id] : ['Batch projects: steady state', 'Project', id]) as [string, string, string]))
+      const trial = outcome?.ok ? { ...none, ...outcome.ms } : none
+      return {
+        id, area: AREAS[id.split('-')[0]!]!, title, measure: kind === 'cli' ? 'ms, start to exit' : 'ms per round',
+        status: status(outcome), basis: found && benchmarked('batch') ? 'Benchmark' : outcome?.ok ? 'Trial' : 'None yet', ...(found ?? trial),
+      }
+    }),
+  ]
+  const meta = [{ label: 'bench/report.ts', value: readFileSync(import.meta.path, 'utf8'), type: 'code', lang: 'typescript' }]
+  const HIDE = new Set(['Batch projects: steady state', 'Batch projects: first iteration', 'Batch projects: peak memory', 'Batch projects: CPU time'])
+  const extra = measures.filter((m) => !HIDE.has(m.section)).map((m) => ({ key: `${m.section} | ${m.metric} | ${m.item}`, ...m }))
+  mkdirSync(`${ROOT}/out/dashboard`, { recursive: true })
+  writeFileSync(`${ROOT}/out/dashboard/projects.json`, JSON.stringify({ rows, meta }))
+  writeFileSync(`${ROOT}/out/dashboard/measures.json`, JSON.stringify({ rows: extra, meta }))
+  const count = (key: 'status' | 'basis', value: string) => rows.filter((row) => row[key] === value).length
+  console.log(`dashboard: ${rows.length} projects, ${count('status', 'Same answer')} agree, ${count('status', 'Fails its check')} fail, ${count('basis', 'Benchmark')} benchmarked, ${extra.length} other measures`)
+}
+dashboard()
+const summary = sections.find((text) => text.startsWith('## Batch projects: summary'))
+if (summary !== undefined) console.log(`\n${summary}\n`)
+console.log(`results/${MACHINE}/RESULTS.md: ${sections.length} sections`)

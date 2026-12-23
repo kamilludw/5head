@@ -9,7 +9,7 @@ const projects = findProjects(process.argv.slice(2).filter((arg) => !arg.startsW
 
 async function sh(command: string[], cwd = SUITE): Promise<string> {
   const child = Bun.spawn(command, { cwd, stdout: 'pipe', stderr: 'pipe' })
-  const [stdout, stderr, code] = await Promise.all([child.stdout.text(), child.stderr.text(), child.exited])
+  const [stdout, stderr, code] = await Promise.all([new Response(child.stdout).text(), new Response(child.stderr).text(), child.exited])
   if (code !== 0) throw new Error(`${command.join(' ')}\n${stdout}${stderr}`)
   return stdout
 }
@@ -46,18 +46,23 @@ async function build(project: Project): Promise<void> {
   await Promise.all(steps)
 }
 
-type Result = { variant: Variant; answer: string; note: string }
+type Result = { variant: Variant; answer: string; ms: number; note: string }
 
 async function runOne(project: Project, variant: Variant): Promise<Result> {
   const start = performance.now()
   const stdout = await sh(commandOf(project, variant), '/repo')
   const wall = performance.now() - start
-  if (project.kind === 'cli') return { variant, answer: stdout, note: `wall ${wall.toFixed(0)} ms, ${stdout.length} bytes` }
+  if (project.kind === 'cli') return { variant, answer: stdout, ms: wall, note: `wall ${wall.toFixed(0)} ms, ${stdout.length} bytes` }
   const { checksum, iterationsMs } = JSON.parse(stdout) as { checksum: string; iterationsMs: number[] }
   const late = iterationsMs.slice(iterationsMs.length >> 1).sort((a, b) => a - b)
-  const note = `first ${iterationsMs[0]!.toFixed(1)} ms, later ${late[late.length >> 1]!.toFixed(1)} ms, wall ${(wall / 1000).toFixed(1)} s`
-  return { variant, answer: checksum, note }
+  const ms = late[late.length >> 1]!
+  const note = `first ${iterationsMs[0]!.toFixed(1)} ms, later ${ms.toFixed(1)} ms, wall ${(wall / 1000).toFixed(1)} s`
+  return { variant, answer: checksum, ms, note }
 }
+
+/** Leaves the outcome for bench/report.ts. The times come from one run on a machine that may be busy. */
+const save = (id: string, ok: boolean, results: Result[]) =>
+  Bun.write(`/repo/out/checks/${id}.json`, `${JSON.stringify({ ok, at: new Date().toISOString(), ms: Object.fromEntries(results.map((r) => [r.variant, r.ms])) })}\n`)
 
 let failed = false
 for (const project of projects) {
@@ -69,6 +74,7 @@ for (const project of projects) {
     for (const variant of variantsOf(project)) results.push(await runOne(project, variant))
     const same = results.every((r) => r.answer === results[0]!.answer)
     failed ||= !same
+    await save(project.id, same, results)
     console.log(`${same ? 'ok  ' : 'FAIL'} ${project.id}`)
     for (const r of results) {
       const answer = project.kind === 'cli' ? Bun.hash.crc32(r.answer).toString(16) : r.answer
@@ -76,6 +82,7 @@ for (const project of projects) {
     }
   } catch (error) {
     failed = true
+    await save(project.id, false, [])
     console.log(`FAIL ${project.id}\n${error instanceof Error ? error.message : error}`)
   }
 }
