@@ -1,0 +1,11 @@
+[package]
+name = "algo-diff"
+version = "0.1.0"
+edition = "2024"
+
+[[bin]]
+name = "algo-diff"
+path = "main.rs"
+
+[dependencies]
+lib = { path = "../../lib/rust" }

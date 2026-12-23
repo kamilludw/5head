@@ -1,0 +1,12 @@
+# algo-sudoku
+
+Solve sudokus by propagation and backtracking, and prove that each has only one solution.
+
+- **Board.** Cells 0 to 80, row by row; each belongs to 3 of the 27 units: rows 0-8, columns 9-17, boxes 18-26, row by row. The board keeps the digit of every cell (0 is open), for each unit a mask of the digits used (bit `d - 1` is digit `d`), and the number of open cells. The candidates of a cell are the digits that none of its three units uses.
+- **Propagation** repeats these two passes until a whole round places nothing. It can fail, as said below, which ends the branch.
+  1. Naked singles: every open cell in order. No candidate: fail. One candidate: place it at once.
+  2. Hidden singles: every unit in order. Two masks collect which digits are candidates in at least one of its open cells, and in at least two. A digit that is neither used nor a candidate anywhere: fail. Then, over the open cells in ascending order, a digit that is a candidate in only one of them is placed there; a cell that is the only one for two digits: fail.
+- **Search.** Propagate; if cells are open, take the one with the fewest candidates, the lowest of equals, and for each candidate in ascending order copy the board, place it and search on. A search has a limit on the solutions it looks for, and stops as soon as it has that many.
+- **Setup.** 300 puzzles from `Rng(1)`. A shuffle goes from the last position down and swaps position `i` with `below(i + 1)`. For each puzzle, boxes 0, 4 and 8 (units 18, 22, 26) of an empty board get the digits 1 to 9, shuffled, and a search with limit 1 fills in the rest. Then the 81 cells are gone through in a shuffled order: each is cleared, and gets its digit back if a search with limit 2 finds two solutions. What is left cannot do without any of its clues.
+- One iteration, from `Rng(i)`: 1,500 times take puzzle `below(300)` and disguise it: draw whether to transpose it (`below(2)`), then an order of its rows, an order of its columns, and a shuffle of the digits 1 to 9. An order of rows is a shuffle of the three bands, then a shuffle of the three rows within each, first band first. Cell `(r, c)` of the new puzzle is `(rows[r], columns[c])` of the old one, or `(columns[c], rows[r])` when transposed, with digit `d` turned into `digits[d - 1]`. That does not change how many solutions there are, but it does change the order of the search. Then search with limit 2.
+- Hash, per puzzle: the number of guesses (boards copied), the number of solutions, and the 81 digits of the first.

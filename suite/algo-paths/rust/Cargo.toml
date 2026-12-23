@@ -1,0 +1,11 @@
+[package]
+name = "algo-paths"
+version = "0.1.0"
+edition = "2024"
+
+[[bin]]
+name = "algo-paths"
+path = "main.rs"
+
+[dependencies]
+lib = { path = "../../lib/rust" }
