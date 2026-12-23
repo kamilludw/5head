@@ -1,0 +1,4 @@
+[workspace]
+resolver = "3"
+members = ["lib/rust", "*/rust"]
+exclude = ["lib/go", "lib/ts"]

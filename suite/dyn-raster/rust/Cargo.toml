@@ -1,0 +1,11 @@
+[package]
+name = "dyn-raster"
+version = "0.1.0"
+edition = "2024"
+
+[[bin]]
+name = "dyn-raster"
+path = "main.rs"
+
+[dependencies]
+lib = { path = "../../lib/rust" }

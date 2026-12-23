@@ -1,0 +1,11 @@
+[package]
+name = "cons-slots"
+version = "0.1.0"
+edition = "2024"
+
+[[bin]]
+name = "cons-slots"
+path = "main.rs"
+
+[dependencies]
+lib = { path = "../../lib/rust" }

@@ -1,0 +1,6 @@
+{
+  "name": "fivehead-suite",
+  "private": true,
+  "type": "module",
+  "devDependencies": { "@types/bun": "1.5.0", "@types/node": "26.6.12" }
+}

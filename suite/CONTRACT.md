@@ -1,0 +1,44 @@
+# Suite contract
+
+Each project is one program written three times: TypeScript (run by Node, Bun, and `bun compile`), Go and Rust. Equal checksums prove the three do the same work.
+
+## Files
+
+```
+suite/projects.json            every project: id, kind, iterations
+suite/lib/{ts,go,rust}         shared: harness, Rng, Hash, maths, fake inventory pool
+suite/<id>/SPEC.md             what it does, the algorithm, and what each iteration hashes
+suite/<id>/ts/main.ts
+suite/<id>/go/main.go
+suite/<id>/rust/{Cargo.toml,main.rs}
+```
+
+## Program shape
+
+1. Build the input from fixed seeds. This is setup and is not timed per iteration.
+2. Call the lib's `run` with a function from the iteration number to a uint32 checksum. It must do real work that varies with the iteration (derive a seed or query from it) and hash enough of the result that a wrong answer changes the checksum.
+3. `run` takes the iteration count from the first argument, times each iteration and prints one JSON line: `{"checksum":"...","iterationsMs":[...]}`.
+
+An iteration takes 10 to 50 ms in Rust; peak memory stays under 1 GB in every runtime. Everything runs on one thread unless `kind` is `parallel`.
+
+## Fairness
+
+- Same algorithm, same data structures in spirit, same amount of work, same allocations where the language gives a choice.
+- Write what a good engineer in that language would commit: idiomatic, typed, readable. Then stop.
+- Not allowed: `unsafe`, SIMD intrinsics, custom allocators, faster hashers, GC tuning, object pools, compiler flags, or a rewrite of a hot loop because one runtime was slow at it.
+- TypeScript: real types and small classes or object literals; no `any`; validate or convert what comes from `JSON.parse`. Typed arrays where the data is a numeric grid or buffer, plain arrays of objects otherwise. No runtime-specific API (`Bun.*`, native addons): one source for all three JavaScript variants.
+- Go and Rust: standard library, plus serde/serde_json where JSON is involved.
+- Never look at a benchmark result and then change only one language.
+
+## Determinism
+
+- No clock, no locale, no hash-map iteration order in results: sort, or iterate over an array. Sort comparators must be total: finish with an id.
+- Integers stay below 2^53. In TypeScript use `Math.imul`, `| 0` and `>>> 0` for 32-bit arithmetic.
+- Floats are IEEE doubles, evaluated left to right as written. Use `sin`, `cos`, `exp`, `ln` from the lib, never the platform's: they differ in the last digit. `sqrt`, `floor` and `abs` are exact everywhere.
+- **Go fuses `x*y + z` on arm64**, also when the product reaches the addition through a variable, a struct field or an inlined call. Wrap every product that is ever added or subtracted, where it is made: `a := float64(x * y)`. The same goes for `+=`.
+- JavaScript sorts strings by UTF-16 unit, Go and Rust by byte. Keep sort keys ASCII.
+- `Math.round` rounds halves up, Go and Rust away from zero. Use `floor(x + 0.5)`.
+
+## Checking
+
+`docker run --rm -v "$PWD:/repo" -v 5head-cache:/cache 5head bun suite/check.ts <id>...` type checks, lints, builds and runs every variant and compares checksums. It must pass, with no warnings.
