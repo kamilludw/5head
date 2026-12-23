@@ -1,0 +1,16 @@
+[package]
+name = "bid"
+version = "0.1.0"
+edition = "2024"
+
+[[bin]]
+name = "bid"
+path = "main.rs"
+
+[dependencies]
+axum = { workspace = true }
+futures-util = { workspace = true }
+reqwest = { workspace = true }
+serde = { workspace = true }
+tokio = { workspace = true }
+web = { workspace = true }
