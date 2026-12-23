@@ -1,7 +1,8 @@
 # Test plan: run the benchmarks on an idle Mac
 
 One script does everything: it builds all 38 projects, checks that every runtime gives the same answers, runs the
-benchmarks and writes a report. Plan for about two and a half hours in which nobody uses the Mac.
+benchmarks and writes a report. Plan for an hour and three quarters in which nobody uses the Mac: the benchmarks took 85
+minutes on an M5, and the first build and download come on top.
 
 An idle Mac gives the numbers we trust. The Mac used for development is the cross-check.
 
@@ -75,7 +76,9 @@ Open `results/<machine>/RESULTS.md`. Before you trust it:
 - **Noise** should list few or no projects. If it lists more than five, something else was running: delete
   `batch.json` and run again.
 - **Exchange** and **Bid fan-out**: the run prints a line with `errors` if requests failed. There should be none,
-  except in the failing-DSP case, where failed DSP calls are the point and are counted separately.
+  except in the failing-DSP case, where failed DSP calls are the point and are counted separately. A line with
+  `breakers opened` means the Mac stalled for a moment: that repetition is left out of the report. If a runtime has
+  no number because of it, delete `bid.json` and run again.
 
 ## 6. Send it back
 
