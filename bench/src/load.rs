@@ -27,15 +27,21 @@ pub async fn run(addr: &str, scenario: Scenario, connections: u32, seconds: u64,
     for request in scenario.warm_up() {
         first.send(&request).await?;
     }
+    // One after the other and before the clock starts: a burst would overflow some servers' accept queues.
+    let mut open = vec![first];
+    while open.len() < connections as usize {
+        open.push(connect(addr).await?);
+    }
     let start = Instant::now();
     let end = start + Duration::from_secs(seconds);
     let clients: Vec<_> = (0..connections)
-        .map(|seed| {
+        .zip(open)
+        .map(|(seed, connection)| {
             let pace = rate.map(|rate| Pace {
                 due: start + Duration::from_secs(1) * seed / rate,
                 interval: Duration::from_secs(1) * connections / rate,
             });
-            tokio::spawn(client(addr.to_owned(), scenario, seed, pace, start, end))
+            tokio::spawn(client(connection, addr.to_owned(), scenario, seed, pace, start, end))
         })
         .collect();
     let mut total = Tally::default();
@@ -104,6 +110,7 @@ impl Pace {
 }
 
 async fn client(
+    connection: Connection,
     addr: String,
     scenario: Scenario,
     seed: u32,
@@ -113,7 +120,7 @@ async fn client(
 ) -> Tally {
     let mut rng = Rng::new(seed);
     let mut tally = Tally::default();
-    let mut connection = None;
+    let mut connection = Some(connection);
     while Instant::now() < end {
         let request = scenario.next_request(&mut rng);
         let sent = match &mut pace {

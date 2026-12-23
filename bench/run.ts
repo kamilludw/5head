@@ -1,5 +1,5 @@
 // Drives every benchmark from the host and writes raw results to results/<machine>/<name>.json.
-// Usage: bun bench/run.ts <batch|coldstart|exchange|warmup|bid|push|density> [--reps=N] [project ...]
+// Usage: bun bench/run.ts <batch|coldstart|exchange|warmup|bid|push|density> [--reps=N] [project or bid setup ...]
 //
 // Pinning, on the virtual CPUs of the Docker VM: the program under test gets CPU 0 (or 0-3 where a benchmark says
 // so), Postgres and the load share the rest. With 10 that is 4-6 for Postgres, 7-9 for load and fake DSPs. Repetitions are interleaved and rotate the variants, so that a
@@ -36,7 +36,7 @@ const CPUS = { postgres: `4-${firstLoad - 1}`, load: `${firstLoad}-${vcpus - 1}`
 const inside = (container: string, ...command: string[]) => sh('docker', 'exec', container, ...command)
 const bench = async (container: string, ...args: string[]) => JSON.parse(await inside(container, '/repo/out/bench', ...args))
 
-type Options = { cpus: string; env?: Record<string, string>; limits?: string[] }
+type Options = { cpus: string; env?: Record<string, string>; flags?: string[] }
 
 /** A container named 5head-<name>, gone when `use` returns. Without a command it idles, for `docker exec`. */
 async function withContainer<T>(name: string, options: Options, command: string[], use: (container: string) => Promise<T>): Promise<T> {
@@ -44,7 +44,7 @@ async function withContainer<T>(name: string, options: Options, command: string[
   await sh('docker', 'rm', '-f', container).catch(() => '')
   const env = Object.entries(options.env ?? {}).flatMap(([key, value]) => ['-e', `${key}=${value}`])
   await sh('docker', 'run', '-d', '--init', '--name', container, '--network', '5head', '--cpuset-cpus', options.cpus,
-    '--ulimit', 'nofile=65536:65536', ...(options.limits ?? []), '-v', '5head-artefacts:/repo:ro', ...env, '5head', ...(command.length > 0 ? command : ['sleep', 'infinity']))
+    '--ulimit', 'nofile=65536:65536', ...(options.flags ?? []), '-v', '5head-artefacts:/repo:ro', ...env, '5head', ...(command.length > 0 ? command : ['sleep', 'infinity']))
   try {
     return await use(container)
   } catch (error) {
@@ -188,8 +188,18 @@ async function bid(): Promise<void> {
   ]
   for (let rep = 0; rep < reps(3); rep++) {
     for (const { setup, mode, connections, rate, deadlineMs } of setups) {
-      await withContainer('dsps', { cpus: CPUS.dsps }, ['/repo/out/bench', 'dsps', mode], async (dsps) => {
-        const env = { DSPS: Array.from({ length: 8 }, (_, i) => `http://${dsps}:9000/${i}`).join(','), DEADLINE_MS: String(deadlineMs) }
+      if (names.length > 0 && !names.includes(setup)) continue
+      // Every DSP has a host of its own, as connection pools have limits per host.
+      const hosts = Array.from({ length: 8 }, (_, i) => `dsp${i}`)
+      const flags = ['--sysctl', 'net.core.somaxconn=65535', ...hosts.flatMap((host) => ['--network-alias', host])]
+      await withContainer('dsps', { cpus: CPUS.dsps, flags }, ['/repo/out/bench', 'dsps', mode], async () => {
+        const env = {
+          DSPS: hosts.map((host, i) => `http://${host}:9000/${i}`).join(','),
+          DEADLINE_MS: String(deadlineMs),
+          // Bun's fetch makes 256 requests at a time, so the ceiling finds that limit before the CPU's. Raising it with
+          // BUN_CONFIG_MAX_HTTP_REQUESTS is no help: only 64 connections are kept alive, and reopening the others uses
+          // up the local ports within seconds.
+        }
         for (const variant of rotate(ALL, rep)) {
           await withContainer('app', { cpus: '0', env }, serverCommand('servers/bid', variant), async (container) => {
             await waitHealthy(`${container}:8080`)

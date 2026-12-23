@@ -3,7 +3,7 @@ use std::sync::atomic::{AtomicU32, Ordering};
 use std::time::Duration;
 
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
-use tokio::net::{TcpListener, TcpStream};
+use tokio::net::{TcpSocket, TcpStream};
 use tokio::time::sleep;
 
 use crate::Result;
@@ -41,7 +41,11 @@ const TOO_LATE: Duration = Duration::from_millis(200);
 
 pub async fn serve(mode: Mode) -> Result<()> {
     static CONNECTIONS: AtomicU32 = AtomicU32::new(0);
-    let listener = TcpListener::bind("0.0.0.0:9000").await?;
+    let socket = TcpSocket::new_v4()?;
+    socket.set_reuseaddr(true)?;
+    socket.bind(([0, 0, 0, 0], 9000).into())?;
+    // The usual 1024 overflow when a client without a large pool reconnects, and a dropped SYN costs it a second.
+    let listener = socket.listen(65_535)?;
     loop {
         let (stream, _) = listener.accept().await?;
         let seed = CONNECTIONS.fetch_add(1, Ordering::Relaxed);
