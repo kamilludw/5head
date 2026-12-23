@@ -1,8 +1,8 @@
 # Test plan: run the benchmarks on an idle Mac
 
 One script does everything: it builds all 88 projects for seven entries, checks that they give the same answers, runs
-the benchmarks and writes a report. Plan for an hour and three quarters in which nobody uses the Mac: the benchmarks took 85
-minutes on an M5, and the first build and download come on top.
+the benchmarks and writes a report. Plan for four hours in which nobody uses the Mac: about
+an hour to download, build and check, and just under three to measure. That is an estimate for an M5.
 
 An idle Mac gives the numbers we trust. The Mac used for development is the cross-check.
 
@@ -61,7 +61,7 @@ It must end with `All checks passed.`
 |---|---|
 | Machine | No `STOP` line |
 | Image and database, Build | No error. The first time downloads about 3 GB |
-| Check | `7137/7137 checks passed`, then `ok: tiny, bid and push behave the same`, then `ok` for each project |
+| Check | `9953/9953 checks passed`, then `ok: tiny, bid and push behave the same`, then `ok` for each project |
 | Benchmark, seven times | Each prints a line per repetition: batch, coldstart, exchange, warmup, bid, push, density |
 | Report | A summary table and the path of `RESULTS.md` |
 

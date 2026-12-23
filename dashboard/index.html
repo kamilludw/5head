@@ -53,7 +53,7 @@
 
   <section id="race" data-embeddable>
     <h2>How far each runtime is from Rust</h2>
-    <p class="rr-note">Each project’s main number divided by Rust’s. Further right is slower, or uses more memory. Projects appear as their checks pass; the two npm ones have no Rust version, so they are only in the table.</p>
+    <p class="rr-note">Each project’s main number divided by Rust’s. Further right is slower, or uses more memory. Projects appear as their checks pass; the npm ones have no Rust version, so they are only in the table. The two entries with Bun’s own library have a section of their own below.</p>
     <ul class="rr-legend">
       <li><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="6" class="rr-aot"/></svg>bun compile</li>
       <li><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="5" class="rr-go"/></svg>Go</li>
@@ -64,11 +64,20 @@
     <div class="rr-plot dash-skeleton" data-draw="race" data-source="projects"></div>
   </section>
 
+  <section id="library" data-embeddable>
+    <h2>What Bun’s own library changes</h2>
+    <p class="rr-note">Projects where something built into Bun replaces an npm package or hand-written code. Below 1× is faster than before. “Native” means that most of the work now happens inside Bun, so the compiler matters little.</p>
+    <div class="rr-scroll"><table data-source="projects" data-row-key="id">
+      <thead><tr><th data-field="id">Project</th><th class="rr-l" data-field="uses">Uses</th><th data-field="bun">Bun JIT</th><th data-field="bun-std">With own library</th><th>Change</th><th data-field="bun-aot">bun compile</th><th data-field="bun-std-aot">With own library</th><th>Change</th></tr></thead>
+      <tbody data-draw="library"></tbody>
+    </table></div>
+  </section>
+
   <section id="projects">
     <h2>All projects</h2>
     <p class="rr-note">Lower is better in every row; the best is bold.</p>
     <div class="rr-scroll"><table data-source="projects" data-row-key="id">
-      <thead><tr><th data-field="id">Project</th><th class="rr-l" data-field="status">Check</th><th data-field="node">Node</th><th data-field="bun">Bun JIT</th><th data-field="bun-aot">bun compile</th><th data-field="go">Go</th><th data-field="rust">Rust</th><th class="rr-l" data-field="measure">Measured in</th><th class="rr-l" data-field="basis">Numbers</th></tr></thead>
+      <thead><tr><th data-field="id">Project</th><th class="rr-l" data-field="status">Check</th><th data-field="node">Node</th><th data-field="bun">Bun JIT</th><th data-field="bun-aot">bun compile</th><th data-field="bun-std">Bun JIT, own library</th><th data-field="bun-std-aot">bun compile, own library</th><th data-field="go">Go</th><th data-field="rust">Rust</th><th class="rr-l" data-field="measure">Measured in</th><th class="rr-l" data-field="basis">Numbers</th></tr></thead>
       <tbody data-draw="projects"></tbody>
     </table></div>
   </section>
@@ -77,13 +86,15 @@
     <h2>Services, start-up and memory</h2>
     <p class="rr-note">Fills in as each benchmark finishes. The best in each row is bold.</p>
     <div class="rr-scroll"><table data-source="measures" data-row-key="key">
-      <thead><tr><th data-field="item">Measure</th><th data-field="node">Node</th><th data-field="bun">Bun JIT</th><th data-field="bun-aot">bun compile</th><th data-field="go">Go</th><th data-field="rust">Rust</th></tr></thead>
+      <thead><tr><th data-field="item">Measure</th><th data-field="node">Node</th><th data-field="bun">Bun JIT</th><th data-field="bun-aot">bun compile</th><th data-field="bun-std">Bun JIT, own library</th><th data-field="bun-std-aot">bun compile, own library</th><th data-field="go">Go</th><th data-field="rust">Rust</th></tr></thead>
       <tbody data-draw="measures"></tbody>
     </table></div>
   </section>
 </div>
 <script>
+// The chart shows the five that run the same source or algorithm; the tables have all seven.
 const RUNTIMES = ['node', 'bun', 'bun-aot', 'go', 'rust']
+const COLUMNS = ['node', 'bun', 'bun-aot', 'bun-std', 'bun-std-aot', 'go', 'rust']
 const NAMES = { node: 'Node', bun: 'Bun JIT', 'bun-aot': 'bun compile', go: 'Go', rust: 'Rust' }
 const show = (n) => (n == null ? '—' : d3.format(n >= 1000 ? ',.0f' : n >= 100 ? '.0f' : n >= 10 ? '.1f' : '.2f')(n))
 const times = (n) => `${d3.format(n >= 10 ? '.1f' : '.2f')(n)}×`
@@ -183,9 +194,9 @@ dash.draw('race', (el) => {
 })
 
 const numbers = (tr, row, best) => {
-  const known = RUNTIMES.map((r) => row[r]).filter((v) => v != null)
+  const known = COLUMNS.map((r) => row[r]).filter((v) => v != null)
   const winner = best === 'high' ? d3.max(known) : d3.min(known)
-  for (const r of RUNTIMES) {
+  for (const r of COLUMNS) {
     const td = tr.append('td')
     if (row[r] != null && row[r] === winner) td.append('strong').text(show(row[r]))
     else td.text(show(row[r]))
@@ -201,7 +212,7 @@ const grouped = (el, id, group, columns, draw) => {
     draw(d3.select(el).append('tr'), row)
   }
 }
-dash.draw('projects', (el) => grouped(el, 'projects', 'area', 9, (tr, p) => {
+dash.draw('projects', (el) => grouped(el, 'projects', 'area', 11, (tr, p) => {
   tr.attr('data-key', p.id)
   tr.append('td').text(p.id).append('small').text(p.title)
   const check = tr.append('td').attr('class', 'rr-l')
@@ -211,7 +222,23 @@ dash.draw('projects', (el) => grouped(el, 'projects', 'area', 9, (tr, p) => {
   tr.append('td').attr('class', 'rr-l').text(p.measure)
   tr.append('td').attr('class', 'rr-l').text(p.basis)
 }))
-dash.draw('measures', (el) => grouped(el, 'measures', 'section', 6, (tr, m) => {
+dash.draw('library', (el) => {
+  el.replaceChildren()
+  if (failed(el, 'projects', 8)) return
+  for (const p of dash.data('projects').data?.filter((p) => p.uses) ?? []) {
+    const tr = d3.select(el).append('tr').attr('data-key', p.id)
+    tr.append('td').text(p.id).append('small').text(p.native ? 'Native' : 'Same algorithm or plain TypeScript')
+    tr.append('td').attr('class', 'rr-l').text(p.uses)
+    for (const [before, after] of [['bun', 'bun-std'], ['bun-aot', 'bun-std-aot']]) {
+      tr.append('td').text(show(p[before]))
+      tr.append('td').text(show(p[after]))
+      const td = tr.append('td')
+      if (p[before] > 0 && p[after] > 0) td.append('strong').text(times(p[after] / p[before]))
+      else td.text('—')
+    }
+  }
+})
+dash.draw('measures', (el) => grouped(el, 'measures', 'section', 8, (tr, m) => {
   tr.attr('data-key', m.key)
   tr.append('td').text(m.item).append('small').text(m.metric)
   numbers(tr, m, m.best)

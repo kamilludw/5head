@@ -4,17 +4,24 @@ The same programs written in TypeScript, Go and Rust, to see what `bun compile` 
 into native code ahead of time. Is that close to Go or Rust?
 
 Five contenders run identical work: Node 26.15.1, Bun 1.5.0 (JIT), the same Bun code through `bun compile`,
-Go 1.27.5 and Rust 1.100.1. There are 38 projects: a prediction market on Postgres, a bidder that calls eight DSPs, servers
-that hold idle connections, 20 services on one machine, and 31 programs for inventory, scheduling, constraints, dynamic
-content, JSON, memory, numbers, npm packages, threads and the command line. Every runtime must give the same answers.
+Go 1.27.5 and Rust 1.100.1. Two more entries, Bun and `bun compile` again, use Bun's own library in place of npm
+packages and hand-written code wherever it has something to offer.
+
+There are 88 projects: a prediction market on Postgres, a bidder that calls eight DSPs, servers that hold idle
+connections, 20 services on one machine, and 81 programs for inventory, ad serving, scheduling, constraints, dynamic
+content, JSON, bytes, memory, algorithms, language features, numbers, npm packages, threads and the command line. Every
+runtime must give the same answers. The two entries with Bun's own library may differ where a built-in gives another
+valid result; each project's `SPEC.md` says how.
 
 All numbers: [results/apple-m5-dev/RESULTS.md](results/apple-m5-dev/RESULTS.md). To repeat them: [TEST_PLAN.md](TEST_PLAN.md).
 
 ## Verdict on `bun compile`
 
 **Close to Go, not to Rust.** It makes Bun a serious choice for services and tools you would otherwise write in Go, if
-you can live with its size, its memory and its limit on outgoing calls. These numbers come from one busy development
-Mac; a run on an idle one is still to come.
+you can live with its size, its memory and its limit on outgoing calls.
+
+**These numbers are from the first 38 projects**, on one development Mac. A run of all 88 with all seven entries on an
+idle Mac is still to come.
 
 | | Node | Bun JIT | `bun compile` | Go | Rust |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -83,6 +90,7 @@ Bun itself still calls ahead-of-time compiling experimental. Try it on something
 - Default compiler settings, latest stable versions.
 - No project is changed because a runtime does badly in it.
 - Results count only if all runtimes produce the same checksums (`./check.sh`), and the services pass the same tests.
+- A measurement is repeated if other programs kept the machine busy meanwhile.
 
 ## Layout
 
@@ -90,7 +98,7 @@ Bun itself still calls ahead-of-time compiling experimental. Try it on something
 | --- | --- |
 | `exchange/` | The prediction market, with its tests |
 | `servers/` | Bidder, idle connections and the small services |
-| `suite/` | The other 31 projects. `CONTRACT.md` holds the rules they follow |
+| `suite/` | The other 81 projects. `CONTRACT.md` holds the rules they follow |
 | `bench/` | Load generator, benchmark runner and report |
 | `dashboard/` | Source of the dashboard page |
 | `results/<machine>/` | Raw results and `RESULTS.md` |
