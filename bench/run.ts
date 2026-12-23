@@ -130,9 +130,9 @@ async function withExchange<T>(variant: Variant, cpus: string, processes: number
   })
 }
 
-async function measure(container: string, scenario: string, connections: number, seconds: number) {
+async function measure(container: string, scenario: string, connections: number, seconds: number, rate?: number) {
   const before = await cpuMs(container)
-  const load = await bench('5head-load', 'load', `${container}:8080`, scenario, String(connections), String(seconds))
+  const load = await bench('5head-load', 'load', `${container}:8080`, scenario, String(connections), String(seconds), ...(rate === undefined ? [] : [String(rate)]))
   const cpu = (await cpuMs(container)) - before
   if (load.errors > 0) log(`${container} ${scenario}: ${load.errors} errors, last: ${load.lastError}`)
   return { ...load, cpuMsPer1000: (cpu / load.requests) * 1000, cpuShare: cpu / 1000 / load.seconds }
@@ -179,22 +179,22 @@ async function warmUp(): Promise<void> {
 }
 
 async function bid(): Promise<void> {
-  // At the ceiling nothing may time out. With the usual deadline the breakers open under overload, and a service that
-  // skips its DSPs answers very fast without doing any work.
+  // A service whose breakers are open answers very fast without doing any work. So the deadline is tested at a fixed
+  // rate that every runtime can keep up with, and the ceiling with a deadline that nothing misses.
   const setups = [
-    { setup: 'healthy', mode: 'good', connections: 50, deadlineMs: 50 },
-    { setup: 'failing', mode: 'failing', connections: 50, deadlineMs: 50 },
-    { setup: 'ceiling', mode: 'good', connections: 800, deadlineMs: 5000 },
+    { setup: 'healthy', mode: 'good', connections: 100, rate: 500, deadlineMs: 50 },
+    { setup: 'failing', mode: 'failing', connections: 100, rate: 500, deadlineMs: 50 },
+    { setup: 'ceiling', mode: 'good', connections: 800, rate: undefined, deadlineMs: 5000 },
   ]
   for (let rep = 0; rep < reps(3); rep++) {
-    for (const { setup, mode, connections, deadlineMs } of setups) {
+    for (const { setup, mode, connections, rate, deadlineMs } of setups) {
       await withContainer('dsps', { cpus: CPUS.dsps }, ['/repo/out/bench', 'dsps', mode], async (dsps) => {
         const env = { DSPS: Array.from({ length: 8 }, (_, i) => `http://${dsps}:9000/${i}`).join(','), DEADLINE_MS: String(deadlineMs) }
         for (const variant of rotate(ALL, rep)) {
           await withContainer('app', { cpus: '0', env }, serverCommand('servers/bid', variant), async (container) => {
             await waitHealthy(`${container}:8080`)
-            await measure(container, 'bid', connections, 4)
-            const { timeline: _, bidCounters, ...result } = await measure(container, 'bid', connections, 6)
+            await measure(container, 'bid', connections, 4, rate)
+            const { timeline: _, bidCounters, ...result } = await measure(container, 'bid', connections, 6, rate)
             const [, bids, noBids, failures, skipped] = (bidCounters as number[]).map((n) => n / result.requests)
             const answered = bids! + noBids!
             if (setup !== 'failing' && answered < 7.5) log(`bid ${setup} ${variant}: breakers opened, only ${answered.toFixed(1)} of 8 DSPs answered`)

@@ -12,6 +12,8 @@ fn main() {
                 hash.add_float(y);
             }
         }
+        let bytes: Vec<u8> = (0..rng.below(1000)).map(|_| rng.below(256) as u8).collect();
+        hash.add_bytes(&bytes);
         for screen in &make_pool(2000, i) {
             hash_screen(&mut hash, screen);
             for n in hourly_impressions(screen) {

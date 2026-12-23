@@ -77,4 +77,10 @@ export class Hash {
     }
     this.add(length)
   }
+
+  /** Every byte, then their number. */
+  addBytes(bytes: Uint8Array): void {
+    for (const byte of bytes) this.add(byte)
+    this.add(bytes.length)
+  }
 }

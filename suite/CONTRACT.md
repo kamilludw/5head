@@ -17,6 +17,7 @@ suite/<id>/rust/{Cargo.toml,main.rs}
 
 1. Build the input from fixed seeds. This is setup and is not timed per iteration.
 2. Call the lib's `run` with a function from the iteration number to a uint32 checksum. It must do real work that varies with the iteration (derive a seed or query from it) and hash enough of the result that a wrong answer changes the checksum.
+   A program whose result is text produces all its UTF-8 bytes in every iteration, but hashes only their number, and the bytes themselves (`addBytes`) when `i % 8 == 7`: hashing megabytes would hide the work, and the first round is reported on its own. Nothing else in the program may follow `i % 8`, or those rounds always see the same case.
 3. `run` takes the iteration count from the first argument, times each iteration and prints one JSON line: `{"checksum":"...","iterationsMs":[...]}`.
 
 An iteration takes 10 to 50 ms in Rust; peak memory stays under 1 GB in every runtime. Everything runs on one thread unless `kind` is `parallel`.
@@ -37,6 +38,7 @@ An iteration takes 10 to 50 ms in Rust; peak memory stays under 1 GB in every ru
 - Floats are IEEE doubles, evaluated left to right as written. Use `sin`, `cos`, `exp`, `ln` from the lib, never the platform's: they differ in the last digit. `sqrt`, `floor` and `abs` are exact everywhere.
 - **Go fuses `x*y + z` on arm64**, also when the product reaches the addition through a variable, a struct field or an inlined call. Wrap every product that is ever added or subtracted, where it is made: `a := float64(x * y)`. The same goes for `+=`.
 - Rust's `sum::<f64>()` over nothing is `-0.0`. Fold from `0.0`.
+- Rust evaluates the right side of `a[f()] = g()` first, Go and JavaScript the left. Draw random numbers in statements of their own.
 - JavaScript sorts strings by UTF-16 unit, Go and Rust by byte. Keep sort keys ASCII.
 - `Math.round` rounds halves up, Go and Rust away from zero. Use `floor(x + 0.5)`.
 

@@ -20,15 +20,24 @@ struct Tally {
     bid_counters: [u64; 5],
 }
 
-pub async fn run(addr: &str, scenario: Scenario, connections: u32, seconds: u64) -> Result<()> {
+/// Without a `rate` every connection sends its next request as soon as it has the last answer (closed loop). With one,
+/// requests are due at fixed times, spread over the connections, whether or not the server keeps up.
+pub async fn run(addr: &str, scenario: Scenario, connections: u32, seconds: u64, rate: Option<u32>) -> Result<()> {
     let mut first = connect(addr).await?;
     for request in scenario.warm_up() {
         first.send(&request).await?;
     }
     let start = Instant::now();
     let end = start + Duration::from_secs(seconds);
-    let clients: Vec<_> =
-        (0..connections).map(|seed| tokio::spawn(client(addr.to_owned(), scenario, seed, start, end))).collect();
+    let clients: Vec<_> = (0..connections)
+        .map(|seed| {
+            let pace = rate.map(|rate| Pace {
+                due: start + Duration::from_secs(1) * seed / rate,
+                interval: Duration::from_secs(1) * connections / rate,
+            });
+            tokio::spawn(client(addr.to_owned(), scenario, seed, pace, start, end))
+        })
+        .collect();
     let mut total = Tally::default();
     for client in clients {
         let tally = client.await?;
@@ -75,13 +84,42 @@ async fn connect(addr: &str) -> Result<Connection> {
     }
 }
 
-async fn client(addr: String, scenario: Scenario, seed: u32, start: Instant, end: Instant) -> Tally {
+struct Pace {
+    due: Instant,
+    interval: Duration,
+}
+
+impl Pace {
+    /// Waits for the next request's turn and returns when it counts as sent: on time, or when it was due if the answer
+    /// before it came too late.
+    async fn next(&mut self) -> Instant {
+        let due = self.due;
+        self.due += self.interval;
+        if Instant::now() > due {
+            return due;
+        }
+        tokio::time::sleep_until(due).await;
+        Instant::now()
+    }
+}
+
+async fn client(
+    addr: String,
+    scenario: Scenario,
+    seed: u32,
+    mut pace: Option<Pace>,
+    start: Instant,
+    end: Instant,
+) -> Tally {
     let mut rng = Rng::new(seed);
     let mut tally = Tally::default();
     let mut connection = None;
     while Instant::now() < end {
         let request = scenario.next_request(&mut rng);
-        let sent = Instant::now();
+        let sent = match &mut pace {
+            Some(pace) => pace.next().await,
+            None => Instant::now(),
+        };
         let mut open = match connection.take() {
             Some(open) => open,
             None => match Connection::open(&addr).await {

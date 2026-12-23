@@ -16,6 +16,11 @@ func main() {
 				hash.AddFloat(y)
 			}
 		}
+		bytes := make([]byte, rng.Below(1000))
+		for j := range bytes {
+			bytes[j] = byte(rng.Below(256))
+		}
+		hash.AddBytes(bytes)
 		pool := lib.MakePool(2000, uint32(i))
 		for j := range pool {
 			lib.HashScreen(hash, &pool[j])

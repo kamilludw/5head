@@ -94,3 +94,11 @@ func (h *Hash) AddString(s string) {
 	}
 	h.AddInt(length)
 }
+
+// AddBytes hashes every byte, then their number.
+func (h *Hash) AddBytes(bytes []byte) {
+	for _, b := range bytes {
+		h.Add(uint32(b))
+	}
+	h.AddInt(len(bytes))
+}

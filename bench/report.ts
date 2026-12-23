@@ -142,9 +142,9 @@ function warmUpSection(): void {
 }
 
 const BID_SETUPS: Record<string, string> = {
-  healthy: 'Healthy DSPs, 50 clients, 50 ms deadline',
-  failing: 'Failing DSPs, 50 clients, 50 ms deadline',
-  ceiling: 'Ceiling: 800 clients, long deadline',
+  healthy: 'Healthy DSPs, 500 requests/s',
+  failing: 'Failing DSPs, 500 requests/s',
+  ceiling: 'Ceiling: 800 clients, no deadline',
 }
 
 function bidSection(): void {
@@ -153,8 +153,8 @@ function bidSection(): void {
   // A service whose breakers opened skipped the work, so its speed says nothing.
   const [valid, invalid] = [rows.filter((r) => r.setup === 'failing' || r.answered >= 7.5), rows.filter((r) => r.setup !== 'failing' && r.answered < 7.5)]
   const key = (row: Row) => BID_SETUPS[row.setup]!
-  section('Bid fan-out', `Eight DSPs per request, one core.${invalid.length === 0 ? '' : ` Left out, because breakers opened: ${invalid.map((r) => `${r.setup}/${r.variant}`).join(', ')}.`}`,
-    table(['Requests/s', ...HEADERS], byVariant('Requests/s', valid, key, (row) => row.rps, 'high')),
+  section('Bid fan-out', `Eight DSPs per request, 50 ms deadline, one core.${invalid.length === 0 ? '' : ` Left out, because breakers opened: ${invalid.map((r) => `${r.setup}/${r.variant}`).join(', ')}.`}`,
+    table(['Requests/s', ...HEADERS], byVariant('Requests/s', valid.filter((r) => r.setup === 'ceiling'), key, (row) => row.rps, 'high')),
     table(['CPU ms per 1000', ...HEADERS], byVariant('CPU ms per 1000', valid, key, (row) => row.cpuMsPer1000, 'low')),
     table(['p50 ms', ...HEADERS], byVariant('p50 ms', valid, key, (row) => row.latencyUs.p50 / 1000, 'low')),
     table(['p99 ms', ...HEADERS], byVariant('p99 ms', valid, key, (row) => row.latencyUs.p99 / 1000, 'low')),

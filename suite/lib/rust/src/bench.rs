@@ -86,4 +86,12 @@ impl Hash {
         }
         self.add(length);
     }
+
+    /// Every byte, then their number.
+    pub fn add_bytes(&mut self, bytes: &[u8]) {
+        for byte in bytes {
+            self.add(u32::from(*byte));
+        }
+        self.add(bytes.len() as u32);
+    }
 }

@@ -9,6 +9,7 @@ run((i) => {
     const x = (rng.float() - 0.5) * 40
     for (const y of [sin(x), cos(x), exp(x), ln(Math.abs(x) + 1e-9)]) hash.addFloat(y)
   }
+  hash.addBytes(Uint8Array.from({ length: rng.below(1000) }, () => rng.below(256)))
   for (const screen of makePool(2000, i)) {
     hashScreen(hash, screen)
     for (const n of hourlyImpressions(screen)) hash.add(n)
