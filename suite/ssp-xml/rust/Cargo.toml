@@ -1,0 +1,11 @@
+[package]
+name = "ssp-xml"
+version = "0.1.0"
+edition = "2024"
+
+[[bin]]
+name = "ssp-xml"
+path = "main.rs"
+
+[dependencies]
+lib = { path = "../../lib/rust" }
