@@ -47,7 +47,8 @@ toolbox bun servers/check.ts
 results=$(bun -e 'import { RESULTS } from "./bench/machine.ts"; console.log(RESULTS)')
 sleep 60 # lets the machine cool down after the builds
 for benchmark in batch coldstart exchange warmup bid push density; do
-  [ ! -f "$results/$benchmark.json" ] || { echo "$benchmark: already done"; continue; }
+  # batch looks for itself which projects have no result yet
+  [ $benchmark = batch ] || [ ! -f "$results/$benchmark.json" ] || { echo "$benchmark: already done"; continue; }
   step "Benchmark: $benchmark"
   caffeinate -ims bun bench/run.ts $benchmark
 done

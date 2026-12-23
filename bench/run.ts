@@ -4,7 +4,7 @@
 // Pinning, on the virtual CPUs of the Docker VM: the program under test gets CPU 0 (or 0-3 where a benchmark says
 // so), Postgres and the load share the rest. With 10 that is 4-6 for Postgres, 7-9 for load and fake DSPs. Repetitions are interleaved and rotate the variants, so that a
 // slow minute on the host hits all of them.
-import { mkdirSync, renameSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { type Variant, commandOf, findProjects, variantsOf } from '../suite/variants.ts'
 import { RESULTS, ROOT, describeMachine } from './machine.ts'
 
@@ -75,15 +75,22 @@ function serverCommand(directory: string, variant: Variant): string[] {
 /** Renamed when the benchmark is complete, so that a run cut short never passes for a result. */
 const PARTIAL = `${RESULTS}/${benchmark}.partial`
 const results: object[] = []
+const save = () => writeFileSync(PARTIAL, `[\n${results.map((r) => JSON.stringify(r)).join(',\n')}\n]\n`)
 function record(result: object): void {
   results.push(result)
-  writeFileSync(PARTIAL, `[\n${results.map((r) => JSON.stringify(r)).join(',\n')}\n]\n`)
+  save()
 }
 
 const log = (...parts: (string | number)[]) => console.log(parts.join('  '))
 
+/** Keeps earlier results: without names it runs only the projects that have none, with names it replaces those. */
 async function batch(): Promise<void> {
-  const projects = findProjects(names).filter((p) => p.id !== 'lib-check')
+  const path = `${RESULTS}/batch.json`
+  const earlier: { project: string }[] = existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : []
+  const measured = new Set(earlier.map((r) => r.project))
+  const projects = findProjects(names).filter((p) => p.id !== 'lib-check' && (names.length > 0 || !measured.has(p.id)))
+  results.push(...earlier.filter((r) => !projects.some((p) => p.id === r.project)))
+  log(`batch: ${projects.length} projects to run, ${measured.size} measured before`)
   for (let rep = 0; rep < reps(5); rep++) {
     for (const project of projects) {
       const cpus = project.kind === 'parallel' ? '0-3' : '0'
@@ -303,4 +310,5 @@ mkdirSync(RESULTS, { recursive: true })
 await withContainer('load', { cpus: benchmark === 'bid' ? CPUS.bidLoad : CPUS.load }, [], run)
 const machine = describeMachine({ version: version!, cpus: vcpus, memory: Number(memory) }, await sh('git', 'rev-parse', '--short', 'HEAD'))
 writeFileSync(`${RESULTS}/machine.json`, `${JSON.stringify(machine, null, 2)}\n`)
+save()
 renameSync(PARTIAL, `${RESULTS}/${benchmark}.json`)

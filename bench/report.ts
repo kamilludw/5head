@@ -227,7 +227,7 @@ function dashboard(): void {
     { id: 'density-same', area: 'Many small services', title: '20 copies of one service', check: 'servers', measure: 'MB for all 20, idle', from: ['Many small services', 'Idle', '20 copies of one program'] },
     { id: 'density-different', area: 'Many small services', title: '20 different services', check: 'servers', measure: 'MB for all 20, idle', from: ['Many small services', 'Idle', '20 different programs'] },
   ]
-  const AREAS: Record<string, string> = { inv: 'Inventory', sched: 'Scheduling', cons: 'Constraints', dyn: 'Dynamic content', cli: 'Command line', json: 'JSON', mem: 'In memory', npm: 'npm packages', num: 'Numeric', par: 'Parallel' }
+  const AREAS: Record<string, string> = { inv: 'Inventory', ssp: 'Selling', sched: 'Scheduling', cons: 'Constraints', dyn: 'Dynamic content', cli: 'Command line', json: 'JSON', bin: 'Bytes and encoding', mem: 'In memory', lang: 'Language features', algo: 'Algorithms', npm: 'npm packages', num: 'Numeric', par: 'Parallel' }
   const check = (id: string): Row | undefined => {
     const path = `${ROOT}/out/checks/${id}.json`
     return existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : undefined
