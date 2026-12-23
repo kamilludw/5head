@@ -8,7 +8,7 @@ Go 1.27.5 and Rust 1.100.1. There are 38 projects: a prediction market on Postgr
 that hold idle connections, 20 services on one machine, and 31 programs for inventory, scheduling, constraints, dynamic
 content, JSON, memory, numbers, npm packages, threads and the command line. Every runtime must give the same answers.
 
-All numbers: [results/apple-m5/RESULTS.md](results/apple-m5/RESULTS.md). To repeat them: [TEST_PLAN.md](TEST_PLAN.md).
+All numbers: [results/apple-m5-dev/RESULTS.md](results/apple-m5-dev/RESULTS.md). To repeat them: [TEST_PLAN.md](TEST_PLAN.md).
 
 ## Verdict on `bun compile`
 
