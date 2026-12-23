@@ -1,0 +1,11 @@
+[package]
+name = "par-grid"
+version = "0.1.0"
+edition = "2024"
+
+[[bin]]
+name = "par-grid"
+path = "main.rs"
+
+[dependencies]
+lib = { path = "../../lib/rust" }
