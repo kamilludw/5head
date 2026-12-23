@@ -33,7 +33,9 @@ async function build(project: Project): Promise<void> {
         const unformatted = await sh(['gofmt', '-l', `${id}/go`])
         if (unformatted !== '') throw new Error(`gofmt: ${unformatted}`)
         await sh(['go', 'vet', `./${id}/go`])
-        return sh(['go', 'build', '-o', `${out}/go`, `./${id}/go`])
+        // Go once left a truncated executable when it wrote straight to the macOS bind mount.
+        await sh(['go', 'build', '-o', `/tmp/${id}`, `./${id}/go`])
+        return sh(['cp', `/tmp/${id}`, `${out}/go`])
       })(),
       (async () => {
         await sh(['cargo', 'fmt', '--check', '-p', id])

@@ -1,0 +1,11 @@
+[package]
+name = "lang-errors"
+version = "0.1.0"
+edition = "2024"
+
+[[bin]]
+name = "lang-errors"
+path = "main.rs"
+
+[dependencies]
+lib = { path = "../../lib/rust" }
