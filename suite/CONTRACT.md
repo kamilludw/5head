@@ -36,6 +36,7 @@ An iteration takes 10 to 50 ms in Rust; peak memory stays under 1 GB in every ru
 - Integers stay below 2^53. In TypeScript use `Math.imul`, `| 0` and `>>> 0` for 32-bit arithmetic.
 - Floats are IEEE doubles, evaluated left to right as written. Use `sin`, `cos`, `exp`, `ln` from the lib, never the platform's: they differ in the last digit. `sqrt`, `floor` and `abs` are exact everywhere.
 - **Go fuses `x*y + z` on arm64**, also when the product reaches the addition through a variable, a struct field or an inlined call. Wrap every product that is ever added or subtracted, where it is made: `a := float64(x * y)`. The same goes for `+=`.
+- Rust's `sum::<f64>()` over nothing is `-0.0`. Fold from `0.0`.
 - JavaScript sorts strings by UTF-16 unit, Go and Rust by byte. Keep sort keys ASCII.
 - `Math.round` rounds halves up, Go and Rust away from zero. Use `floor(x + 0.5)`.
 
