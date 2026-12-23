@@ -1,0 +1,10 @@
+[package]
+name = "cli-search"
+version = "0.1.0"
+edition = "2024"
+
+[[bin]]
+name = "cli-search"
+path = "main.rs"
+
+[dependencies]
