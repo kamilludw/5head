@@ -1,0 +1,11 @@
+[package]
+name = "mem-trees"
+version = "0.1.0"
+edition = "2024"
+
+[[bin]]
+name = "mem-trees"
+path = "main.rs"
+
+[dependencies]
+lib = { path = "../../lib/rust" }
