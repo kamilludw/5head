@@ -1,14 +1,15 @@
-// Drives every benchmark from the host and writes raw results to results/<machine>/<name>.json.
-// Usage: bun bench/run.ts <batch|coldstart|exchange|warmup|bid|push|density> [--reps=N] [project or bid setup ...]
+// Drives every benchmark from the host and writes raw results to results/<machine>/<name>.json, or with RUN=2 set to
+// results/<machine>/run-2/<name>.json.
+// Usage: bun bench/run.ts <batch|coldstart|exchange|warmup|bid|push|density> [--reps=N] [--no-repeat] [project or bid setup ...]
 //
 // Pinning, on the virtual CPUs of the Docker VM: the program under test gets CPU 0 (or 0-3 where a benchmark says
 // so), Postgres and the load share the rest. With 10 that is 4-6 for Postgres, 7-9 for load and fake DSPs. Repetitions are interleaved and rotate the variants, so that a
 // slow minute on the host hits all of them. A measurement during which other programs on the Mac kept the CPU busy is
-// repeated; every result says how many cores they used.
+// repeated, unless --no-repeat says otherwise; every result says how many cores they used.
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { cpus } from 'node:os'
 import { type Project, type Variant, VARIANTS, commandOf, findProjects, variantsOf } from '../suite/variants.ts'
-import { RESULTS, ROOT, describeMachine } from './machine.ts'
+import { RESULTS, ROOT, RUN, describeMachine } from './machine.ts'
 
 const DATABASE = 'postgres://postgres:5head@5head-db:5432'
 
@@ -65,7 +66,9 @@ async function waitHealthy(addr: string): Promise<void> {
   await bench('5head-load', 'load', addr, 'healthz', '1', '0')
 }
 
-const rotate = <T>(items: T[], by: number): T[] => items.map((_, i) => items[(i + by) % items.length]!)
+/** Every run starts further on, so that over several runs each variant has been in every position. */
+const shift = Number(RUN ?? 0) * 5
+const rotate = <T>(items: T[], by: number): T[] => items.map((_, i) => items[(i + by + shift) % items.length]!)
 
 function serverCommand(directory: string, variant: Variant): string[] {
   if (variant === 'node') return ['node', `/repo/out/${directory}/node.mjs`]
@@ -88,7 +91,7 @@ const log = (...parts: (string | number)[]) => console.log(parts.join('  '))
 const DISTURBED = 1.5
 const TRIES = 10
 /** For waiting and repeating in one benchmark. On a Mac that never gets calm, the rest is then measured as it is. */
-let patienceMs = 3_600_000
+let patienceMs = rest.includes('--no-repeat') ? 0 : 3_600_000
 
 type Usage = { at: number; allMs: number; vmMs: number }
 
@@ -131,7 +134,7 @@ async function undisturbed(attempt: () => Promise<void>): Promise<void> {
     if (calmest === undefined || outside < calmest.outside) calmest = { rows, outside }
   }
   const { rows, outside } = calmest!
-  if (outside > DISTURBED) log(`disturbed ${tries} times, at best by ${outside.toFixed(1)} cores: ${JSON.stringify(rows[0]).slice(0, 80)}`)
+  if (outside > DISTURBED && tries > 1) log(`disturbed ${tries} times, at best by ${outside.toFixed(1)} cores: ${JSON.stringify(rows[0]).slice(0, 80)}`)
   results.push(...rows.map((row) => ({ ...row, outside: Number(outside.toFixed(2)) })))
   save()
 }

@@ -5,10 +5,15 @@ import { type Project, type Variant, PROJECTS, VARIANTS } from '../suite/variant
 import { MACHINE, RESULTS, ROOT } from './machine.ts'
 
 type Row = Record<string, any>
-const load = (name: string): Row[] => {
-  const path = `${RESULTS}/${name}.json`
-  return existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : []
-}
+const runs = existsSync(RESULTS) ? readdirSync(RESULTS).filter((name) => /^run-\d+$/.test(name)).sort() : []
+/** One directory per run of the benchmarks. A machine that ran them once keeps the results in its own directory. */
+const DIRECTORIES = runs.length === 0 ? [RESULTS] : runs.map((name) => `${RESULTS}/${name}`)
+const load = (name: string): Row[] =>
+  DIRECTORIES.flatMap((directory, i) => {
+    const path = `${directory}/${name}.json`
+    const rows: Row[] = existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : []
+    return rows.map((row) => ({ ...row, from: i + 1 }))
+  })
 
 const NAMES: Record<Variant, string> = {
   node: 'Node', bun: 'Bun JIT', 'bun-aot': 'bun compile', 'bun-std': 'Bun JIT, own library', 'bun-std-aot': 'bun compile, own library', go: 'Go', rust: 'Rust',
@@ -23,6 +28,9 @@ function median(values: number[]): number {
   const mid = sorted.length >> 1
   return sorted.length % 2 === 1 ? sorted[mid]! : (sorted[mid - 1]! + sorted[mid]!) / 2
 }
+const average = (values: number[]) => values.reduce((sum, v) => sum + v, 0) / values.length
+/** The median over the repetitions of each run, averaged over the runs. */
+const typical = (rows: Row[], of: (row: Row) => number) => average([...Map.groupBy(rows, (row) => row.from).values()].map((some) => median(some.map(of))))
 const geomean = (values: number[]) => Math.exp(values.reduce((sum, v) => sum + Math.log(v), 0) / values.length)
 const mb = (kb: number) => kb / 1024
 const show = (n: number) => (!Number.isFinite(n) ? '-' : n >= 1000 ? Math.round(n).toLocaleString('en-GB') : n >= 100 ? n.toFixed(0) : n >= 10 ? n.toFixed(1) : n.toFixed(2))
@@ -52,8 +60,7 @@ function section(title: string, ...body: string[]): void {
 function byVariant(metric: string, rows: Row[], key: (row: Row) => string, value: (row: Row) => number, best: 'low' | 'high'): string[][] {
   return [...new Set(rows.map(key))].map((name) => {
     const cells = ALL.map((variant) => {
-      const values = rows.filter((row) => key(row) === name && row.variant === variant).map(value)
-      return values.length === 0 ? NaN : median(values)
+      return typical(rows.filter((row) => key(row) === name && row.variant === variant), value)
     })
     const known = cells.filter(Number.isFinite)
     const numbers = Object.fromEntries(ALL.map((variant, i) => [variant, Number.isFinite(cells[i]) ? cells[i] : null])) as Numbers
@@ -86,10 +93,7 @@ function batchSections(): void {
   const timed = rows.filter((row) => !cli.has(row.project))
   const project = (row: Row) => row.project
 
-  const value = (id: string, variant: Variant, of: (row: Row) => number) => {
-    const values = timed.filter((row) => row.project === id && row.variant === variant).map(of)
-    return values.length === 0 ? NaN : median(values)
-  }
+  const value = (id: string, variant: Variant, of: (row: Row) => number) => typical(timed.filter((row) => row.project === id && row.variant === variant), of)
   const metrics: [string, (row: Row) => number][] = [
     ['Steady iteration', steady],
     ['First iteration', (row) => row.iterationsMs[0]],
@@ -118,8 +122,11 @@ function batchSections(): void {
 
   const noisy = [...new Set(timed.map(project))].flatMap((id) => ALL.map((variant) => ({ id, variant, values: timed.filter((r) => r.project === id && r.variant === variant).map(steady) })))
     .filter(({ values }) => values.length > 2 && spread(values) > 0.08)
-  const outside = rows.map((row) => row.outside).filter((cores) => cores !== undefined)
-  const calm = outside.length === 0 ? [] : [`Other programs on the Mac kept ${median(outside).toFixed(1)} cores busy during the median measurement, ${Math.max(...outside).toFixed(1)} at most.`]
+  const outside = Map.groupBy(rows.filter((row) => row.outside !== undefined), (row) => row.from)
+  const calm = [...outside].map(([run, some]) => {
+    const cores = some.map((row) => row.outside as number)
+    return `${runs.length === 0 ? '' : `Run ${run}: `}Other programs on the Mac kept ${median(cores).toFixed(1)} cores busy during the median measurement, ${Math.max(...cores).toFixed(1)} at most.`
+  })
   section('Noise', ...calm, noisy.length === 0 ? 'No batch result varies by more than 8% between repetitions.' : `Batch results whose repetitions differ by more than 8%: ${noisy.map((n) => `${n.id}/${n.variant} (${(spread(n.values) * 100).toFixed(0)}%)`).join(', ')}.`)
 }
 
@@ -237,11 +244,11 @@ bidSection()
 pushSection()
 densitySection()
 sizeSection()
-const machinePath = `${RESULTS}/machine.json`
+const machinePath = `${DIRECTORIES[0]}/machine.json`
 const machine: Row | undefined = existsSync(machinePath) ? JSON.parse(readFileSync(machinePath, 'utf8')) : undefined
 const where = machine === undefined ? '' : ` Measured on ${machine.cpu} with ${machine.cores} cores and ${machine.memoryGb} GB, in a Docker VM with ${machine.vmCpus} CPUs and ${machine.vmMemoryGb} GB.`
 mkdirSync(RESULTS, { recursive: true })
-writeFileSync(`${RESULTS}/RESULTS.md`, `# Results: ${MACHINE}\n\nGenerated by \`bun bench/report.ts\` from the raw results beside it.${where} Medians over all repetitions; the best value in each row is bold.\n\n${sections.join('\n\n')}\n`)
+writeFileSync(`${RESULTS}/RESULTS.md`, `# Results: ${MACHINE}\n\nGenerated by \`bun bench/report.ts\` from the raw results beside it.${where} ${runs.length > 1 ? `Averages of ${runs.length} runs; a run counts with the median of its repetitions.` : 'Medians over all repetitions.'} The best value in each row is bold.\n\n${sections.join('\n\n')}\n`)
 
 /** Data for the dashboard: every project with the one number that sums it up, where lower is always better. */
 function dashboard(): void {
