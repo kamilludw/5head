@@ -125,8 +125,8 @@ function batchSections(): void {
     .filter(({ values }) => values.length > 2 && spread(values) > 0.08)
   const outside = Map.groupBy(rows.filter((row) => row.outside !== undefined), (row) => row.from)
   const calm = [...outside].map(([run, some]) => {
-    const cores = some.map((row) => row.outside as number)
-    return `${runs.length === 0 ? '' : `Run ${run}: `}Other programs on the Mac kept ${median(cores).toFixed(1)} cores busy during the median measurement, ${Math.max(...cores).toFixed(1)} at most.`
+    const cores = some.map((row) => row.outside as number).sort((a, b) => a - b)
+    return `${runs.length === 0 ? '' : `Run ${run}: `}Other programs on the Mac kept ${median(cores).toFixed(1)} cores busy during the median measurement, at most ${cores[Math.floor(cores.length * 0.9)].toFixed(1)} in nine out of ten.`
   })
   section('Noise', ...calm, noisy.length === 0 ? 'No batch result varies by more than 8% between repetitions.' : `Batch results whose repetitions differ by more than 8%: ${noisy.map((n) => `${n.id}/${n.variant} (${(spread(n.values) * 100).toFixed(0)}%)`).join(', ')}.`)
 }
