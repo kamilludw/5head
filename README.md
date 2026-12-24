@@ -3,9 +3,20 @@
 The same programs written in TypeScript, Go and Rust, to see what `bun compile` is worth. Bun 1.5 can turn TypeScript
 into native code ahead of time. Is that close to Go or Rust?
 
-Five contenders run identical work: Node 26.15.1, Bun 1.5.0 (JIT), the same Bun code through `bun compile`,
-Go 1.27.5 and Rust 1.100.1. Two more entries, Bun and `bun compile` again, use Bun's own library in place of npm
-packages and hand-written code wherever it has something to offer.
+Seven entries do the same work:
+
+| Entry | Runs | Code | Benchmarked |
+| --- | --- | --- | --- |
+| Node | Node 26.15.1 | `ts/` | first 38 projects |
+| Bun JIT | Bun 1.5.0 | `ts/` | first 38 projects |
+| `bun compile` | Bun 1.5.0, native code | `ts/` | first 38 projects |
+| **Bun, own library** | Bun 1.5.0 | `bun/` | not yet |
+| **`bun compile`, own library** | Bun 1.5.0, native code | `bun/` | not yet |
+| Go | Go 1.27.5 | `go/` | first 38 projects |
+| Rust | Rust 1.100.1 | `rust/` | first 38 projects |
+
+The two entries in bold use [Bun's own library](#the-two-entries-with-buns-own-library) in place of npm packages and
+hand-written code.
 
 There are 88 projects: a prediction market on Postgres, a bidder that calls eight DSPs, servers that hold idle
 connections, 20 services on one machine, and 81 programs for inventory, ad serving, scheduling, constraints, dynamic
@@ -20,8 +31,8 @@ All numbers: [results/apple-m5-dev/RESULTS.md](results/apple-m5-dev/RESULTS.md).
 **Close to Go, not to Rust.** It makes Bun a serious choice for services and tools you would otherwise write in Go, if
 you can live with its size, its memory and its limit on outgoing calls.
 
-**These numbers are from the first 38 projects**, on one development Mac. A run of all 88 with all seven entries on an
-idle Mac is still to come.
+**These numbers are from the first 38 projects**, on one development Mac, without the two entries that use Bun's own
+library. A run of all 88 with all seven entries on an idle Mac is still to come.
 
 | | Node | Bun JIT | `bun compile` | Go | Rust |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -69,6 +80,31 @@ idle Mac is still to come.
 | The fastest computing | Rust |
 
 Bun itself still calls ahead-of-time compiling experimental. Try it on something that may fail first.
+
+## The two entries with Bun's own library
+
+They cover all 88 projects and pass every check. 35 projects have a version of their own in `bun/`. In the other 53
+Bun has no built-in to offer, so these entries run `ts/` again. That also shows how much two runs of the same code
+differ.
+
+| Projects | Before | With Bun's own library |
+| --- | --- | --- |
+| [Prediction market](exchange/bun) | Own route table, `sql.unsafe`, `node:crypto` | `Bun.serve` routes, `Bun.SQL` templates, `Bun.CryptoHasher` |
+| [Bidder](servers/bid/bun), [idle connections](servers/push/bun), [small services](servers/tiny/bun) (6 projects) | `Bun.serve` behind an adapter | `Bun.serve` routes, direct streams |
+| `npm-markdown` | markdown-it, Handlebars | `Bun.markdown`, `Bun.escapeHTML` |
+| `npm-acorn` | acorn, astring | `Bun.Transpiler` |
+| `npm-validate`, `npm-zod` | ajv, joi, lodash; Zod | Plain TypeScript, `Map.groupBy` |
+| `npm-immer` | Immer, date-fns | Plain TypeScript, `Temporal` |
+| `mem-search` | Hand-written index | `bun:sqlite` with FTS5 |
+| `ssp-xml`, `sched-cron`, `algo-diff` | Hand-written | `Bun.XML`, `Bun.cron.parse`, `Bun.diff` |
+| `bin-sha256`, `bin-lz`, `bin-huffman` | Hand-written | `Bun.CryptoHasher`, `Bun.zstdCompressSync`, `Bun.deflateSync` |
+| `bin-protobuf`, `bin-utf8` | Hand-written | `Buffer`, `TextDecoder` |
+| `inv-diff`, `dyn-template`, `dyn-raster`, `lang-int64` | Hand-written | `Bun.deepEquals`, `Bun.escapeHTML`, `Bun.hash` |
+| `cli-*` (5 projects) | `node:` modules | `Bun.file`, `Bun.argv`, `Bun.stdout`, `Bun.Glob` |
+| `par-*` (5 projects) | `node:worker_threads` | `Worker` |
+
+A built-in stays even where it turns out slower. Nine of these projects spend most of their time in native code, so the
+report keeps them out of the overall average.
 
 ## Read the numbers with care
 
