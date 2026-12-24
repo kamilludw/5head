@@ -150,7 +150,7 @@ dash.draw('race', (el) => {
   el.replaceChildren()
   el.classList.remove('dash-skeleton')
   if (failed(el, 'projects')) return
-  const rows = data.filter((p) => p.rust > 0 && p['bun-aot'] > 0).map((p) => ({ ...p, at: Object.fromEntries(RUNTIMES.map((r) => [r, p[r] / p.rust])) }))
+  const rows = data.filter((p) => p.rust > 0 && p['bun-aot'] > 0).map((p) => ({ ...p, at: Object.fromEntries(RUNTIMES.map((r) => [r, p[r] > 0 ? p[r] / p.rust : undefined])) }))
   if (rows.length === 0) { el.textContent = 'No project has numbers yet.'; return }
 
   const width = el.clientWidth, left = 124, right = 26, top = 26, step = 24, height = top + rows.length * step + 8
