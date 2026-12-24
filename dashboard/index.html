@@ -1,7 +1,7 @@
 <meta name="dash-one-writer">
 <meta name="dash-form" content="dashboard">
 <style>
-.rr{display:grid;gap:var(--cds-gap-xl);font-family:var(--font-anthropic-sans);color:var(--color-fg);font-variant-numeric:tabular-nums}
+.rr{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--cds-gap-xl);font-family:var(--font-anthropic-sans);color:var(--color-fg);font-variant-numeric:tabular-nums}
 .rr h1{font:400 clamp(28px,4.5vw,42px)/1.08 var(--font-anthropic-serif);margin:0 0 10px}
 .rr h2{font-size:var(--cds-font-size-title);font-weight:var(--cds-font-weight-medium);margin:0 0 4px}
 .rr p{margin:0;max-width:68ch;line-height:1.5}
@@ -66,7 +66,7 @@
 
   <section id="library" data-embeddable>
     <h2>What Bun’s own library changes</h2>
-    <p class="rr-note">Projects where something built into Bun replaces an npm package or hand-written code. Below 1× is faster than before. “Native” means that most of the work now happens inside Bun, so the compiler matters little.</p>
+    <p class="rr-note">Projects where something built into Bun replaces an npm package or hand-written code. Below 1× is faster than before. “Native” means that most of the work now happens inside Bun, so the compiler matters little. Where a built-in gives a different but valid result, only the two entries that use it have to agree.</p>
     <div class="rr-scroll"><table data-source="projects" data-row-key="id">
       <thead><tr><th data-field="id">Project</th><th class="rr-l" data-field="uses">Uses</th><th data-field="bun">Bun JIT</th><th data-field="bun-std">With own library</th><th>Change</th><th data-field="bun-aot">bun compile</th><th data-field="bun-std-aot">With own library</th><th>Change</th></tr></thead>
       <tbody data-draw="library"></tbody>
