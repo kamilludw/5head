@@ -41,8 +41,8 @@
 <div class="rr">
   <header id="top">
     <h1>Is bun compile close to Go and Rust?</h1>
-    <p><b data-draw="count" data-source="counts" data-field="agree" data-row="0">—</b> of <b data-draw="count" data-source="counts" data-field="total" data-row="0">—</b> projects are built and give the same answer in every runtime. <b data-draw="count" data-source="counts" data-field="benchmarked" data-row="0">—</b> have been benchmarked properly.</p>
-    <p class="rr-note rr-prov" id="provisional" hidden>Provisional. Numbers marked Trial come from one run while this Mac was busy building the other projects, so expect them to move.</p>
+    <p><b data-draw="count" data-source="counts" data-field="agree" data-row="0">—</b> of <b data-draw="count" data-source="counts" data-field="total" data-row="0">—</b> projects are built and give the same answer in every runtime. <b data-draw="count" data-source="counts" data-field="benchmarked" data-row="0">—</b> have benchmark numbers.</p>
+    <p class="rr-note rr-prov" id="provisional">Provisional. Five runs are being averaged as they finish, on a Mac that is busy with other work. That makes everything about 1.6 times slower. The overall ratios held up against a calmer run, but one in four single ratios moved by more than 25%.</p>
   </header>
 
   <section class="rr-cards" id="headline">
@@ -134,10 +134,6 @@ dash.draw('count', (el) => { el.textContent = cell('counts', (rows) => rows[0][e
 const versus = (el) => cell('headline', (rows) => rows.find((r) => `against=${r.against}` === el.dataset.where))
 dash.draw('ratio', (el) => { const r = versus(el); el.textContent = r?.ratio ? times(r.ratio) : '—' })
 dash.draw('ratio-n', (el) => { el.textContent = versus(el)?.projects ?? '—' })
-dash.onData(() => {
-  const trial = cell('counts', (rows) => rows[0].trial) ?? 0
-  document.querySelectorAll('#provisional').forEach((el) => { el.hidden = trial === 0 })
-})
 
 const failed = (el, id, columns) => {
   const { status } = dash.data(id)

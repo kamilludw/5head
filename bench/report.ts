@@ -5,7 +5,8 @@ import { type Project, type Variant, PROJECTS, VARIANTS } from '../suite/variant
 import { MACHINE, RESULTS, ROOT } from './machine.ts'
 
 type Row = Record<string, any>
-const runs = existsSync(RESULTS) ? readdirSync(RESULTS).filter((name) => /^run-\d+$/.test(name)).sort() : []
+/** Complete runs only: density is the last benchmark of a run. */
+const runs = existsSync(RESULTS) ? readdirSync(RESULTS).filter((name) => /^run-\d+$/.test(name) && existsSync(`${RESULTS}/${name}/density.json`)).sort() : []
 /** One directory per run of the benchmarks. A machine that ran them once keeps the results in its own directory. */
 const DIRECTORIES = runs.length === 0 ? [RESULTS] : runs.map((name) => `${RESULTS}/${name}`)
 const load = (name: string): Row[] =>
