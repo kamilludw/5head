@@ -1,6 +1,6 @@
 # lang-immutable
 
-A reducer over nested state that never changes in place: 200 campaigns with line items with creatives. Every action gives a new state that shares all it did not touch with the one before, and the last 50 states are kept to undo and redo. TypeScript spreads objects, Go copies structs and slices of pointers, Rust copies vectors of `Rc`.
+A reducer over nested state that never changes in place: 200 campaigns with line items with creatives. Every action gives a new state that shares all it did not touch with the one before, and the last 50 states are kept to undo and redo. TypeScript spreads objects, Go copies structs and slices of pointers, Rust copies vectors of `Rc`, Haskell copies boxed vectors.
 
 - **State**: a revision and the campaigns. Campaign: id, name, budget, paused, line items. Line item: id, bid, impressions, creatives. Creative: id, weight, approved.
 - **First state**, from `Rng(5)`; every round starts from it. Ids count up from 1 over everything, in the order in which things are drawn. Per campaign: its id, name `Campaign <id>`, budget `1000 * (1 + below(500))`, not paused, `4 + below(9)` line items. Per line item: id, bid `100 + below(900)`, no impressions, `1 + below(6)` creatives. Per creative: id, weight `1 + below(10)`, approved if `below(2) == 1`.

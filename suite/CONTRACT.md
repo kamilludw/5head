@@ -38,7 +38,7 @@ An iteration takes 10 to 50 ms in Rust; peak memory stays under 1 GB in every ru
 
 - Where the SPEC describes an array or buffer that changes in place, use a mutable vector in `ST`. Everything else is immutable data, as usual: `IntMap` for integer keys, `Map` or `HashMap` for others, `Text` and `ByteString` for text and bytes.
 - Laziness must not move work. Setup goes through `prepared`, or the first round pays for it. In the round, take the setup through `opaque`, or GHC may see that something doesn't depend on the round and work it out only once. Where the point of a project is laziness, as in `lang-iterators`, lists are lazy sequences.
-- Also not allowed: anything named `unsafe`, `INLINE`, `SPECIALISE` and `RULES` pragmas, `OPTIONS_GHC`, `MagicHash`. `check.ts` looks for them. The flags are in `haskell.flags`: `-O`, which is what cabal builds with, all warnings, and a few common extensions. Projects of kind `parallel` get the threaded runtime with one capability per core, as Go has by default.
+- Also not allowed: anything named `unsafe`, `INLINE`, `SPECIALISE` and `RULES` pragmas, `OPTIONS_GHC`, `MagicHash`. `check.ts` looks for them. `UNPACK` is fine for a field that is a small record itself, since Go and Rust hold those inline. The flags are in `haskell.flags`: `-O`, which is what cabal builds with, all warnings, and a few common extensions. Projects of kind `parallel` get the threaded runtime with one capability per core, as Go has by default.
 - `round` rounds halves to even, and `show` writes a `Double` in Haskell's own way. Use `floor (x + 0.5)`, and format numbers as the SPEC says.
 - GHC doesn't fuse `x * y + z`.
 

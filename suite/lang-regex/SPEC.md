@@ -11,6 +11,8 @@ Six regular expressions over a log, all matches with their groups, and one repla
 | ip | `\b([0-9]{1,3})\.([0-9]{1,3})\.([0-9]{1,3})\.([0-9]{1,3})\b` |
 | tag | `#([a-z][a-z0-9_]*)` |
 
+Haskell's `regex-tdfa` follows POSIX, leftmost and longest, which matches the same text here. It has no `(?:...)`, so in `email` that is a third group that nobody reads, and no replacement, so that is put together from the offsets of the matches.
+
 - Setup: a log of 40,000 ASCII lines, about 4 MB, from `Rng(1)`, each ending with a line feed, and the offset where each line starts. A line is `date LEVEL text`; it draws the date, the level (`below(4)`), the kind of text (`below(8)`), then what the text needs, from left to right:
   - 0 `GET url from ip took N ms`, N `below(900)`
   - 1 `bid price for ip #tag #tag`

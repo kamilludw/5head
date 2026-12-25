@@ -11,3 +11,5 @@ Thousands of small tasks on one thread, with a semaphore, a bounded queue and fa
 - Hash: the value of every screen, in order.
 
 What the languages bring: TypeScript has only promises, so the semaphore and the queue are written by hand on top of them, with waiters served first come, first served; a step awaits a resolved promise. Go uses goroutines, buffered channels for both and `sync.WaitGroup`; a step calls `runtime.Gosched`. Go would spread goroutines over all cores, so the program sets `GOMAXPROCS(1)`: one thread is what this project is about, and the other two have no more. Rust uses tokio's current-thread runtime with its `Semaphore`, `mpsc` and `yield_now`; its queue has a single receiver, which the collectors share behind an asynchronous mutex.
+
+Haskell uses the runtime's own threads through `async`, all on one core because the program isn't linked with `-threaded`. `QSem` is the semaphore; the queue is a `Chan` with a second `QSem` for its free places, closed with one end marker for each collector; a step calls `yield`. An STM queue would wake every waiting probe for each free place.
