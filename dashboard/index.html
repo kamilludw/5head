@@ -16,7 +16,7 @@
 .rr-plot svg{display:block;width:100%}
 .rr-plot text{font-size:var(--cds-font-size-caption);fill:var(--cds-text-secondary);font-family:var(--font-anthropic-sans)}
 .rr-plot text.rr-name{fill:var(--color-fg)}
-.rr-aot{fill:var(--rr-aot)}.rr-go{fill:var(--rr-go)}
+.rr-aot{fill:var(--rr-aot)}.rr-go{fill:var(--rr-go)}.rr-haskell{fill:var(--rr-haskell)}
 .rr-bun{fill:var(--color-bg);stroke:var(--cds-text-secondary);stroke-width:1.5}
 .rr-node{fill:var(--cds-text-secondary)}
 .rr-rust{stroke:var(--color-fg);stroke-width:1.5}
@@ -52,11 +52,12 @@
 
   <section id="race" data-embeddable>
     <h2>How far each runtime is from Rust</h2>
-    <p class="rr-note">Each project’s main number divided by Rust’s. Further right is slower, or uses more memory. The npm projects have no Rust version, so they are only in the table. The two entries with Bun’s own library have a section of their own below.</p>
+    <p class="rr-note">Each project’s main number divided by Rust’s. Further right is slower, or uses more memory. The npm projects have no Rust or Haskell version, so they are only in the table. The two entries with Bun’s own library have a section of their own below.</p>
     <ul class="rr-legend">
       <li><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="6" class="rr-aot"/></svg>bun compile</li>
       <li><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="5" class="rr-go"/></svg>Go</li>
       <li><svg width="14" height="14" aria-hidden="true"><path d="M7 0V14" class="rr-rust"/></svg>Rust</li>
+      <li><svg width="14" height="14" aria-hidden="true"><path d="M7 1L13 7L7 13L1 7Z" class="rr-haskell"/></svg>Haskell</li>
       <li><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="4" class="rr-bun"/></svg>Bun JIT</li>
       <li><svg width="14" height="14" aria-hidden="true"><rect x="4" y="4" width="6" height="6" class="rr-node"/></svg>Node</li>
     </ul>
@@ -76,7 +77,7 @@
     <h2>All projects</h2>
     <p class="rr-note">Lower is better in every row; the best is bold.</p>
     <div class="rr-scroll"><table data-source="projects" data-row-key="id">
-      <thead><tr><th data-field="id">Project</th><th class="rr-l" data-field="status">Check</th><th data-field="node">Node</th><th data-field="bun">Bun JIT</th><th data-field="bun-aot">bun compile</th><th data-field="bun-std">Bun JIT, own library</th><th data-field="bun-std-aot">bun compile, own library</th><th data-field="go">Go</th><th data-field="rust">Rust</th><th class="rr-l" data-field="measure">Measured in</th><th class="rr-l" data-field="basis">Numbers</th></tr></thead>
+      <thead><tr><th data-field="id">Project</th><th class="rr-l" data-field="status">Check</th><th data-field="node">Node</th><th data-field="bun">Bun JIT</th><th data-field="bun-aot">bun compile</th><th data-field="bun-std">Bun JIT, own library</th><th data-field="bun-std-aot">bun compile, own library</th><th data-field="go">Go</th><th data-field="rust">Rust</th><th data-field="haskell">Haskell</th><th class="rr-l" data-field="measure">Measured in</th><th class="rr-l" data-field="basis">Numbers</th></tr></thead>
       <tbody data-draw="projects"></tbody>
     </table></div>
   </section>
@@ -85,22 +86,23 @@
     <h2>Services, start-up and memory</h2>
     <p class="rr-note">The best in each row is bold.</p>
     <div class="rr-scroll"><table data-source="measures" data-row-key="key">
-      <thead><tr><th data-field="item">Measure</th><th data-field="node">Node</th><th data-field="bun">Bun JIT</th><th data-field="bun-aot">bun compile</th><th data-field="bun-std">Bun JIT, own library</th><th data-field="bun-std-aot">bun compile, own library</th><th data-field="go">Go</th><th data-field="rust">Rust</th></tr></thead>
+      <thead><tr><th data-field="item">Measure</th><th data-field="node">Node</th><th data-field="bun">Bun JIT</th><th data-field="bun-aot">bun compile</th><th data-field="bun-std">Bun JIT, own library</th><th data-field="bun-std-aot">bun compile, own library</th><th data-field="go">Go</th><th data-field="rust">Rust</th><th data-field="haskell">Haskell</th></tr></thead>
       <tbody data-draw="measures"></tbody>
     </table></div>
   </section>
 </div>
 <script>
-// The chart shows the five that run the same source or algorithm; the tables have all seven.
-const RUNTIMES = ['node', 'bun', 'bun-aot', 'go', 'rust']
-const COLUMNS = ['node', 'bun', 'bun-aot', 'bun-std', 'bun-std-aot', 'go', 'rust']
-const NAMES = { node: 'Node', bun: 'Bun JIT', 'bun-aot': 'bun compile', go: 'Go', rust: 'Rust' }
+// The chart shows the six that run the same source or algorithm; the tables have all eight.
+const RUNTIMES = ['node', 'bun', 'bun-aot', 'go', 'rust', 'haskell']
+const COLUMNS = ['node', 'bun', 'bun-aot', 'bun-std', 'bun-std-aot', 'go', 'rust', 'haskell']
+const NAMES = { node: 'Node', bun: 'Bun JIT', 'bun-aot': 'bun compile', go: 'Go', rust: 'Rust', haskell: 'Haskell' }
 const show = (n) => (n == null ? '—' : d3.format(n >= 1000 ? ',.0f' : n >= 100 ? '.0f' : n >= 10 ? '.1f' : '.2f')(n))
 const times = (n) => `${d3.format(n >= 10 ? '.1f' : '.2f')(n)}×`
 
 document.querySelectorAll('.rr').forEach((el) => {
   el.style.setProperty('--rr-aot', dash.colors[0])
   el.style.setProperty('--rr-go', dash.colors[1])
+  el.style.setProperty('--rr-haskell', dash.colors[2])
 })
 
 dash.calc('counts', {
@@ -171,6 +173,7 @@ dash.draw('race', (el) => {
   row.filter((p) => p.at.node > 0).append('rect').attr('class', 'rr-node rr-ring').attr('x', (p) => x(p.at.node) - 4).attr('y', -4).attr('width', 8).attr('height', 8)
   row.filter((p) => p.at.bun > 0).append('circle').attr('class', 'rr-bun').attr('r', 4).attr('cx', (p) => x(p.at.bun))
   row.filter((p) => p.at.go > 0).append('circle').attr('class', 'rr-go rr-ring').attr('r', 5.5).attr('cx', (p) => x(p.at.go))
+  row.filter((p) => p.at.haskell > 0).append('path').attr('class', 'rr-haskell rr-ring').attr('d', 'M0-6.5L6.5 0L0 6.5L-6.5 0Z').attr('transform', (p) => `translate(${x(p.at.haskell)})`)
   row.append('circle').attr('class', 'rr-aot rr-ring').attr('r', 6.5).attr('cx', (p) => x(p.at['bun-aot']))
   row.append('rect').attr('y', -step / 2).attr('width', width).attr('height', step).attr('fill', 'transparent')
     .on('pointerenter pointerdown', (event, p) => {
@@ -207,7 +210,7 @@ const grouped = (el, id, group, columns, draw) => {
     draw(d3.select(el).append('tr'), row)
   }
 }
-dash.draw('projects', (el) => grouped(el, 'projects', 'area', 11, (tr, p) => {
+dash.draw('projects', (el) => grouped(el, 'projects', 'area', 12, (tr, p) => {
   tr.attr('data-key', p.id)
   tr.append('td').text(p.id).append('small').text(p.title)
   const check = tr.append('td').attr('class', 'rr-l')
@@ -233,7 +236,7 @@ dash.draw('library', (el) => {
     }
   }
 })
-dash.draw('measures', (el) => grouped(el, 'measures', 'section', 8, (tr, m) => {
+dash.draw('measures', (el) => grouped(el, 'measures', 'section', 9, (tr, m) => {
   tr.attr('data-key', m.key)
   tr.append('td').text(m.item).append('small').text(m.metric)
   numbers(tr, m, m.best)
