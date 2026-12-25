@@ -22,7 +22,7 @@ RUN cabal update 'hackage.haskell.org,2026-12-24T00:00:00Z' && \
   cabal install --lib --package-env=/opt/cabal/environment --index-state=2026-12-24T00:00:00Z \
     base containers bytestring text deepseq array mtl transformers stm time directory filepath process \
     vector vector-algorithms unordered-containers hashable aeson scientific attoparsec regex-tdfa async \
-    warp wai websockets wai-websockets http-client http-types hasql hasql-pool cryptohash-sha256 base16-bytestring && \
+    warp wai websockets wai-websockets http-client http-types hasql hasql-pool pqi-ffi cryptohash-sha256 base16-bytestring && \
   rm -rf /opt/cabal/packages /opt/cabal/logs
 
 FROM rust:1.100.1-slim-trixie
