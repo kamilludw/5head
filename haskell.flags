@@ -1,0 +1,9 @@
+-O
+-Wall
+-Werror
+-XGHC2024
+-XDuplicateRecordFields
+-XNoFieldSelectors
+-XOverloadedRecordDot
+-XOverloadedStrings
+-XStrictData

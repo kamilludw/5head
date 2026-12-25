@@ -8,7 +8,7 @@
 // repeated, unless --no-repeat says otherwise; every result says how many cores they used.
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { cpus } from 'node:os'
-import { type Project, type Variant, VARIANTS, commandOf, findProjects, variantsOf } from '../suite/variants.ts'
+import { type Project, type Variant, VARIANTS, commandOf, findProjects, isNative, variantsOf } from '../suite/variants.ts'
 import { RESULTS, ROOT, RUN, describeMachine } from './machine.ts'
 
 const DATABASE = 'postgres://postgres:5head@5head-db:5432'
@@ -214,7 +214,7 @@ async function exchange(): Promise<void> {
     for (const { cpus, cores } of setups) {
       for (const variant of rotate(VARIANTS, rep)) {
         // JavaScript scales over cores by running one process on each.
-        const processes = cores > 1 && variant !== 'go' && variant !== 'rust' ? cores : 1
+        const processes = cores > 1 && !isNative(variant) ? cores : 1
         await undisturbed(() => withExchange(variant, cpus, processes, async (container) => {
           const idle = await bench(container, 'memory')
           await measure(container, 'mixed', 64, 4)
@@ -325,7 +325,7 @@ async function push(): Promise<void> {
 
 async function density(): Promise<void> {
   const copies = 20
-  const binaries: Variant[] = ['bun-aot', 'bun-std-aot', 'go', 'rust']
+  const binaries: Variant[] = ['bun-aot', 'bun-std-aot', 'go', 'rust', 'haskell']
   // `same` runs one program 20 times. `different` gives each compiled copy a file of its own, as 20 distinct
   // services would have, so the kernel cannot share their pages; Node and Bun still share the runtime.
   // `shared` is bun compile --no-compile-runtime, where 20 distinct programs share one Bun.

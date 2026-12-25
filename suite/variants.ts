@@ -1,8 +1,8 @@
 import projects from './projects.json'
 
 /** `bun-std` and `bun-std-aot` are Bun again, with its own library in place of packages and hand-written code. */
-export type Variant = 'node' | 'bun' | 'bun-aot' | 'bun-std' | 'bun-std-aot' | 'go' | 'rust'
-export const VARIANTS: Variant[] = ['node', 'bun', 'bun-aot', 'bun-std', 'bun-std-aot', 'go', 'rust']
+export type Variant = 'node' | 'bun' | 'bun-aot' | 'bun-std' | 'bun-std-aot' | 'go' | 'rust' | 'haskell'
+export const VARIANTS: Variant[] = ['node', 'bun', 'bun-aot', 'bun-std', 'bun-std-aot', 'go', 'rust', 'haskell']
 
 export type Project = {
   id: string
@@ -26,8 +26,11 @@ export type Project = {
 
 export const PROJECTS = projects as Project[]
 
+/** The others run TypeScript. */
+export const isNative = (variant: Variant) => variant === 'go' || variant === 'rust' || variant === 'haskell'
+
 export function variantsOf(project: Project): Variant[] {
-  return project.kind === 'js-only' ? VARIANTS.filter((variant) => variant !== 'go' && variant !== 'rust') : VARIANTS
+  return project.kind === 'js-only' ? VARIANTS.filter((variant) => !isNative(variant)) : VARIANTS
 }
 
 export const isStd = (variant: Variant) => variant === 'bun-std' || variant === 'bun-std-aot'

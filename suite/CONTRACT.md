@@ -1,16 +1,17 @@
 # Suite contract
 
-Each project is one program written three times: TypeScript (run by Node, Bun, and `bun compile`), Go and Rust. Some have a fourth version for Bun's own library. Equal checksums prove the three do the same work.
+Each project is one program written four times: TypeScript (run by Node, Bun, and `bun compile`), Go, Rust and Haskell. Some have another version for Bun's own library. Equal checksums prove they all do the same work.
 
 ## Files
 
 ```
 suite/projects.json            every project: id, kind, iterations
-suite/lib/{ts,go,rust}         shared: harness, Rng, Hash, maths, fake inventory pool
+suite/lib/{ts,go,rust,haskell} shared: harness, Rng, Hash, maths, fake inventory pool
 suite/<id>/SPEC.md             what it does, the algorithm, and what each iteration hashes
 suite/<id>/ts/main.ts
 suite/<id>/go/main.go
 suite/<id>/rust/{Cargo.toml,main.rs}
+suite/<id>/haskell/Main.hs
 suite/<id>/bun/main.ts         only where Bun's own library has something to offer
 ```
 
@@ -30,7 +31,16 @@ An iteration takes 10 to 50 ms in Rust; peak memory stays under 1 GB in every ru
 - Not allowed: `unsafe`, SIMD intrinsics, custom allocators, faster hashers, GC tuning, object pools, compiler flags, or a rewrite of a hot loop because one runtime was slow at it.
 - TypeScript: real types and small classes or object literals; no `any`; validate or convert what comes from `JSON.parse`. Typed arrays where the data is a numeric grid or buffer, plain arrays of objects otherwise. No runtime-specific API (`Bun.*`, native addons): one source for all three JavaScript variants.
 - Go and Rust: standard library, plus serde/serde_json where JSON is involved. Two projects need what everyone uses because Rust's standard library has none: `lang-regex` the `regex` crate, `lang-async` tokio.
+- Haskell: the libraries that come with GHC, `vector` with `vector-algorithms`, and `unordered-containers`; `aeson` where JSON is involved. `lang-regex` has `regex-tdfa`, `lang-async` has `async`.
 - Never look at a benchmark result and then change only one language.
+
+## Haskell
+
+- Where the SPEC describes an array or buffer that changes in place, use a mutable vector in `ST`. Everything else is immutable data, as usual: `IntMap` for integer keys, `Map` or `HashMap` for others, `Text` and `ByteString` for text and bytes.
+- Laziness must not move work. Setup goes through `prepared`, or the first round pays for it. In the round, take the setup through `opaque`, or GHC may see that something doesn't depend on the round and work it out only once. Where the point of a project is laziness, as in `lang-iterators`, lists are lazy sequences.
+- Also not allowed: anything named `unsafe`, `INLINE`, `SPECIALISE` and `RULES` pragmas, `OPTIONS_GHC`, `MagicHash`. `check.ts` looks for them. The flags are in `haskell.flags`: `-O`, which is what cabal builds with, all warnings, and a few common extensions. Projects of kind `parallel` get the threaded runtime with one capability per core, as Go has by default.
+- `round` rounds halves to even, and `show` writes a `Double` in Haskell's own way. Use `floor (x + 0.5)`, and format numbers as the SPEC says.
+- GHC doesn't fuse `x * y + z`.
 
 ## Bun's own library
 

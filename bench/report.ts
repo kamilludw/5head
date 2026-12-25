@@ -17,7 +17,7 @@ const load = (name: string): Row[] =>
   })
 
 const NAMES: Record<Variant, string> = {
-  node: 'Node', bun: 'Bun JIT', 'bun-aot': 'bun compile', 'bun-std': 'Bun JIT, own library', 'bun-std-aot': 'bun compile, own library', go: 'Go', rust: 'Rust',
+  node: 'Node', bun: 'Bun JIT', 'bun-aot': 'bun compile', 'bun-std': 'Bun JIT, own library', 'bun-std-aot': 'bun compile, own library', go: 'Go', rust: 'Rust', haskell: 'Haskell',
 }
 const batchRows = load('batch')
 /** What has been measured so far. */
@@ -234,9 +234,9 @@ function sizeSection(): void {
   const size = (path: string) => (existsSync(path) ? (statSync(path).size / 1e6).toFixed(1) : '-')
   const suite = PROJECTS.filter((p) => p.kind !== 'js-only' && p.id !== 'lib-check').map((p) => p.id)
   section('Size', 'Non-blank lines of code, then executables in MB. Node and Bun JIT also need their runtime: 130 MB and 90 MB or so.',
-    table(['Lines of code', 'TypeScript', 'Go', 'Rust'], [
-      ['suite, without the lib', ...([['ts', '.ts'], ['go', '.go'], ['rust', '.rs']] as const).map(([dir, ext]) => show(suite.reduce((sum, id) => sum + lines(`${ROOT}/suite/${id}/${dir}`, ext), 0)))],
-      ['exchange', show(lines(`${ROOT}/exchange/ts/src`, '.ts')), show(lines(`${ROOT}/exchange/go`, '.go')), show(lines(`${ROOT}/exchange/rust/src`, '.rs'))],
+    table(['Lines of code', 'TypeScript', 'Go', 'Rust', 'Haskell'], [
+      ['suite, without the lib', ...([['ts', '.ts'], ['go', '.go'], ['rust', '.rs'], ['haskell', '.hs']] as const).map(([dir, ext]) => show(suite.reduce((sum, id) => sum + lines(`${ROOT}/suite/${id}/${dir}`, ext), 0)))],
+      ['exchange', show(lines(`${ROOT}/exchange/ts/src`, '.ts')), show(lines(`${ROOT}/exchange/go`, '.go')), show(lines(`${ROOT}/exchange/rust/src`, '.rs')), show(lines(`${ROOT}/exchange/haskell`, '.hs'))],
     ]),
     table(['Executable, MB', ...EXECUTABLE.map((variant) => NAMES[variant])], ['exchange', 'servers/bid', 'servers/tiny', 'inv-filter'].map((id) => [id, ...EXECUTABLE.map((variant) => size(`${ROOT}/out/${id}/${variant}`))])))
 }

@@ -1,10 +1,12 @@
 // Type checks, lints, builds and runs projects in every variant, and compares what they print.
-// Usage, inside the 5head image: bun suite/check.ts [--no-run] [id ...]
+// Usage, inside the 5head image: bun suite/check.ts [--no-run] [--only=haskell] [id ...]
+// With --only it builds that variant alone and compares it with the Rust program built earlier.
 import { existsSync, mkdirSync } from 'node:fs'
 import { type Project, type Variant, commandOf, findProjects, isStd, variantsOf } from './variants.ts'
 
 const SUITE = '/repo/suite'
 const flags = process.argv.slice(2).filter((arg) => arg.startsWith('--'))
+const only = flags.find((flag) => flag.startsWith('--only='))?.slice(7) as Variant | undefined
 const projects = findProjects(process.argv.slice(2).filter((arg) => !arg.startsWith('--')))
 
 async function sh(command: string[], cwd = SUITE): Promise<string> {
@@ -27,10 +29,25 @@ async function assertOnlyBun(path: string, seen = new Set<string>()): Promise<vo
   }
 }
 
+/** What suite/CONTRACT.md rules out in Haskell. */
+const TUNING = 'unsafe|MagicHash|UnboxedTuples|foreign import|INLINE|SPECIALI[SZ]E|RULES|OPTIONS_GHC|Strict #'
+
+async function buildHaskell(project: Project): Promise<string> {
+  const { id } = project
+  const found = await sh(['sh', '-c', `grep -rnE '${TUNING}' ${id}/haskell || true`])
+  if (found !== '') throw new Error(`not allowed: ${found}`)
+  const threads = project.kind === 'parallel' ? ['-threaded', '-with-rtsopts=-N'] : []
+  const out = `/tmp/haskell/${id}`
+  mkdirSync(out, { recursive: true })
+  await sh(['ghc', '@/repo/haskell.flags', ...threads, `-ilib/haskell:${id}/haskell`, '-outputdir', out, '-o', `${out}/main`, `${id}/haskell/Main.hs`])
+  return sh(['cp', `${out}/main`, `/repo/out/${id}/haskell`])
+}
+
 async function build(project: Project): Promise<void> {
   const { id } = project
   const out = `/repo/out/${id}`
   mkdirSync(out, { recursive: true })
+  if (only === 'haskell') return void (await buildHaskell(project))
   const entriesIn = (source: string) => [`${id}/${source}/main.ts`, `${id}/${source}/worker.ts`].filter((path) => existsSync(`${SUITE}/${path}`))
   const bundle = (source: string, target: string, dir: string) =>
     sh(['bun', 'build', ...entriesIn(source), `--target=${target}`, '--minify', `--root=${id}/${source}`, `--outdir=${out}/${dir}`])
@@ -60,6 +77,7 @@ async function build(project: Project): Promise<void> {
         await sh(['cargo', 'build', '--release', '-q', '-p', id])
         return sh(['cp', `${process.env.CARGO_TARGET_DIR}/release/${id}`, `${out}/rust`])
       })(),
+      buildHaskell(project),
     )
   }
   await Promise.all(steps)
@@ -102,10 +120,10 @@ for (const project of projects) {
     await build(project)
     if (flags.includes('--no-run')) continue
     const results: Result[] = []
-    for (const variant of variantsOf(project)) results.push(await runOne(project, variant))
+    for (const variant of only === undefined ? variantsOf(project) : (['rust', only] as const)) results.push(await runOne(project, variant))
     const same = agree(project, results)
     failed ||= !same
-    await save(project, same, results)
+    if (only === undefined) await save(project, same, results)
     console.log(`${same ? 'ok  ' : 'FAIL'} ${project.id}`)
     for (const r of results) {
       const answer = project.kind === 'cli' ? Bun.hash.crc32(r.answer).toString(16) : r.answer
@@ -113,7 +131,7 @@ for (const project of projects) {
     }
   } catch (error) {
     failed = true
-    await save(project, false, [])
+    if (only === undefined) await save(project, false, [])
     console.log(`FAIL ${project.id}\n${error instanceof Error ? error.message : error}`)
   }
 }
