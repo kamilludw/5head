@@ -1,8 +1,9 @@
 # Test plan: run the benchmarks on an idle Mac
 
 One script does everything: it builds all 88 projects for seven entries, checks that they give the same answers, runs
-the benchmarks and writes a report. Plan for four hours in which nobody uses the Mac: about
-an hour to download, build and check, and just under three to measure. That is an estimate for an M5.
+the benchmarks and writes a report. Plan for four and a half hours in which nobody uses the Mac: about an hour to
+download, build and check, and about three and a half to measure. That is an estimate for an idle M5; measuring took a
+little over four hours on a busy one.
 
 An idle Mac gives the numbers we trust. The Mac used for development is the cross-check.
 
@@ -35,7 +36,7 @@ gh repo clone kamilludw/5head
 - Close every app except the terminal and Docker Desktop. Browsers, sync clients and coding agents matter most.
 - Stop other containers.
 - Put it on a hard surface. A laptop that gets hot slows down half-way.
-- Leave the lid open. The script keeps the Mac awake.
+- Leave the lid open. The script keeps the Mac awake, but on battery a closed lid still puts it to sleep.
 
 The script stops with a clear message if the power, the CPUs, the memory or other containers are wrong. It doesn't
 stop for other apps, but it notices them: a measurement during which they kept more than one and a half cores busy is
@@ -74,8 +75,8 @@ file in `results/<machine>/` first.
 
 Open `results/<machine>/RESULTS.md`. Before you trust it:
 
-- **Noise** says how many cores other programs used. On an idle Mac that is well below one. It then lists the results
-  that differ between repetitions. A few are normal; if there are dozens, something else was running: delete
+- **Noise** says how many cores other programs used. On an idle Mac that is well below one. It then counts the results
+  that vary between repetitions. A few are normal; if there are dozens, something else was running: delete
   `batch.json` and run again.
 - **Exchange** and **Bid fan-out**: the run prints a line with `errors` if requests failed. There should be none,
   except in the failing-DSP case, where failed DSP calls are the point and are counted separately. A line with

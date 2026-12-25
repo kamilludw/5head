@@ -6,7 +6,6 @@
 .rr h2{font-size:var(--cds-font-size-title);font-weight:var(--cds-font-weight-medium);margin:0 0 4px}
 .rr p{margin:0;max-width:68ch;line-height:1.5}
 .rr .rr-note{color:var(--color-fg-muted);font-size:var(--cds-font-size-body)}
-.rr-prov{margin-top:10px!important;padding-left:12px;border-left:3px solid var(--color-warn)}
 .rr-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--cds-gap-lg)}
 .rr-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg)}
 .rr-card b{display:block;font:400 40px/1.15 var(--font-anthropic-serif)}
@@ -42,7 +41,7 @@
   <header id="top">
     <h1>Is bun compile close to Go and Rust?</h1>
     <p><b data-draw="count" data-source="counts" data-field="agree" data-row="0">—</b> of <b data-draw="count" data-source="counts" data-field="total" data-row="0">—</b> projects are built and give the same answer in every runtime. <b data-draw="count" data-source="counts" data-field="benchmarked" data-row="0">—</b> have benchmark numbers.</p>
-    <p class="rr-note rr-prov" id="provisional">Provisional. Five runs are being averaged as they finish, on a Mac that is busy with other work. That makes everything about 1.6 times slower. The overall ratios held up against a calmer run, but one in four single ratios moved by more than 25%.</p>
+    <p class="rr-note" id="basis">Averages of five full runs on a Mac that was busy with other work, so everything took about 1.6 times as long as on a calmer day. The overall ratios held up against a calmer run. For a single project, read nothing into a difference below 15%.</p>
   </header>
 
   <section class="rr-cards" id="headline">
@@ -53,7 +52,7 @@
 
   <section id="race" data-embeddable>
     <h2>How far each runtime is from Rust</h2>
-    <p class="rr-note">Each project’s main number divided by Rust’s. Further right is slower, or uses more memory. Projects appear as their checks pass; the npm ones have no Rust version, so they are only in the table. The two entries with Bun’s own library have a section of their own below.</p>
+    <p class="rr-note">Each project’s main number divided by Rust’s. Further right is slower, or uses more memory. The npm projects have no Rust version, so they are only in the table. The two entries with Bun’s own library have a section of their own below.</p>
     <ul class="rr-legend">
       <li><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="6" class="rr-aot"/></svg>bun compile</li>
       <li><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="5" class="rr-go"/></svg>Go</li>
@@ -84,7 +83,7 @@
 
   <section id="services">
     <h2>Services, start-up and memory</h2>
-    <p class="rr-note">Fills in as each benchmark finishes. The best in each row is bold.</p>
+    <p class="rr-note">The best in each row is bold.</p>
     <div class="rr-scroll"><table data-source="measures" data-row-key="key">
       <thead><tr><th data-field="item">Measure</th><th data-field="node">Node</th><th data-field="bun">Bun JIT</th><th data-field="bun-aot">bun compile</th><th data-field="bun-std">Bun JIT, own library</th><th data-field="bun-std-aot">bun compile, own library</th><th data-field="go">Go</th><th data-field="rust">Rust</th></tr></thead>
       <tbody data-draw="measures"></tbody>

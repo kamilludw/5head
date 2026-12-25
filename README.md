@@ -5,15 +5,15 @@ into native code ahead of time. Is that close to Go or Rust?
 
 Seven entries do the same work:
 
-| Entry | Runs | Code | Benchmarked |
-| --- | --- | --- | --- |
-| Node | Node 26.15.1 | `ts/` | first 38 projects |
-| Bun JIT | Bun 1.5.0 | `ts/` | first 38 projects |
-| `bun compile` | Bun 1.5.0, native code | `ts/` | first 38 projects |
-| **Bun, own library** | Bun 1.5.0 | `bun/` | not yet |
-| **`bun compile`, own library** | Bun 1.5.0, native code | `bun/` | not yet |
-| Go | Go 1.27.5 | `go/` | first 38 projects |
-| Rust | Rust 1.100.1 | `rust/` | first 38 projects |
+| Entry | Runs | Code |
+| --- | --- | --- |
+| Node | Node 26.15.1 | `ts/` |
+| Bun JIT | Bun 1.5.0 | `ts/` |
+| `bun compile` | Bun 1.5.0, native code | `ts/` |
+| **Bun, own library** | Bun 1.5.0 | `bun/` |
+| **`bun compile`, own library** | Bun 1.5.0, native code | `bun/` |
+| Go | Go 1.27.5 | `go/` |
+| Rust | Rust 1.100.1 | `rust/` |
 
 The two entries in bold use [Bun's own library](#the-two-entries-with-buns-own-library) in place of npm packages and
 hand-written code.
@@ -28,44 +28,51 @@ All numbers: [results/apple-m5-dev/RESULTS.md](results/apple-m5-dev/RESULTS.md).
 
 ## Verdict on `bun compile`
 
-**Close to Go, not to Rust.** It makes Bun a serious choice for services and tools you would otherwise write in Go, if
-you can live with its size, its memory and its limit on outgoing calls.
+**Close to Go, not to Rust.** Once warm it takes 18% more time than Go and 84% more than Rust. It is faster than Go in
+25 of 64 projects, and clearly faster than Rust in three. That makes Bun a serious choice for services and tools you
+would otherwise write in Go, if you can live with its size, its memory and its limit on outgoing calls.
 
-**These numbers are from the first 38 projects**, on one development Mac, without the two entries that use Bun's own
-library. A run of all 88 with all seven entries on an idle Mac is still to come.
+Averages of five full runs on one development Mac:
 
-| | Node | Bun JIT | `bun compile` | Go | Rust |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Computing, warmed up (27 projects, Rust = 1) | 2.59 | 2.00 | 1.55 | 1.36 | 1 |
-| Computing, first round in a fresh process | 4.90 | 3.81 | 1.76 | 1.35 | 1 |
-| Peak memory while computing | 14.3 | 8.0 | 5.6 | 2.3 | 1 |
-| Prediction market, start to first answer | 30 ms | 5.5 ms | 2.8 ms | 2.6 ms | 0.9 ms |
-| Prediction market, mixed requests/s on 1 core | 6,586 | 12,395 | 12,226 | 8,671 | 10,725 |
-| Prediction market, highest memory | 120 MB | 35 MB | 29 MB | 13 MB | 4.5 MB |
-| Bidder, most requests/s on 1 core | 1,339 | 1,947 | 1,969 | 5,210 | 7,599 |
-| Memory per idle WebSocket | 7.5 KB | 0.9 KB | 0.9 KB | 29 KB | 134 KB |
-| 20 different services, after some traffic | 720 MB | 164 MB | 441 MB | 244 MB | 36 MB |
-| Prediction market, executable | needs Node | needs Bun | 69 MB | 15 MB | 3.7 MB |
+| | Node | Bun JIT | `bun compile` | Bun, own library | `bun compile`, own library | Go | Rust |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Computing, warmed up (64 projects, Rust = 1) | 3.06 | 2.35 | 1.84 | 2.30 | 1.82 | 1.56 | 1 |
+| Computing, first round in a fresh process | 5.27 | 4.10 | 1.98 | 3.91 | 1.93 | 1.52 | 1 |
+| Peak memory while computing | 15.5 | 8.2 | 5.8 | 8.1 | 5.9 | 2.5 | 1 |
+| Work a Bun built-in can do (7 projects) | 2.46 | 2.02 | 1.64 | 0.98 | 0.92 | 1.24 | 1 |
+| Prediction market, start to first answer | 49 ms | 10 ms | 4.5 ms | 6.4 ms | 3.9 ms | 4.3 ms | 1.3 ms |
+| Prediction market, mixed requests/s on 1 core | 3,355 | 6,920 | 6,574 | 6,481 | 6,535 | 4,261 | 6,155 |
+| Prediction market, highest memory | 120 MB | 29 MB | 25 MB | 29 MB | 24 MB | 14 MB | 4.7 MB |
+| Bidder, most requests/s on 1 core | 657 | 1,828 | 1,925 | 1,922 | 1,918 | 2,918 | 3,479 |
+| Memory per idle WebSocket | 7.8 KB | 1.0 KB | 0.9 KB | 1.0 KB | 0.9 KB | 29 KB | 134 KB |
+| 20 different services, after some traffic | 712 MB | 160 MB | 447 MB | 152 MB | 453 MB | 248 MB | 36 MB |
+| Prediction market, executable | needs Node | needs Bun | 69 MB | needs Bun | 68 MB | 15 MB | 3.7 MB |
+
+The Mac was busy with other work, so compare the columns and don't take the times and requests per second as they
+stand. [What that does to the numbers](#read-the-numbers-with-care).
 
 ### What compiling adds over plain Bun
 
 - No warm-up: the first round of work takes less than half the time.
-- About 22% less time once warm, and twice the speed on some heavy computing (the simulation endpoint: 3,456 against
-  1,617 requests/s).
+- About 22% less time once warm, and twice the speed on some heavy computing (the simulation endpoint: 2,466 against
+  1,205 requests/s).
 - One file to ship, and half the start-up time for a real service.
 
 ### What compiling does not change
 
 - Anything the built-in server and Postgres client do. On database requests, plain Bun is just as fast.
-- The limit of 256 outgoing requests at a time. The bidder stops at about 2,000 requests/s with more than half its core
-  idle. Raising the limit made it fail: Bun keeps 64 connections for reuse, and reopening the rest used up the local ports.
+- The limit of 256 outgoing requests at a time. The bidder stops at about 1,900 requests/s with 40% of its core idle.
+  Raising the limit made it fail: Bun keeps 64 connections for reuse, and reopening the rest used up the local ports.
 
 ### Where it loses
 
-- Code generated at run time is interpreted. `ajv` validation takes 24 ms compiled, 13 ms in plain Bun.
-- Sorting over several threads: 48 ms, against 31 in plain Bun, 16 in Go and 5.5 in Rust. We don't know why.
+- Threads that share memory. Sorting takes 84 ms, against 54 in plain Bun, 31 in Go and 17 in Rust. Working on one grid
+  takes 110 ms, against 38 in plain Bun and 32 in Go. We don't know why.
+- Exact 64-bit integers, which TypeScript only has as `bigint`: 23 times Go's time. Plain Bun and Node are slow too.
+- Code generated at run time is interpreted. `ajv` validation takes 41 ms compiled, 21 ms in plain Bun. The same checks
+  in plain TypeScript take 5.6 ms compiled.
 - Many different programs on one machine, since each carries its own Bun. Sharing one (`--no-compile-runtime`) brings
-  441 MB down to 158 MB.
+  447 MB down to 164 MB.
 - Rules and recurring schedules take two to three times as long as in Go.
 
 ### Which to use
@@ -76,6 +83,7 @@ library. A run of all 88 with all seven entries on an idle Mac is still to come.
 | Command-line tools and short jobs in TypeScript | `bun compile` |
 | Many idle WebSockets | Bun, compiled or not |
 | Calling many other services at once, as a bidder does | Go or Rust, or several Bun processes |
+| Several threads on the same data | Go or Rust |
 | Tight memory, small images | Rust, then Go |
 | The fastest computing | Rust |
 
@@ -106,17 +114,47 @@ differ.
 A built-in stays even where it turns out slower. Nine of these projects spend most of their time in native code, so the
 report keeps them out of the overall average.
 
+### What it is worth
+
+- **Nothing on average.** Over the 64 ordinary projects, compiled code takes 1.82 times Rust's time instead of 1.84.
+- **A lot where a built-in does the whole job.** Compiled, hashing, compression and text comparison become 3.5 to 8
+  times faster. The seven such projects together take slightly less time than Rust, whose versions stay hand-written.
+  The work runs inside Bun, so compiling barely matters.
+- **A lot where it replaces a package.** The five `npm-*` projects take a fifth to a sixth of the time compiled, and
+  about a third in plain Bun.
+- **The web server.** Bun's own routes answer 40 to 47% more health checks. Requests that reach the database
+  don't change.
+- **Not every built-in is fast.** Against compiled hand-written code, `Bun.cron.parse` takes 4 times as long, full-text
+  search in SQLite 3 times, `Bun.deepEquals` 1.2 times and `Bun.XML` 1.1 times.
+- **Nor a drop-in.** `Bun.cron.parse` gave other times for 2,647 of 20,000 schedules, and `Bun.markdown` keeps
+  `javascript:` links, so its output needs cleaning before it goes on a page.
+
 ## Read the numbers with care
 
 - **Libraries count as much as languages.** Every project uses the usual library with default settings. Bun beats Rust
   on database requests because its client sends several requests' queries down one connection, while the Rust and Go
   pools lend a connection to one request at a time. With as many connections as clients, its lead in a short test fell
   from 26% to 10%. Rust's 134 KB per WebSocket is probably its library's default buffer.
-- **One machine.** Linux on ARM in Docker on an Apple M5 that was also used for other work. Computing results repeated
-  within 8%, the prediction market on one core within 11%. A server with an x86 processor may rank them differently.
-- **Rust loses `num-nbody`** (46 ms against 8 compiled and 11 in Go). The compiler stores and reloads the speeds for
-  every pair of bodies. A trial version with local variables took about 8 ms, but the code stays as specified.
-- **The four-core prediction market is not at full load.** Bun, Go and Rust used about 2 to 2.4 of 4 cores on mixed
+- **A busy Mac.** Other programs kept about 9 of its 10 cores busy during all five runs, which made computing about 1.6
+  times slower. The ratios held: on the 27 projects also measured in
+  [an earlier, faster run](results/apple-m5-dev/first-38), `bun compile` takes 1.61 times Rust's time instead of 1.55,
+  and Go 1.35 instead of 1.36.
+- **Overall averages are steady, single projects less so.** From run to run, `bun compile` stayed between 1.81 and 1.86
+  times Rust's time. The 53 projects that the own-library entries run unchanged came out 2.8% apart in the median and
+  15% at most, so read nothing into a difference of 15% in one project.
+- **The bidder's maximum flatters Bun.** Its limit on outgoing requests holds it back, not the processor, so a busy Mac
+  hardly slows it. Go and Rust use their whole core and did 5,210 and 7,599 requests/s in the earlier run, against
+  1,969 for `bun compile`.
+- **Node could not keep up with the bidder's 500 requests/s.** In 14 of 15 repetitions it was so late that it began to
+  skip DSPs. Those don't count, so its figures for healthy DSPs come from a single repetition. The others had this
+  happen at most twice.
+- **One kind of machine.** Linux on ARM in Docker on an Apple M5. A server with an x86 processor may rank them
+  differently.
+- **Rust loses `num-nbody`** (64 ms against 11 compiled and 17 in Go). The compiler stores and reloads the speeds for
+  every pair of bodies. A trial version with local variables was as fast as compiled TypeScript, but the code stays as
+  specified.
+- **Go does badly in `lang-regex`**: 298 ms, against 14 in Rust and 5.4 for `bun compile`.
+- **The four-core prediction market is not at full load.** Bun, Go and Rust used 1.5 to 1.8 of 4 cores on mixed
   requests.
 - **Postgres runs in memory without fsync**, so that the disk isn't what we measure.
 
@@ -126,7 +164,8 @@ report keeps them out of the overall average.
 - Default compiler settings, latest stable versions.
 - No project is changed because a runtime does badly in it.
 - Results count only if all runtimes produce the same checksums (`./check.sh`), and the services pass the same tests.
-- A measurement is repeated if other programs kept the machine busy meanwhile.
+- On an idle machine, a measurement is repeated if other programs kept it busy meanwhile. On the busy development Mac,
+  the whole set ran five times instead, and nothing was repeated.
 
 ## Layout
 

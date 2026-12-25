@@ -122,13 +122,14 @@ function batchSections(): void {
   section('Command-line tools', 'Wall time from spawn to exit in ms, then peak memory in MB.', table(['Wall ms', ...HEADERS], byVariant('Wall ms', short, project, (row) => row.wallMs, 'low')), table(['Peak memory MB', ...HEADERS], byVariant('Peak memory MB', short, project, (row) => mb(row.maxRssKb), 'low')))
 
   const noisy = [...new Set(timed.map(project))].flatMap((id) => ALL.map((variant) => ({ id, variant, values: timed.filter((r) => r.project === id && r.variant === variant).map(steady) })))
-    .filter(({ values }) => values.length > 2 && spread(values) > 0.08)
+    .filter(({ values }) => values.length > 2)
+  const worst = noisy.map((n) => ({ ...n, by: spread(n.values) })).filter((n) => n.by > 0.08).sort((a, b) => b.by - a.by)
   const outside = Map.groupBy(rows.filter((row) => row.outside !== undefined), (row) => row.from)
   const calm = [...outside].map(([run, some]) => {
     const cores = some.map((row) => row.outside as number).sort((a, b) => a - b)
     return `${runs.length === 0 ? '' : `Run ${run}: `}Other programs on the Mac kept ${median(cores).toFixed(1)} cores busy during the median measurement, at most ${cores[Math.floor(cores.length * 0.9)].toFixed(1)} in nine out of ten.`
   })
-  section('Noise', ...calm, noisy.length === 0 ? 'No batch result varies by more than 8% between repetitions.' : `Batch results whose repetitions differ by more than 8%: ${noisy.map((n) => `${n.id}/${n.variant} (${(spread(n.values) * 100).toFixed(0)}%)`).join(', ')}.`)
+  section('Noise', ...calm, worst.length === 0 ? 'No batch result varies by more than 8% between repetitions.' : `${worst.length} of ${noisy.length} batch results vary by more than 8% between repetitions. The worst: ${worst.slice(0, 10).map((n) => `${n.id}/${n.variant} (${(n.by * 100).toFixed(0)}%)`).join(', ')}.`)
 }
 
 function coldStartSection(): void {
@@ -186,7 +187,10 @@ function bidSection(): void {
   // A service whose breakers opened skipped the work, so its speed says nothing.
   const [valid, invalid] = [rows.filter((r) => r.setup === 'failing' || r.answered >= 7.5), rows.filter((r) => r.setup !== 'failing' && r.answered < 7.5)]
   const key = (row: Row) => BID_SETUPS[row.setup]!
-  section('Bid fan-out', `Eight DSPs per request, 50 ms deadline, one core.${invalid.length === 0 ? '' : ` Left out, because breakers opened: ${invalid.map((r) => `${r.setup}/${r.variant}`).join(', ')}.`}`,
+  const same = (a: Row) => (b: Row) => a.setup === b.setup && a.variant === b.variant
+  const left = VARIANTS.flatMap((variant) => Object.keys(BID_SETUPS).map((setup): Row => ({ setup, variant }))).filter((r) => invalid.some(same(r)))
+    .map((r) => `${NAMES[r.variant as Variant]} in ${invalid.filter(same(r)).length} of ${rows.filter(same(r)).length} repetitions (${r.setup})`)
+  section('Bid fan-out', `Eight DSPs per request, 50 ms deadline, one core.${left.length === 0 ? '' : ` Left out, because breakers opened: ${left.join(', ')}.`}`,
     table(['Requests/s', ...HEADERS], byVariant('Requests/s', valid.filter((r) => r.setup === 'ceiling'), key, (row) => row.rps, 'high')),
     table(['CPU ms per 1000', ...HEADERS], byVariant('CPU ms per 1000', valid, key, (row) => row.cpuMsPer1000, 'low')),
     table(['p50 ms', ...HEADERS], byVariant('p50 ms', valid, key, (row) => row.latencyUs.p50 / 1000, 'low')),
