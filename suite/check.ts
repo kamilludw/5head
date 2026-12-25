@@ -101,7 +101,8 @@ async function runOne(project: Project, variant: Variant): Promise<Result> {
 function agree(project: Project, results: Result[]): boolean {
   const answers = (some: Result[]) => new Set(some.map((r) => r.answer)).size
   if (project.std?.answer !== 'own') return answers(results) === 1
-  return answers(results.filter((r) => !isStd(r.variant))) === 1 && answers(results.filter((r) => isStd(r.variant))) === 1
+  // With --only there are no std results.
+  return answers(results.filter((r) => !isStd(r.variant))) === 1 && answers(results.filter((r) => isStd(r.variant))) <= 1
 }
 
 /**
