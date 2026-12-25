@@ -15,4 +15,7 @@ bun compile --tsconfig-override=tsconfig.json ../bun/main.ts --outfile=$out/bun-
 # By way of /tmp: Go once left a truncated executable on the macOS bind mount.
 cd ../go && go build -o /tmp/exchange . && cp /tmp/exchange $out/go
 cd ../rust && cargo build --release --locked -q && cp $CARGO_TARGET_DIR/release/fivehead $out/rust
+cd ../haskell
+ghc -v0 @/repo/haskell.flags -threaded -with-rtsopts=-N -outputdir /tmp/haskell/exchange -o /tmp/exchange-haskell Main.hs
+cp /tmp/exchange-haskell $out/haskell
 ls -l $out

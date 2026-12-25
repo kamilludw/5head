@@ -6,7 +6,7 @@ Every implementation must return byte-identical bodies for the same request sequ
 ## Rules of the comparison
 
 - Same SQL text, same number of round trips, same pool size. `conformance.ts` compares `pg_stat_statements` across implementations.
-- No cache, no ORM. The HTTP layer is what the runtime ships with: `node:http`, `Bun.serve`, `net/http`; axum for Rust, which ships none.
+- No cache, no ORM. The HTTP layer is what the runtime ships with: `node:http`, `Bun.serve`, `net/http`; axum for Rust and warp for Haskell, which ship none.
 - Node and Bun share `ts/src/{app,domain,auth}.ts`. Only the HTTP and Postgres adapters differ.
 - No tuning for one runtime alone: no custom allocators, GC flags, or hand-specialised hot loops.
 

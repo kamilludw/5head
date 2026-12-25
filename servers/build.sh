@@ -21,6 +21,8 @@ for s in bid push tiny; do
   # By way of /tmp: Go once left a truncated executable on the macOS bind mount.
   go build -o /tmp/$s ./$s/go && cp /tmp/$s $out/go
   cp $CARGO_TARGET_DIR/release/$s $out/rust
+  ghc -v0 @/repo/haskell.flags -threaded -with-rtsopts=-N -ihttp/haskell:$s/haskell -outputdir /tmp/haskell/$s -o /tmp/$s-haskell $s/haskell/Main.hs
+  cp /tmp/$s-haskell $out/haskell
 done
 bun compile --no-compile-runtime tiny/ts/bun.ts --outfile=/repo/out/servers/tiny/bun-aot.shared >/dev/null
 bun compile --no-compile-runtime tiny/bun/main.ts --outfile=/repo/out/servers/tiny/bun-std-aot.shared >/dev/null

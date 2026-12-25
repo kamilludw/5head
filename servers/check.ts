@@ -6,6 +6,9 @@ const PORT = 8080
 const base = `http://127.0.0.1:${PORT}`
 let failures = 0
 
+// On a Mac the repository is a shared folder. A large program that is still being read from it answers too late.
+await Bun.$`cp -r /repo/out/servers /tmp/servers`
+
 function equal(label: string, got: unknown, want: unknown): void {
   if (JSON.stringify(got) === JSON.stringify(want)) return
   failures++
@@ -19,7 +22,7 @@ async function call(method: string, path: string, body?: string): Promise<[numbe
 }
 
 async function withServer(service: string, variant: Variant, env: Record<string, string>, test: (label: string) => Promise<void>) {
-  const out = `/repo/out/servers/${service}`
+  const out = `/tmp/servers/${service}`
   const command = variant === 'node' ? ['node', `${out}/node.mjs`] : variant === 'bun' || variant === 'bun-std' ? ['bun', `${out}/${variant}.js`] : [`${out}/${variant}`]
   const server = Bun.spawn(command, { env: { ...process.env, PORT: String(PORT), ...env }, stdout: 'inherit', stderr: 'inherit' })
   try {
