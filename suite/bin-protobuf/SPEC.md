@@ -34,6 +34,7 @@ message Screen {                          message Deal {
 - A varint has seven bits per byte, low ones first. `sint64` is zigzag: `2n`, or `-2n - 1` below zero. TypeScript splits off by division what is above 31 bits. Doubles are eight bytes, low one first.
 - For the length of anything nested one byte is kept free. If the length needs more, the content moves up. The buffer starts at 512 bytes and grows as needed.
 - TypeScript turns UTF-16 into UTF-8 and back by hand. In Go and Rust strings are UTF-8 already: they are copied, and checked on reading with the standard library.
+  Haskell does the same with `Text`; its buffer is an unboxed vector, so that every text passes through a `ByteString`, byte by byte.
 
 ## Reading
 

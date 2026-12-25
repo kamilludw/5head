@@ -17,7 +17,7 @@ LZ77 compression in the LZ4 block format, and decompression, of 4 MiB of log tex
 
 - The size of the original is known. A match is copied one byte at a time, because it may overlap what it writes. The input is trusted: comparing is the check.
 
-Go and Rust copy literals with `append` and `extend_from_slice`; TypeScript has no cheap copy for a few bytes, so it uses a loop there, as codecs in JavaScript do.
+Go and Rust copy literals with `append` and `extend_from_slice`; TypeScript has no cheap copy for a few bytes, so it uses a loop there, as codecs in JavaScript do. Haskell copies them from one vector to the other with `copy`.
 
 Hash, per block: its compressed size; when `i % 8 == 7`, every compressed byte and then their number.
 
