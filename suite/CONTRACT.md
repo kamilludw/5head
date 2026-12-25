@@ -31,7 +31,7 @@ An iteration takes 10 to 50 ms in Rust; peak memory stays under 1 GB in every ru
 - Not allowed: `unsafe`, SIMD intrinsics, custom allocators, faster hashers, GC tuning, object pools, compiler flags, or a rewrite of a hot loop because one runtime was slow at it.
 - TypeScript: real types and small classes or object literals; no `any`; validate or convert what comes from `JSON.parse`. Typed arrays where the data is a numeric grid or buffer, plain arrays of objects otherwise. No runtime-specific API (`Bun.*`, native addons): one source for all three JavaScript variants.
 - Go and Rust: standard library, plus serde/serde_json where JSON is involved. Two projects need what everyone uses because Rust's standard library has none: `lang-regex` the `regex` crate, `lang-async` tokio.
-- Haskell: the libraries that come with GHC, `vector` with `vector-algorithms`, and `unordered-containers`; `aeson` where JSON is involved. `lang-regex` has `regex-tdfa`, `lang-async` has `async`.
+- Haskell: the libraries that come with GHC, `vector` with `vector-algorithms`, and `unordered-containers`; `aeson` where JSON is involved, with `scientific`, its type for numbers. `lang-regex` has `regex-tdfa`; `lang-async` and the `par-*` projects have `async`.
 - Never look at a benchmark result and then change only one language.
 
 ## Haskell

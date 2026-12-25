@@ -23,7 +23,7 @@ Only sums, sets and maxima come out, so the order in which batches arrive does n
 
 - One queue of 4 batches in front of each enricher, one of 4 in front of the aggregator that both enrichers share. A sender waits while its queue is full.
 - TypeScript: 4 workers for the whole run, joined by message ports. A sender has a credit per free place and spends one with each `postMessage`; the receiver returns it when it takes the batch. For the shared queue each enricher has 2 credits. Every worker builds its own part of the input from the seeds, in setup. The aggregator sends the main thread the number of screens per campaign, not the sets.
-- Go starts 4 goroutines per iteration with buffered channels, Rust 4 scoped threads with `sync_channel`.
+- Go starts 4 goroutines per iteration with buffered channels, Rust 4 scoped threads with `sync_channel`. Haskell starts 4 threads with `async`, joined by `TBQueue`s; a sender evaluates a batch before it sends it.
 
 Hash, on the main thread: the three counts; then per place, by key, the key and its four numbers; then per campaign, by name, the name, advertiser, plays, revenue, number of screens, and the id and screen of the last play.
 

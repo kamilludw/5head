@@ -7,7 +7,7 @@ Counts the words of 16 MB of text on 4 threads. All threads read the same bytes;
 - One iteration counts 16,000,000 bytes from `start = Rng(i).below(4,000,001)` on. The five cuts at `start + t * 4,000,000` each move forward to the first byte that is no letter, so that no word is counted twice or in halves. Part `t` lies between cuts `t` and `t + 1`.
 - A thread makes a lower-case copy of its part as a string, goes through its words and counts them in a hash map from word to number. The map is its answer.
 - The main thread adds the four maps up in a new one, sorts the entries by count, highest first, then by word, and keeps the first 1,000.
-- Threads: exactly 4. TypeScript keeps 4 workers for the whole run; they get the text once, as a `SharedArrayBuffer`, then only the cuts, and answer with a `Map`, which `postMessage` clones. Go starts 4 goroutines per iteration, Rust 4 scoped threads; their maps just change hands. Starting the JavaScript workers is part of setup.
+- Threads: exactly 4. TypeScript keeps 4 workers for the whole run; they get the text once, as a `SharedArrayBuffer`, then only the cuts, and answer with a `Map`, which `postMessage` clones. Go starts 4 goroutines per iteration, Rust 4 scoped threads; their maps just change hands. So do Haskell's, from 4 threads with `forConcurrently`, each of which evaluates its map; the words are slices of the thread's `ByteString`. Starting the JavaScript workers is part of setup.
 - Hash, on the main thread: the number of words, the number of different words, then word and count of each of the 1,000.
 
 ## Bun's own library
