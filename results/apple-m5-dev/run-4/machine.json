@@ -1,0 +1,11 @@
+{
+  "cpu": "Apple M5",
+  "cores": 10,
+  "memoryGb": 24,
+  "os": "Darwin 27.0.0",
+  "docker": "29.4.3",
+  "vmCpus": 10,
+  "vmMemoryGb": 7.8,
+  "commit": "f3b72c5",
+  "measuredAt": "2026-12-25T07:26:19.964Z"
+}
