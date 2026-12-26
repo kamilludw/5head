@@ -258,8 +258,9 @@ const digests = await Promise.all(targets.map(digest))
 digests.forEach((d, i) => check(d === digests[0], `${targets[i]!.name}: final database differs from ${targets[0]!.name}`))
 const all = await Promise.all(targets.map(statements))
 all.forEach((s, i) => {
-  // JDBC prepares these two, and Postgres counts a prepared one only the first time that a connection runs it.
-  const uncounted = targets[i]!.name.startsWith('java') ? ['COMMIT', 'ROLLBACK'] : []
+  // JDBC and Caqti prepare these, and Postgres counts a prepared one only the first time that a connection runs it.
+  const name = targets[i]!.name
+  const uncounted = name.startsWith('java') ? ['COMMIT', 'ROLLBACK'] : name === 'ocaml' ? ['BEGIN', 'COMMIT', 'ROLLBACK'] : []
   for (const q of new Set([...s.keys(), ...all[0]!.keys()])) {
     if (!uncounted.includes(q)) check(s.get(q) === all[0]!.get(q), `${targets[i]!.name}: ran ${s.get(q) ?? 0} times, ${targets[0]!.name} ${all[0]!.get(q) ?? 0}: ${q.slice(0, 110)}`)
   }
