@@ -1,0 +1,23 @@
+## xorshift32. The state is an int, and also the 32-bit word that was drawn last.
+TURN IT ON LEARN IT WELL SEEDED(SEED: int) int
+    # Spread small seeds, and avoid the one state xorshift never leaves. In halves, as the product may exceed an int.
+    STAY HERE N = int.bitAnd(SEED + 1, 4294967295)
+    STAY HERE HIGH = int.bitAnd(N * 40503, 65535) * 65536
+    STAY HERE STATE = int.bitAnd(HIGH + N * 31153, 4294967295)
+    WHAT IF THIS IS A DREAM STATE == 0
+        TAKE IT BACK 1
+    TAKE IT BACK STATE
+
+## The next state.
+TURN IT ON LEARN IT WELL DRAW(STATE: int) int
+    STAY HERE A = int.bitXor(STATE, int.bitAnd(STATE * 8192, 4294967295))
+    STAY HERE B = int.bitXor(A, A / 131072)
+    TAKE IT BACK int.bitXor(B, int.bitAnd(B * 32, 4294967295))
+
+## The drawn word as an integer in [0, N).
+TURN IT ON LEARN IT WELL BELOW(STATE: int, N: int) int
+    TAKE IT BACK STATE % N
+
+## The drawn word as a float in [0, 1).
+TURN IT ON LEARN IT WELL FRACTION(STATE: int) float
+    TAKE IT BACK float.fromInt(STATE) / 4294967296.0

@@ -1,0 +1,64 @@
+## Plain series, so that every language returns the same bits. Good to about 1e-14.
+TURN IT ON LEARN IT WELL SIN(X: float) float
+    STAY HERE PI = 3.141592653589793
+    LIQUID METAL R = X - 2.0 * PI * float.floor(X / (2.0 * PI) + 0.5)
+    WHAT IF THIS IS A DREAM R > PI / 2.0
+        R = PI - R
+    I GUESS NOT
+        WHAT IF THIS IS A DREAM R < -PI / 2.0
+            R = -PI - R
+    STAY HERE R2 = R * R
+    LIQUID METAL SUM = 1.0
+    LIQUID METAL N = 20.0
+    REPEAT N >= 2.0
+        SUM = 1.0 - R2 / (N * (N + 1.0)) * SUM
+        N -= 2.0
+    TAKE IT BACK R * SUM
+
+## The cosine, by way of SIN.
+TURN IT ON LEARN IT WELL COS(X: float) float
+    TAKE IT BACK SIN(X + 3.141592653589793 / 2.0)
+
+## The exponential function.
+TURN IT ON LEARN IT WELL EXP(X: float) float
+    STAY HERE K = float.floor(X / 0.6931471805599453 + 0.5)
+    STAY HERE R = X - K * 0.6931471805599453
+    LIQUID METAL SUM = 1.0
+    LIQUID METAL N = 14.0
+    REPEAT N >= 1.0
+        SUM = 1.0 + R / N * SUM
+        N -= 1.0
+    LIQUID METAL I = 0.0
+    REPEAT I < K
+        SUM = SUM * 2.0
+        I += 1.0
+    REPEAT I > K
+        SUM = SUM / 2.0
+        I -= 1.0
+    TAKE IT BACK SUM
+
+## For X above 0.
+TURN IT ON LEARN IT WELL LN(X: float) float
+    LIQUID METAL K = 0.0
+    LIQUID METAL M = X
+    REPEAT M > 1.5
+        M = M / 2.0
+        K += 1.0
+    REPEAT M < 0.75
+        M = M * 2.0
+        K -= 1.0
+    STAY HERE Z = (M - 1.0) / (M + 1.0)
+    STAY HERE Z2 = Z * Z
+    LIQUID METAL SUM = 0.0
+    LIQUID METAL N = 25.0
+    REPEAT N >= 1.0
+        SUM = 1.0 / N + Z2 * SUM
+        N -= 2.0
+    TAKE IT BACK 2.0 * Z * SUM + K * 0.6931471805599453
+
+## The integer below a positive float, which has to fit.
+TURN IT ON LEARN IT WELL WHOLE(X: float) int
+    STAY HERE N = int.fromFloat(X)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        trap("too large for an int")
+    TAKE IT BACK N

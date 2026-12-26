@@ -1,0 +1,36 @@
+## Times the iteration for as many rounds as the first argument says and prints the result as one JSON line. Arnie's
+## clock counts whole milliseconds.
+TURN IT ON DO IT LEARN IT WELL RUN(ITERATION: (int) => int) void
+    STAY HERE COUNT = ROUNDS()
+    LIQUID METAL CHECKSUM = START()
+    LIQUID METAL TIMES: [string] = []
+    LIQUID METAL I = 0
+    REPEAT I < COUNT
+        STAY HERE BEFORE = NOW()
+        STAY HERE RESULT = ITERATION(I)
+        TIMES = list.append(TIMES, string.fromInt(NOW() - BEFORE))
+        CHECKSUM = ADD(CHECKSUM, RESULT)
+        I += 1
+    TALK TO THE HAND "\{\"checksum\":\"{HEXADECIMAL(CHECKSUM)}\",\"iterationsMs\":[{string.join(TIMES, ",")}]\}"
+    TAKE IT BACK
+
+DO IT LEARN IT WELL ROUNDS() int
+    STAY HERE ARGUMENT, FAULT = ioArgument(0)
+    WHAT IF THIS IS A DREAM FAULT != NO CHANCE
+        TAKE IT BACK 10
+    STAY HERE COUNT = int.parse(ARGUMENT)
+    WHAT IF THIS IS A DREAM COUNT == NO CHANCE
+        trap("not a number of rounds: {ARGUMENT}")
+    TAKE IT BACK COUNT
+
+DO IT LEARN IT WELL NOW() int
+    STAY HERE TIME = time.monotonic()
+    WHAT IF THIS IS A DREAM TIME == NO CHANCE
+        trap("no clock")
+    TAKE IT BACK TIME
+
+LEARN IT WELL HEXADECIMAL(N: int) string
+    STAY HERE DIGITS = string.fromIntBase(4294967296 + N, 16)
+    WHAT IF THIS IS A DREAM DIGITS == NO CHANCE
+        trap("base 16 exists")
+    TAKE IT BACK string.cut(DIGITS, "1")[1]

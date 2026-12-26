@@ -1,8 +1,12 @@
 import projects from './projects.json'
 
 /** `bun-std` and `bun-std-aot` are Bun again, with its own library in place of packages and hand-written code. */
-export type Variant = 'node' | 'bun' | 'bun-aot' | 'bun-std' | 'bun-std-aot' | 'go' | 'rust' | 'haskell'
-export const VARIANTS: Variant[] = ['node', 'bun', 'bun-aot', 'bun-std', 'bun-std-aot', 'go', 'rust', 'haskell']
+type ScriptVariant = 'node' | 'bun' | 'bun-aot' | 'bun-std' | 'bun-std-aot'
+/** `-aot` is the same source compiled ahead of time. */
+export const OTHERS = ['go', 'rust', 'haskell', 'ocaml', 'csharp', 'csharp-aot', 'java', 'java-aot', 'arnie'] as const
+export type Other = (typeof OTHERS)[number]
+export type Variant = ScriptVariant | Other
+export const VARIANTS: Variant[] = ['node', 'bun', 'bun-aot', 'bun-std', 'bun-std-aot', ...OTHERS]
 
 export type Project = {
   id: string
@@ -22,15 +26,17 @@ export type Project = {
     /** Most of the timed work happens in Bun's native code. */
     native: boolean
   }
+  /** Languages that can't express the program, and why. */
+  without?: Partial<Record<Other, string>>
 }
 
 export const PROJECTS = projects as Project[]
 
-/** The others run TypeScript. */
-export const isNative = (variant: Variant) => variant === 'go' || variant === 'rust' || variant === 'haskell'
+/** The rest runs TypeScript. */
+export const isOther = (variant: Variant): variant is Other => (OTHERS as readonly Variant[]).includes(variant)
 
 export function variantsOf(project: Project): Variant[] {
-  return project.kind === 'js-only' ? VARIANTS.filter((variant) => !isNative(variant)) : VARIANTS
+  return VARIANTS.filter((variant) => !isOther(variant) || (project.kind !== 'js-only' && project.without?.[variant] === undefined))
 }
 
 export const isStd = (variant: Variant) => variant === 'bun-std' || variant === 'bun-std-aot'
@@ -41,6 +47,8 @@ export function commandOf(project: Project, variant: Variant): string[] {
   if (variant === 'node') return ['node', `${out}/node/main.js`, ...args]
   if (variant === 'bun') return ['bun', `${out}/bun/main.js`, ...args]
   if (variant === 'bun-std') return ['bun', `${out}/bun-std/main.js`, ...args]
+  if (variant === 'csharp') return ['dotnet', `${out}/csharp/main.dll`, ...args]
+  if (variant === 'java') return ['java', '-cp', `${out}/java/main.jar:/opt/java-libs/*`, 'Main', ...args]
   return [`${out}/${variant}`, ...args]
 }
 

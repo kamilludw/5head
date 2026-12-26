@@ -1,0 +1,67 @@
+## FNV-1a over 32-bit words. The hash is an int, and each call returns the next one.
+TURN IT ON LEARN IT WELL START() int
+    TAKE IT BACK 2166136261
+
+## The low 32 bits.
+TURN IT ON LEARN IT WELL ADD(HASH: int, N: int) int
+    TAKE IT BACK int.bitAnd(int.bitXor(HASH, int.bitAnd(N, 4294967295)) * 16777619, 4294967295)
+
+## The exact bits. Arnie has no call for them, so this works them out for zero and normal numbers.
+TURN IT ON LEARN IT WELL ADD_FLOAT(HASH: int, X: float) int
+    STAY HERE SIGN = SIGN_BIT(X)
+    LIQUID METAL REST = float.abs(X)
+    WHAT IF THIS IS A DREAM REST == 0.0
+        TAKE IT BACK ADD(ADD(HASH, SIGN), 0)
+    WHAT IF THIS IS A DREAM REST - REST != 0.0
+        trap("not a finite number")
+    LIQUID METAL EXPONENT = 1023
+    REPEAT REST >= 65536.0
+        REST = REST / 65536.0
+        EXPONENT += 16
+    REPEAT REST < 0.0000152587890625
+        REST = REST * 65536.0
+        EXPONENT -= 16
+    REPEAT REST >= 2.0
+        REST = REST / 2.0
+        EXPONENT += 1
+    REPEAT REST < 1.0
+        REST = REST * 2.0
+        EXPONENT -= 1
+    STAY HERE MANTISSA = WHOLE((REST - 1.0) * 4503599627370496.0)
+    TAKE IT BACK ADD(ADD(HASH, SIGN + EXPONENT * 1048576 + MANTISSA / 4294967296), MANTISSA % 4294967296)
+
+LEARN IT WELL SIGN_BIT(X: float) int
+    WHAT IF THIS IS A DREAM X < 0.0 || X == 0.0 && 1.0 / X < 0.0
+        TAKE IT BACK 2147483648
+    TAKE IT BACK 0
+
+## Every code point, then their number.
+TURN IT ON LEARN IT WELL ADD_STRING(HASH: int, S: string) int
+    STAY HERE POINTS = string.codePoints(S)
+    LIQUID METAL NEXT = HASH
+    REPEAT POINT in POINTS
+        NEXT = ADD(NEXT, POINT)
+    TAKE IT BACK ADD(NEXT, list.length(POINTS))
+
+## Every byte, then their number.
+TURN IT ON LEARN IT WELL ADD_BYTES(HASH: int, B: bytes) int
+    STAY HERE LENGTH = bytes.length(B)
+    LIQUID METAL NEXT = HASH
+    LIQUID METAL I = 0
+    REPEAT I < LENGTH
+        NEXT = ADD(NEXT, bytes.at(B, I))
+        I += 1
+    TAKE IT BACK ADD(NEXT, LENGTH)
+
+## The bytes with these values, from 0 to 255. Joining bytes one by one would copy them all every time.
+TURN IT ON LEARN IT WELL FROM_VALUES(VALUES: [int]) bytes
+    LIQUID METAL PAIRS: [string] = []
+    REPEAT list.length(PAIRS) < 256
+        PAIRS = list.append(PAIRS, string.cut(HEXADECIMAL(list.length(PAIRS)), "000000")[1])
+    LIQUID METAL CHUNKS: [string] = []
+    REPEAT VALUE in VALUES
+        CHUNKS = list.append(CHUNKS, PAIRS[VALUE])
+    STAY HERE DECODED = bytes.baseDecodeChunks(CHUNKS, "hex")
+    WHAT IF THIS IS A DREAM DECODED == NO CHANCE
+        trap("every chunk is a pair of digits")
+    TAKE IT BACK DECODED

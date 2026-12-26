@@ -1,0 +1,14 @@
+<!-- What every C# project shares. Release builds as the SDK makes them. -->
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <UseCurrentRuntimeIdentifier>true</UseCurrentRuntimeIdentifier>
+    <!-- Not on the bind mount, and apart for each program and mode. -->
+    <BaseIntermediateOutputPath>/tmp/csharp/$(Id)-$(PublishAot)/obj/</BaseIntermediateOutputPath>
+    <BaseOutputPath>/tmp/csharp/$(Id)-$(PublishAot)/bin/</BaseOutputPath>
+  </PropertyGroup>
+</Project>

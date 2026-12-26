@@ -1,0 +1,80 @@
+## The character with this code point. Half a surrogate pair and numbers above U+10FFFF give U+FFFD.
+TURN IT ON LEARN IT WELL FROM_POINT(POINT: int) string
+    WHAT IF THIS IS A DREAM POINT < 0 || POINT > 1114111
+        TAKE IT BACK "�"
+    STAY HERE CHARACTER = string.decode(ENCODED(POINT))
+    WHAT IF THIS IS A DREAM CHARACTER != NO CHANCE
+        TAKE IT BACK CHARACTER
+    TAKE IT BACK "�"
+
+## The text made of these code points, the reverse of string.codePoints.
+TURN IT ON LEARN IT WELL FROM_POINTS(POINTS: [int]) string
+    LIQUID METAL PARTS: [string] = []
+    REPEAT POINT in POINTS
+        PARTS = list.append(PARTS, FROM_POINT(POINT))
+    TAKE IT BACK string.join(PARTS, "")
+
+LEARN IT WELL ENCODED(POINT: int) bytes
+    WHAT IF THIS IS A DREAM POINT < 128
+        TAKE IT BACK bytes.fromInt(POINT)
+    WHAT IF THIS IS A DREAM POINT < 2048
+        TAKE IT BACK bytes.concat(bytes.fromInt(192 + POINT / 64), CONTINUATION(POINT))
+    WHAT IF THIS IS A DREAM POINT < 65536
+        STAY HERE HEAD = bytes.concat(bytes.fromInt(224 + POINT / 4096), CONTINUATION(POINT / 64))
+        TAKE IT BACK bytes.concat(HEAD, CONTINUATION(POINT))
+    STAY HERE START = bytes.concat(bytes.fromInt(240 + POINT / 262144), CONTINUATION(POINT / 4096))
+    TAKE IT BACK bytes.concat(START, bytes.concat(CONTINUATION(POINT / 64), CONTINUATION(POINT)))
+
+LEARN IT WELL CONTINUATION(BITS: int) bytes
+    TAKE IT BACK bytes.fromInt(128 + BITS % 64)
+
+## JavaScript's length: a character beyond U+FFFF counts as two.
+TURN IT ON LEARN IT WELL UTF16_LENGTH(TEXT: string) int
+    LIQUID METAL COUNT = 0
+    REPEAT POINT in string.codePoints(TEXT)
+        COUNT += 1
+        WHAT IF THIS IS A DREAM POINT > 65535
+            COUNT += 1
+    TAKE IT BACK COUNT
+
+## Whether JavaScript's trim and \s take this code point for white space.
+TURN IT ON LEARN IT WELL IS_SPACE(POINT: int) bool
+    WHAT IF THIS IS A DREAM POINT < 160
+        TAKE IT BACK POINT == 32 || POINT >= 9 && POINT <= 13
+    WHAT IF THIS IS A DREAM POINT >= 8192 && POINT <= 8202
+        TAKE IT BACK AFFIRMATIVE
+    REPEAT SPACE in [160, 5760, 8232, 8233, 8239, 8287, 12288, 65279]
+        WHAT IF THIS IS A DREAM POINT == SPACE
+            TAKE IT BACK AFFIRMATIVE
+    TAKE IT BACK NEGATIVE
+
+## JavaScript's trim.
+TURN IT ON LEARN IT WELL TRIM(TEXT: string) string
+    STAY HERE POINTS = string.codePoints(TEXT)
+    LIQUID METAL START = 0
+    LIQUID METAL END = list.length(POINTS)
+    REPEAT START < END && IS_SPACE(POINTS[START])
+        START += 1
+    REPEAT END > START && IS_SPACE(POINTS[END - 1])
+        END -= 1
+    WHAT IF THIS IS A DREAM START == 0 && END == list.length(POINTS)
+        TAKE IT BACK TEXT
+    TAKE IT BACK string.join(string.split(TEXT, "")[START..END], "")
+
+## TEXT with A to Z in lower case. Other characters stay as they are.
+TURN IT ON LEARN IT WELL ASCII_LOWER(TEXT: string) string
+    TAKE IT BACK SHIFTED(TEXT, 65, 32)
+
+## TEXT with a to z in upper case. Other characters stay as they are.
+TURN IT ON LEARN IT WELL ASCII_UPPER(TEXT: string) string
+    TAKE IT BACK SHIFTED(TEXT, 97, -32)
+
+LEARN IT WELL SHIFTED(TEXT: string, FIRST: int, DISTANCE: int) string
+    STAY HERE CHARACTERS = string.split(TEXT, "")
+    LIQUID METAL PARTS: [string] = []
+    REPEAT INDEX, POINT in string.codePoints(TEXT)
+        WHAT IF THIS IS A DREAM POINT >= FIRST && POINT < FIRST + 26
+            PARTS = list.append(PARTS, FROM_POINT(POINT + DISTANCE))
+        I GUESS NOT
+            PARTS = list.append(PARTS, CHARACTERS[INDEX])
+    TAKE IT BACK string.join(PARTS, "")

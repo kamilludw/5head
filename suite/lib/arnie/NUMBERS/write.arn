@@ -1,0 +1,172 @@
+# X = DIGITS * 10 ^ EXPONENT with exactly 17 digits, as printed by string.fromFloat.
+WHAT'S IN THIS SCIENTIFIC
+    DIGITS: int
+    EXPONENT: int
+
+## JavaScript's String(x): the fewest digits that read back as the same double.
+TURN IT ON LEARN IT WELL WRITE(X: float) string
+    WHAT IF THIS IS A DREAM IS_NAN(X)
+        TAKE IT BACK "NaN"
+    WHAT IF THIS IS A DREAM X == 0.0
+        TAKE IT BACK "0"
+    WHAT IF THIS IS A DREAM X < 0.0
+        TAKE IT BACK string.concat("-", WRITE_POSITIVE(0.0 - X))
+    TAKE IT BACK WRITE_POSITIVE(X)
+
+LEARN IT WELL WRITE_POSITIVE(X: float) string
+    WHAT IF THIS IS A DREAM X == INFINITY()
+        TAKE IT BACK "Infinity"
+    WHAT IF THIS IS A DREAM X < 9007199254740992.0
+        STAY HERE WHOLE = int.fromFloatExact(X)
+        WHAT IF THIS IS A DREAM WHOLE != NO CHANCE
+            TAKE IT BACK string.fromInt(WHOLE)
+    STAY HERE SHORT = SHORTEST(X)
+    TAKE IT BACK LAY_OUT(string.fromInt(SHORT.DIGITS), SHORT.EXPONENT)
+
+# ECMAScript Number::toString, steps 6 to 12.
+LEARN IT WELL LAY_OUT(DIGITS: string, EXPONENT: int) string
+    STAY HERE COUNT = string.length(DIGITS)
+    STAY HERE POINT = COUNT + EXPONENT
+    WHAT IF THIS IS A DREAM POINT > 21 || POINT <= 0 - 6
+        TAKE IT BACK WITH_EXPONENT(DIGITS, POINT - 1)
+    WHAT IF THIS IS A DREAM EXPONENT >= 0
+        TAKE IT BACK string.concat(DIGITS, ZEROS(EXPONENT))
+    WHAT IF THIS IS A DREAM POINT <= 0
+        TAKE IT BACK "0.{ZEROS(0 - POINT)}{DIGITS}"
+    STAY HERE SOURCE = bytes.encode(DIGITS)
+    TAKE IT BACK "{ASCII(SOURCE, 0, POINT)}.{ASCII(SOURCE, POINT, COUNT)}"
+
+LEARN IT WELL WITH_EXPONENT(DIGITS: string, EXPONENT: int) string
+    LIQUID METAL SIGN = ""
+    WHAT IF THIS IS A DREAM EXPONENT > 0
+        SIGN = "+"
+    WHAT IF THIS IS A DREAM string.length(DIGITS) == 1
+        TAKE IT BACK "{DIGITS}e{SIGN}{EXPONENT}"
+    STAY HERE SOURCE = bytes.encode(DIGITS)
+    TAKE IT BACK "{ASCII(SOURCE, 0, 1)}.{ASCII(SOURCE, 1, bytes.length(SOURCE))}e{SIGN}{EXPONENT}"
+
+LEARN IT WELL ZEROS(COUNT: int) string
+    LIQUID METAL PARTS: [string] = []
+    REPEAT list.length(PARTS) < COUNT
+        PARTS = list.append(PARTS, "0")
+    TAKE IT BACK string.join(PARTS, "")
+
+# A normal double with a spelling of up to 15 digits shows it at 15 digits. Doubles
+# below 1e-307 can carry fewer, so there the search starts at one digit.
+LEARN IT WELL SHORTEST(X: float) SCIENTIFIC
+    STAY HERE EXACT = SEVENTEEN(string.fromFloat(X))
+    LIQUID METAL CUT = 100
+    LIQUID METAL DROPPED = 2
+    WHAT IF THIS IS A DREAM EXACT.EXPONENT <= 0 - 324
+        CUT = 10000000000000000
+        DROPPED = 16
+    REPEAT CUT > 1
+        STAY HERE FOUND = ROUNDED(X, EXACT, CUT, DROPPED)
+        WHAT IF THIS IS A DREAM FOUND != NO CHANCE
+            TAKE IT BACK FOUND
+        CUT = CUT / 10
+        DROPPED -= 1
+    TAKE IT BACK WITHOUT_ZEROS(EXACT)
+
+# The nearer neighbour with DROPPED digits fewer, or the farther one, if it reads back as X.
+LEARN IT WELL ROUNDED(X: float, EXACT: SCIENTIFIC, CUT: int, DROPPED: int) SCIENTIFIC?
+    STAY HERE LOWER = EXACT.DIGITS / CUT
+    STAY HERE REST = EXACT.DIGITS % CUT * 2
+    LIQUID METAL NEAR = LOWER
+    LIQUID METAL FAR = LOWER + 1
+    WHAT IF THIS IS A DREAM REST > CUT || REST == CUT && ROUNDS_UP(X, EXACT, LOWER)
+        NEAR = LOWER + 1
+        FAR = LOWER
+    REPEAT DIGITS in [NEAR, FAR]
+        STAY HERE EXPONENT = EXACT.EXPONENT + DROPPED
+        WHAT IF THIS IS A DREAM DIGITS > 0 && READ("{DIGITS}e{EXPONENT}") == X
+            TAKE IT BACK WITHOUT_ZEROS(SCIENTIFIC(DIGITS = DIGITS, EXPONENT = EXPONENT))
+    TAKE IT BACK NO CHANCE
+
+LEARN IT WELL WITHOUT_ZEROS(FULL: SCIENTIFIC) SCIENTIFIC
+    LIQUID METAL DIGITS = FULL.DIGITS
+    LIQUID METAL EXPONENT = FULL.EXPONENT
+    REPEAT DIGITS % 10 == 0
+        DIGITS = DIGITS / 10
+        EXPONENT += 1
+    TAKE IT BACK SCIENTIFIC(DIGITS = DIGITS, EXPONENT = EXPONENT)
+
+# Read what string.fromFloat prints: digits, perhaps a point, perhaps an exponent.
+LEARN IT WELL SEVENTEEN(PRINTED: string) SCIENTIFIC
+    LIQUID METAL EXPONENT = 0
+    LIQUID METAL SIGNIFICAND = PRINTED
+    STAY HERE CUT = string.cut(PRINTED, "e")
+    WHAT IF THIS IS A DREAM list.length(CUT) == 2
+        SIGNIFICAND = CUT[0]
+        EXPONENT = INTEGER(string.replace(CUT[1], "+", ""))
+    STAY HERE HALVES = string.cut(SIGNIFICAND, ".")
+    WHAT IF THIS IS A DREAM list.length(HALVES) == 2
+        SIGNIFICAND = string.concat(HALVES[0], HALVES[1])
+        EXPONENT -= string.length(HALVES[1])
+    LIQUID METAL DIGITS = INTEGER(SIGNIFICAND)
+    REPEAT DIGITS < 10000000000000000
+        DIGITS = DIGITS * 10
+        EXPONENT -= 1
+    TAKE IT BACK SCIENTIFIC(DIGITS = DIGITS, EXPONENT = EXPONENT)
+
+LEARN IT WELL INTEGER(DIGITS: string) int
+    STAY HERE VALUE = int.parse(DIGITS)
+    WHAT IF THIS IS A DREAM VALUE != NO CHANCE
+        TAKE IT BACK VALUE
+    TAKE IT BACK 0
+
+# The 17 printed digits end in a tie, but they were rounded themselves. Decide by
+# comparing X with them exactly. A true tie goes to the even neighbour.
+LEARN IT WELL ROUNDS_UP(X: float, EXACT: SCIENTIFIC, LOWER: int) bool
+    LIQUID METAL BITS = X
+    LIQUID METAL POWER = 0
+    REPEAT BITS >= 9007199254740992.0
+        BITS = BITS / 2.0
+        POWER += 1
+    REPEAT BITS < 4503599627370496.0
+        BITS = BITS * 2.0
+        POWER -= 1
+    LIQUID METAL LEFT = 0
+    STAY HERE WHOLE = int.fromFloat(BITS)
+    WHAT IF THIS IS A DREAM WHOLE != NO CHANCE
+        LEFT = WHOLE
+    STAY HERE A = TIMES(TIMES(LIMBS(LEFT), 2, POWER), 10, 0 - EXACT.EXPONENT)
+    STAY HERE B = TIMES(TIMES(LIMBS(EXACT.DIGITS), 2, 0 - POWER), 10, EXACT.EXPONENT)
+    STAY HERE ORDER = COMPARE_LIMBS(A, B)
+    TAKE IT BACK ORDER > 0 || ORDER == 0 && LOWER % 2 == 1
+
+# Large naturals: limbs in base 10^9, lowest first.
+LEARN IT WELL LIMBS(N: int) [int]
+    LIQUID METAL OUT: [int] = []
+    LIQUID METAL REST = N
+    REPEAT REST > 0
+        OUT = list.append(OUT, REST % 1000000000)
+        REST = REST / 1000000000
+    TAKE IT BACK OUT
+
+# N * FACTOR ^ COUNT, or N if COUNT is negative.
+LEARN IT WELL TIMES(N: [int], FACTOR: int, COUNT: int) [int]
+    LIQUID METAL OUT = N
+    LIQUID METAL DONE = 0
+    REPEAT DONE < COUNT
+        LIQUID METAL NEXT: [int] = []
+        LIQUID METAL CARRY = 0
+        REPEAT LIMB in OUT
+            CARRY += LIMB * FACTOR
+            NEXT = list.append(NEXT, CARRY % 1000000000)
+            CARRY = CARRY / 1000000000
+        WHAT IF THIS IS A DREAM CARRY > 0
+            NEXT = list.append(NEXT, CARRY)
+        OUT = NEXT
+        DONE += 1
+    TAKE IT BACK OUT
+
+LEARN IT WELL COMPARE_LIMBS(A: [int], B: [int]) int
+    WHAT IF THIS IS A DREAM list.length(A) != list.length(B)
+        TAKE IT BACK list.length(A) - list.length(B)
+    LIQUID METAL AT = list.length(A) - 1
+    REPEAT AT >= 0
+        WHAT IF THIS IS A DREAM A[AT] != B[AT]
+            TAKE IT BACK A[AT] - B[AT]
+        AT -= 1
+    TAKE IT BACK 0

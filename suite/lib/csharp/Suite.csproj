@@ -1,0 +1,12 @@
+<!-- Every suite project is built from this one: dotnet publish -p:Id=inv-filter. -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>main</AssemblyName>
+    <RootNamespace>FiveHead</RootNamespace>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="*.cs;../../$(Id)/csharp/**/*.cs" />
+  </ItemGroup>
+</Project>

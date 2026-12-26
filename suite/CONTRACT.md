@@ -1,17 +1,21 @@
 # Suite contract
 
-Each project is one program written four times: TypeScript (run by Node, Bun, and `bun compile`), Go, Rust and Haskell. Some have another version for Bun's own library. Equal checksums prove they all do the same work.
+Each project is one program written eight times: TypeScript (run by Node, Bun, and `bun compile`), Go, Rust, Haskell, OCaml, C# and Java (each run by its virtual machine and compiled ahead of time), and Arnie. Some have another version for Bun's own library. Equal checksums prove they all do the same work.
 
 ## Files
 
 ```
 suite/projects.json            every project: id, kind, iterations
-suite/lib/{ts,go,rust,haskell} shared: harness, Rng, Hash, maths, fake inventory pool
+suite/lib/<language>        shared: harness, Rng, Hash, maths, fake inventory pool
 suite/<id>/SPEC.md             what it does, the algorithm, and what each iteration hashes
 suite/<id>/ts/main.ts
 suite/<id>/go/main.go
 suite/<id>/rust/{Cargo.toml,main.rs}
 suite/<id>/haskell/Main.hs
+suite/<id>/ocaml/main.ml
+suite/<id>/csharp/Main.cs
+suite/<id>/java/Main.java
+suite/<id>/arnie/main.arn
 suite/<id>/bun/main.ts         only where Bun's own library has something to offer
 ```
 
@@ -32,6 +36,9 @@ An iteration takes 10 to 50 ms in Rust; peak memory stays under 1 GB in every ru
 - TypeScript: real types and small classes or object literals; no `any`; validate or convert what comes from `JSON.parse`. Typed arrays where the data is a numeric grid or buffer, plain arrays of objects otherwise. No runtime-specific API (`Bun.*`, native addons): one source for all three JavaScript variants.
 - Go and Rust: standard library, plus serde/serde_json where JSON is involved. Two projects need what everyone uses because Rust's standard library has none: `lang-regex` the `regex` crate, `lang-async` tokio.
 - Haskell: the libraries that come with GHC, `vector` with `vector-algorithms`, and `unordered-containers`; `aeson` where JSON is involved, with `scientific`, its type for numbers. `lang-regex` has `regex-tdfa`; `lang-async` and the `par-*` projects have `async`.
+- OCaml: the standard library; `yojson` where JSON is involved, `re` in `lang-regex`, Eio in `lang-async`, `domainslib` in the `par-*` projects.
+- C# and Java: what .NET and the JDK ship. Java has no JSON, so it uses Jackson.
+- Arnie: what the language ships, and `suite/lib/arnie`.
 - Never look at a benchmark result and then change only one language.
 
 ## Haskell
@@ -41,6 +48,36 @@ An iteration takes 10 to 50 ms in Rust; peak memory stays under 1 GB in every ru
 - Also not allowed: anything named `unsafe`, `INLINE`, `SPECIALISE` and `RULES` pragmas, `OPTIONS_GHC`, `MagicHash`. `check.ts` looks for them. `UNPACK` is fine for a field that is a small record itself, since Go and Rust hold those inline. The flags are in `haskell.flags`: `-O`, which is what cabal builds with, all warnings, and a few common extensions. Projects of kind `parallel` get the threaded runtime with one capability per core, as Go has by default.
 - `round` rounds halves to even, and `show` writes a `Double` in Haskell's own way. Use `floor (x + 0.5)`, and format numbers as the SPEC says.
 - GHC doesn't fuse `x * y + z`.
+
+## OCaml
+
+- Arrays, `Bytes`, `Buffer` and `Hashtbl` where the SPEC changes something in place; lists, records, variants, `Map` and `Set` elsewhere.
+- **`ocamlopt` fuses `x *. y +. z` on arm64.** It doesn't once the product has a name, so give every product that is added or subtracted a `let` of its own.
+- Function arguments, tuples, list elements and record fields are evaluated in no fixed order. Every random draw gets a `let` of its own.
+- An `int` has 63 bits: mask 32-bit arithmetic with `land 0xffffffff`. Where all 64 bits matter use `Int64`.
+- Compare with `Int.compare`, `String.equal` and so on, never with the polymorphic `compare`; `=` only on integers and characters.
+- The flags are those of dune's release profile, which for this compiler (no flambda, as opam installs it) are none. Also not allowed: anything named `unsafe`, `Obj`, `external`, optimisation attributes such as `[@inline]`, `Gc` settings.
+
+## C#
+
+- Records and small classes; a `readonly record struct` where Go and Rust hold small values inline. LINQ where it reads better, loops where the work is.
+- `StringComparer.Ordinal` in every sort and sorted collection, `CultureInfo.InvariantCulture` wherever a number becomes text or the reverse.
+- `System.Text.Json` with a source-generated `JsonSerializerContext`, since native AOT has no other; `[GeneratedRegex]`.
+- `csharp` is the release build run by `dotnet`, `csharp-aot` is published with `PublishAot`, both with the SDK's settings. Also not allowed: `unsafe`, `stackalloc`, `MethodImpl`, `MemoryMarshal`, `ArrayPool`, hardware intrinsics and `Vector`, GC settings, `#pragma`.
+
+## Java
+
+- Records, primitive arrays for numbers, the collections of `java.util`; streams where they read better, loops where the work is.
+- `int` and `long` hold unsigned values as bits: `Integer.remainderUnsigned`, `>>>`, `Integer.toUnsignedLong`.
+- `java` runs on the newest JDK without options. `java-aot` is GraalVM's `native-image` without options; the newest GraalVM is still based on Java 25, so the source must compile there too. What Jackson reaches by reflection is listed in `suite/<id>/java/META-INF/native-image/reachability-metadata.json`.
+- Also not allowed: `Unsafe`, the foreign memory API, the vector incubator, `@SuppressWarnings`.
+
+## Arnie
+
+- Arnie is an experimental language whose compiler emits C. It supports macOS; the Dockerfile says what a Linux build needs. Its clock counts milliseconds, so its rounds are whole numbers.
+- Everything is immutable, but `XS = list.append(XS, X)`, `list.put` and `map.put` work in place on a variable that nobody else holds. Where the SPEC changes an array in place, that is how.
+- `float` operations are never fused.
+- A program that the language can't express is left out, with the reason under `"without"` in `projects.json`. Slow is no reason. Neither is code that has to be longer.
 
 ## Bun's own library
 
@@ -64,5 +101,7 @@ An iteration takes 10 to 50 ms in Rust; peak memory stays under 1 GB in every ru
 - `Math.round` rounds halves up, Go and Rust away from zero. Use `floor(x + 0.5)`.
 
 ## Checking
+
+With `--only=java,java-aot` it builds just those and compares them with Rust. `suite/lib/arnie/format.sh <id>...` formats Arnie's files.
 
 `docker run --rm -v "$PWD:/repo" -v 5head-cache:/cache 5head bun suite/check.ts <id>...` type checks, lints, builds and runs every variant and compares checksums. It must pass, with no warnings.

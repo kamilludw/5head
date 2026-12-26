@@ -1,0 +1,57 @@
+## The places of TEXTS in ascending order by byte, equal texts in their old order. Arnie sorts by an int key only, so
+## this is a merge sort.
+TURN IT ON LEARN IT WELL SORTED_PLACES(TEXTS: [string]) [int]
+    LIQUID METAL KEYS: [bytes] = []
+    LIQUID METAL PLACES: [int] = []
+    REPEAT PLACE, TEXT in TEXTS
+        KEYS = list.append(KEYS, bytes.encode(TEXT))
+        PLACES = list.append(PLACES, PLACE)
+    LIQUID METAL WIDTH = 1
+    REPEAT WIDTH < list.length(PLACES)
+        PLACES = MERGED_RUNS(KEYS, PLACES, WIDTH)
+        WIDTH = WIDTH * 2
+    TAKE IT BACK PLACES
+
+## TEXTS in ascending order by byte.
+TURN IT ON LEARN IT WELL SORTED(TEXTS: [string]) [string]
+    LIQUID METAL ORDERED: [string] = []
+    REPEAT PLACE in SORTED_PLACES(TEXTS)
+        ORDERED = list.append(ORDERED, TEXTS[PLACE])
+    TAKE IT BACK ORDERED
+
+## Negative, zero or positive as A sorts before, with or after B.
+TURN IT ON LEARN IT WELL COMPARE(A: bytes, B: bytes) int
+    STAY HERE A_LENGTH = bytes.length(A)
+    STAY HERE B_LENGTH = bytes.length(B)
+    LIQUID METAL AT = 0
+    REPEAT AT < A_LENGTH && AT < B_LENGTH
+        STAY HERE DIFFERENCE = bytes.at(A, AT) - bytes.at(B, AT)
+        WHAT IF THIS IS A DREAM DIFFERENCE != 0
+            TAKE IT BACK DIFFERENCE
+        AT += 1
+    TAKE IT BACK A_LENGTH - B_LENGTH
+
+# Merge each pair of neighbouring sorted runs of WIDTH places.
+LEARN IT WELL MERGED_RUNS(KEYS: [bytes], PLACES: [int], WIDTH: int) [int]
+    STAY HERE COUNT = list.length(PLACES)
+    LIQUID METAL MERGED: [int] = []
+    LIQUID METAL FROM = 0
+    REPEAT FROM < COUNT
+        STAY HERE MIDDLE = SMALLER(FROM + WIDTH, COUNT)
+        STAY HERE END = SMALLER(MIDDLE + WIDTH, COUNT)
+        LIQUID METAL LEFT = FROM
+        LIQUID METAL RIGHT = MIDDLE
+        REPEAT LEFT < MIDDLE || RIGHT < END
+            WHAT IF THIS IS A DREAM LEFT == MIDDLE || RIGHT < END && COMPARE(KEYS[PLACES[RIGHT]], KEYS[PLACES[LEFT]]) < 0
+                MERGED = list.append(MERGED, PLACES[RIGHT])
+                RIGHT += 1
+                GO ON
+            MERGED = list.append(MERGED, PLACES[LEFT])
+            LEFT += 1
+        FROM = END
+    TAKE IT BACK MERGED
+
+LEARN IT WELL SMALLER(A: int, B: int) int
+    WHAT IF THIS IS A DREAM A < B
+        TAKE IT BACK A
+    TAKE IT BACK B

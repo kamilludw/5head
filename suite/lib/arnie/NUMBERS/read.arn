@@ -1,0 +1,156 @@
+WHAT'S IN THIS HOLDER
+    N: float
+
+## Not a number.
+TURN IT ON LEARN IT WELL NOT_A_NUMBER() float
+    TAKE IT BACK 0.0 / 0.0
+
+## Whether X is not a number.
+TURN IT ON LEARN IT WELL IS_NAN(X: float) bool
+    TAKE IT BACK X != X
+
+## Positive infinity.
+TURN IT ON LEARN IT WELL INFINITY() float
+    TAKE IT BACK 1.0 / 0.0
+
+## The double nearest to a number in JSON notation. The caller has checked the notation.
+TURN IT ON LEARN IT WELL READ(DIGITS: string) float
+    STAY HERE SMALL = SMALL_INTEGER(DIGITS)
+    WHAT IF THIS IS A DREAM SMALL != NO CHANCE
+        TAKE IT BACK float.fromInt(SMALL)
+    STAY HERE HELD = string.jsonDecode("\{\"N\":{DIGITS}\}", HOLDER)
+    WHAT IF THIS IS A DREAM HELD != NO CHANCE
+        TAKE IT BACK HELD.N
+    # Only a number too large for a double is refused.
+    WHAT IF THIS IS A DREAM string.hasPrefix(DIGITS, "-")
+        TAKE IT BACK 0.0 - INFINITY()
+    TAKE IT BACK INFINITY()
+
+# Negative zero must stay a float.
+LEARN IT WELL SMALL_INTEGER(DIGITS: string) int?
+    WHAT IF THIS IS A DREAM string.length(DIGITS) > 15 || string.hasPrefix(DIGITS, "-")
+        TAKE IT BACK NO CHANCE
+    TAKE IT BACK int.parse(DIGITS)
+
+## JavaScript's parseInt in base ten for a run of digits and minus signs.
+TURN IT ON LEARN IT WELL PARSE_INT(TEXT: string) float
+    STAY HERE SOURCE = bytes.encode(TEXT)
+    LIQUID METAL FROM = 0
+    WHAT IF THIS IS A DREAM string.hasPrefix(TEXT, "-")
+        FROM = 1
+    STAY HERE TO = SKIP_DIGITS(SOURCE, FROM)
+    WHAT IF THIS IS A DREAM TO == FROM
+        TAKE IT BACK NOT_A_NUMBER()
+    TAKE IT BACK SIGNED(FROM == 1, READ(STRIP_ZEROS(SOURCE, FROM, TO)))
+
+LEARN IT WELL SIGNED(IS_NEGATIVE: bool, SIZE: float) float
+    WHAT IF THIS IS A DREAM IS_NEGATIVE
+        TAKE IT BACK SIZE * (0.0 - 1.0)
+    TAKE IT BACK SIZE
+
+LEARN IT WELL SKIP_DIGITS(SOURCE: bytes, FROM: int) int
+    LIQUID METAL AT = FROM
+    REPEAT AT < bytes.length(SOURCE) && bytes.at(SOURCE, AT) >= 48 && bytes.at(SOURCE, AT) <= 57
+        AT += 1
+    TAKE IT BACK AT
+
+# JSON notation has no leading zeros and no empty integer part.
+LEARN IT WELL STRIP_ZEROS(SOURCE: bytes, FROM: int, TO: int) string
+    LIQUID METAL AT = FROM
+    REPEAT AT < TO && bytes.at(SOURCE, AT) == 48
+        AT += 1
+    WHAT IF THIS IS A DREAM AT == TO
+        TAKE IT BACK "0"
+    TAKE IT BACK ASCII(SOURCE, AT, TO)
+
+LEARN IT WELL ASCII(SOURCE: bytes, FROM: int, TO: int) string
+    STAY HERE CHARACTERS = string.decode(bytes.slice(SOURCE, FROM, TO))
+    WHAT IF THIS IS A DREAM CHARACTERS != NO CHANCE
+        TAKE IT BACK CHARACTERS
+    TAKE IT BACK ""
+
+## JavaScript's conversion of a trimmed string to a number, NaN if it is none.
+TURN IT ON LEARN IT WELL FROM_TEXT(TEXT: string) float
+    WHAT IF THIS IS A DREAM TEXT == ""
+        TAKE IT BACK 0.0
+    WHAT IF THIS IS A DREAM TEXT == "Infinity" || TEXT == "+Infinity"
+        TAKE IT BACK INFINITY()
+    WHAT IF THIS IS A DREAM TEXT == "-Infinity"
+        TAKE IT BACK 0.0 - INFINITY()
+    STAY HERE BASE = PREFIX_BASE(TEXT)
+    WHAT IF THIS IS A DREAM BASE != 10
+        TAKE IT BACK IN_BASE(bytes.encode(TEXT), BASE)
+    TAKE IT BACK DECIMAL(bytes.encode(TEXT))
+
+LEARN IT WELL PREFIX_BASE(TEXT: string) int
+    WHAT IF THIS IS A DREAM string.hasPrefix(TEXT, "0x") || string.hasPrefix(TEXT, "0X")
+        TAKE IT BACK 16
+    WHAT IF THIS IS A DREAM string.hasPrefix(TEXT, "0o") || string.hasPrefix(TEXT, "0O")
+        TAKE IT BACK 8
+    WHAT IF THIS IS A DREAM string.hasPrefix(TEXT, "0b") || string.hasPrefix(TEXT, "0B")
+        TAKE IT BACK 2
+    TAKE IT BACK 10
+
+# Keep the leading 58 bits or so and remember in the lowest bit whether anything
+# but zeros was dropped. The conversion to a double then rounds as if all were there.
+LEARN IT WELL IN_BASE(SOURCE: bytes, BASE: int) float
+    WHAT IF THIS IS A DREAM bytes.length(SOURCE) == 2
+        TAKE IT BACK NOT_A_NUMBER()
+    LIQUID METAL HEAD = 0
+    LIQUID METAL SCALE = 1.0
+    LIQUID METAL AT = 2
+    REPEAT AT < bytes.length(SOURCE)
+        STAY HERE DIGIT = DIGIT_VALUE(bytes.at(SOURCE, AT))
+        WHAT IF THIS IS A DREAM DIGIT >= BASE
+            TAKE IT BACK NOT_A_NUMBER()
+        AT += 1
+        WHAT IF THIS IS A DREAM HEAD < 288230376151711744
+            HEAD = HEAD * BASE + DIGIT
+            GO ON
+        SCALE = SCALE * float.fromInt(BASE)
+        WHAT IF THIS IS A DREAM DIGIT != 0 && HEAD % 2 == 0
+            HEAD += 1
+    TAKE IT BACK float.fromInt(HEAD) * SCALE
+
+LEARN IT WELL DIGIT_VALUE(OCTET: int) int
+    WHAT IF THIS IS A DREAM OCTET >= 48 && OCTET <= 57
+        TAKE IT BACK OCTET - 48
+    WHAT IF THIS IS A DREAM OCTET >= 97 && OCTET <= 102
+        TAKE IT BACK OCTET - 87
+    WHAT IF THIS IS A DREAM OCTET >= 65 && OCTET <= 70
+        TAKE IT BACK OCTET - 55
+    TAKE IT BACK 99
+
+LEARN IT WELL DECIMAL(SOURCE: bytes) float
+    STAY HERE LENGTH = bytes.length(SOURCE)
+    STAY HERE SIGN = bytes.at(SOURCE, 0)
+    LIQUID METAL FROM = 0
+    WHAT IF THIS IS A DREAM SIGN == 45 || SIGN == 43
+        FROM = 1
+    STAY HERE POINT = SKIP_DIGITS(SOURCE, FROM)
+    LIQUID METAL TO = POINT
+    LIQUID METAL FRACTION = ""
+    WHAT IF THIS IS A DREAM POINT < LENGTH && bytes.at(SOURCE, POINT) == 46
+        TO = SKIP_DIGITS(SOURCE, POINT + 1)
+        FRACTION = ASCII(SOURCE, POINT + 1, TO)
+    WHAT IF THIS IS A DREAM POINT == FROM && FRACTION == ""
+        TAKE IT BACK NOT_A_NUMBER()
+    STAY HERE EXPONENT = READ_EXPONENT(SOURCE, TO)
+    WHAT IF THIS IS A DREAM EXPONENT == NO CHANCE
+        TAKE IT BACK NOT_A_NUMBER()
+    STAY HERE SIZE = READ("{STRIP_ZEROS(SOURCE, FROM, POINT)}.{FRACTION}0{EXPONENT}")
+    TAKE IT BACK SIGNED(SIGN == 45, SIZE)
+
+# The exponent with its e, empty if there is none, absent if something else follows.
+LEARN IT WELL READ_EXPONENT(SOURCE: bytes, FROM: int) string?
+    STAY HERE LENGTH = bytes.length(SOURCE)
+    WHAT IF THIS IS A DREAM FROM == LENGTH
+        TAKE IT BACK ""
+    WHAT IF THIS IS A DREAM bytes.at(SOURCE, FROM) != 101 && bytes.at(SOURCE, FROM) != 69
+        TAKE IT BACK NO CHANCE
+    LIQUID METAL DIGITS = FROM + 1
+    WHAT IF THIS IS A DREAM DIGITS < LENGTH && (bytes.at(SOURCE, DIGITS) == 45 || bytes.at(SOURCE, DIGITS) == 43)
+        DIGITS += 1
+    WHAT IF THIS IS A DREAM DIGITS == LENGTH || SKIP_DIGITS(SOURCE, DIGITS) != LENGTH
+        TAKE IT BACK NO CHANCE
+    TAKE IT BACK ASCII(SOURCE, FROM, LENGTH)

@@ -1,0 +1,189 @@
+## One digital screen in the fake inventory pool. CLOSE_HOUR is exclusive and at most 24. Bit C of BLOCKED_CATEGORIES is
+## set if advertiser category C may not run here.
+TURN IT ON WHAT'S IN THIS SCREEN
+    ID: int
+    CODE: string
+    NAME: string
+    COUNTRY: string
+    CITY: string
+    LAT: float
+    LON: float
+    VENUE: string
+    WIDTH: int
+    HEIGHT: int
+    FLOOR_CENTS: int
+    WEEKLY_IMPRESSIONS: int
+    OPEN_HOUR: int
+    CLOSE_HOUR: int
+    BLOCKED_CATEGORIES: int
+    TAGS: [string]
+
+## Advertiser categories are numbered from 0.
+TURN IT ON JUDGMENT DAY IS INEVITABLE CATEGORY_COUNT = 24
+
+## The number of cities in the pool.
+TURN IT ON JUDGMENT DAY IS INEVITABLE CITY_COUNT = 120
+
+## The country codes.
+TURN IT ON LEARN IT WELL COUNTRIES() [string]
+    TAKE IT BACK string.split("AT BE DK EE ES FI FR GB IE NL NO SE", " ")
+
+## The kinds of venue.
+TURN IT ON LEARN IT WELL VENUES() [string]
+    TAKE IT BACK string.split("airport bus_shelter cafe cinema gym mall metro office petrol pub rail retail stadium street supermarket university", " ")
+
+## The tags a screen can have.
+TURN IT ON LEARN IT WELL ALL_TAGS() [string]
+    TAKE IT BACK string.split("24h accessible atrium audio bright canopy central corner curved dimmed double eyelevel food footfall heritage highway indoor landmark leisure night outdoor park premium queue riverside roadside school seaside station tourist transit weekend", " ")
+
+WHAT'S IN THIS TOWN
+    NAME: string
+    COUNTRY: string
+    LAT: float
+    LON: float
+
+# What every screen is made from.
+WHAT'S IN THIS SOURCES
+    CITIES: [TOWN]
+    VENUES: [string]
+    TAGS: [string]
+    STREETS: [string]
+    WIDTHS: [int]
+    HEIGHTS: [int]
+
+LEARN IT WELL CITIES() [TOWN]
+    STAY HERE CAPITALISED = string.split("Bar Cor Dun El Fen Gar Hol Ing Jor Kir Lun Mar Nor Os Pel Quin Ros Sund Tor Ul Ver Wick Yar Zel", " ")
+    STAY HERE SYLLABLES = string.split("bar cor dun el fen gar hol ing jor kir lun mar nor os pel quin ros sund tor ul ver wick yar zel", " ")
+    STAY HERE CODES = COUNTRIES()
+    LIQUID METAL TOWNS: [TOWN] = []
+    LIQUID METAL STATE = SEEDED(7)
+    LIQUID METAL I = 0
+    REPEAT I < CITY_COUNT
+        STAY HERE A = DRAW(STATE)
+        STAY HERE B = DRAW(A)
+        STAY HERE C = DRAW(B)
+        STAY HERE NORTH = DRAW(C)
+        STATE = DRAW(NORTH)
+        TOWNS = list.append(TOWNS, TOWN(
+                NAME = "{CAPITALISED[BELOW(A, 24)]}{SYLLABLES[BELOW(B, 24)]}{SYLLABLES[BELOW(C, 24)]}-{I}",
+                COUNTRY = CODES[I % 12],
+                LAT = 37.0 + FRACTION(NORTH) * 28.0,
+                LON = -9.0 + FRACTION(STATE) * 38.0
+        ))
+        I += 1
+    TAKE IT BACK TOWNS
+
+## The same pool in every language for the same count and seed.
+TURN IT ON LEARN IT WELL MAKE_POOL(COUNT: int, SEED: int) [SCREEN]
+    STAY HERE SOURCE = SOURCES(
+        CITIES = CITIES(),
+        VENUES = VENUES(),
+        TAGS = ALL_TAGS(),
+        STREETS = string.split("Harbour Station Market Church Mill Castle Bridge Garden King Queen North South", " "),
+        WIDTHS = [1080, 1920, 768, 1280, 2160],
+        HEIGHTS = [1920, 1080, 1366, 720, 3840]
+    )
+    LIQUID METAL POOL: [SCREEN] = []
+    LIQUID METAL STATE = SEEDED(SEED)
+    LIQUID METAL ID = 1
+    REPEAT ID <= COUNT
+        STAY HERE MADE, NEXT = MAKE_SCREEN(SOURCE, ID, STATE)
+        POOL = list.append(POOL, MADE)
+        STATE = NEXT
+        ID += 1
+    TAKE IT BACK POOL
+
+LEARN IT WELL MAKE_SCREEN(SOURCE: SOURCES, ID: int, SEED: int) (SCREEN, int)
+    LIQUID METAL STATE = DRAW(SEED)
+    # Squaring skews screens towards the first cities.
+    STAY HERE U = FRACTION(STATE)
+    STAY HERE HOME = SOURCE.CITIES[WHOLE(U * U * 120.0)]
+    STATE = DRAW(STATE)
+    STAY HERE ANGLE = FRACTION(STATE) * 6.283185307179586
+    STATE = DRAW(STATE)
+    STAY HERE DISTANCE = FRACTION(STATE) * 0.15
+    STATE = DRAW(STATE)
+    STAY HERE SIZE = BELOW(STATE, 5)
+    STATE = DRAW(STATE)
+    LIQUID METAL OPEN_HOUR = 0
+    WHAT IF THIS IS A DREAM BELOW(STATE, 4) != 0
+        STATE = DRAW(STATE)
+        OPEN_HOUR = 5 + BELOW(STATE, 4)
+    STATE = DRAW(STATE)
+    STAY HERE STREET = SOURCE.STREETS[BELOW(STATE, 12)]
+    STATE = DRAW(STATE)
+    STAY HERE HOUSE = 1 + BELOW(STATE, 300)
+    STATE = DRAW(STATE)
+    STAY HERE VENUE = SOURCE.VENUES[BELOW(STATE, 16)]
+    STATE = DRAW(STATE)
+    STAY HERE FLOOR_CENTS = 50 + BELOW(STATE, 1950)
+    STATE = DRAW(STATE)
+    STAY HERE THOUSANDS = BELOW(STATE, 1000)
+    STATE = DRAW(STATE)
+    STAY HERE WEEKLY = 500 + THOUSANDS * BELOW(STATE, 400)
+    LIQUID METAL CLOSE_HOUR = 24
+    WHAT IF THIS IS A DREAM OPEN_HOUR != 0
+        STATE = DRAW(STATE)
+        CLOSE_HOUR = 20 + BELOW(STATE, 5)
+    STAY HERE A = DRAW(STATE)
+    STAY HERE B = DRAW(A)
+    STAY HERE C = DRAW(B)
+    STATE = DRAW(C)
+    STAY HERE FIRST_TAG = BELOW(STATE, 32)
+    STATE = DRAW(STATE)
+    STAY HERE TAG_COUNT = BELOW(STATE, 5)
+    LIQUID METAL TAGS: [string] = []
+    LIQUID METAL K = 0
+    REPEAT K < TAG_COUNT
+        TAGS = list.append(TAGS, SOURCE.TAGS[(FIRST_TAG + K * 7) % 32])
+        K += 1
+    TAKE IT BACK SCREEN(
+        ID = ID,
+        CODE = "SCR-{string.cut(string.fromInt(1000000 + ID), "1")[1]}",
+        NAME = "{STREET} Street {HOUSE}",
+        COUNTRY = HOME.COUNTRY,
+        CITY = HOME.NAME,
+        LAT = HOME.LAT + DISTANCE * SIN(ANGLE),
+        LON = HOME.LON + DISTANCE * COS(ANGLE),
+        VENUE = VENUE,
+        WIDTH = SOURCE.WIDTHS[SIZE],
+        HEIGHT = SOURCE.HEIGHTS[SIZE],
+        FLOOR_CENTS = FLOOR_CENTS,
+        WEEKLY_IMPRESSIONS = WEEKLY,
+        OPEN_HOUR = OPEN_HOUR,
+        CLOSE_HOUR = CLOSE_HOUR,
+        BLOCKED_CATEGORIES = int.bitAnd(int.bitAnd(A, B), int.bitAnd(C, 16777215)),
+        TAGS = TAGS
+    ), STATE
+
+## What to expect in each hour of the week, Monday 00:00 first; 0 while the screen is off.
+TURN IT ON LEARN IT WELL HOURLY_IMPRESSIONS(S: SCREEN) [int]
+    LIQUID METAL HOURS: [int] = []
+    LIQUID METAL STATE = SEEDED(S.ID)
+    LIQUID METAL H = 0
+    REPEAT H < 168
+        STAY HERE HOUR = H % 24
+        LIQUID METAL EXPECTED = 0
+        WHAT IF THIS IS A DREAM HOUR >= S.OPEN_HOUR && HOUR < S.CLOSE_HOUR
+            STATE = DRAW(STATE)
+            LIQUID METAL FACTOR = 3
+            WHAT IF THIS IS A DREAM HOUR == 8 || HOUR == 17
+                FACTOR = 9
+            WHAT IF THIS IS A DREAM H >= 120
+                FACTOR = FACTOR / 3 * 2
+            EXPECTED = S.WEEKLY_IMPRESSIONS * FACTOR * (50 + BELOW(STATE, 100)) / 50000
+        HOURS = list.append(HOURS, EXPECTED)
+        H += 1
+    TAKE IT BACK HOURS
+
+## Every field of a screen.
+TURN IT ON LEARN IT WELL ADD_SCREEN(HASH: int, S: SCREEN) int
+    LIQUID METAL NEXT = ADD(HASH, S.ID)
+    REPEAT TEXT in [S.CODE, S.NAME, S.COUNTRY, S.CITY, S.VENUE]
+        NEXT = ADD_STRING(NEXT, TEXT)
+    REPEAT TAG in S.TAGS
+        NEXT = ADD_STRING(NEXT, TAG)
+    NEXT = ADD_FLOAT(ADD_FLOAT(NEXT, S.LAT), S.LON)
+    REPEAT N in [S.WIDTH, S.HEIGHT, S.FLOOR_CENTS, S.WEEKLY_IMPRESSIONS, S.OPEN_HOUR, S.CLOSE_HOUR, S.BLOCKED_CATEGORIES]
+        NEXT = ADD(NEXT, N)
+    TAKE IT BACK NEXT
