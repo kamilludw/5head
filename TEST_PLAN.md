@@ -1,9 +1,8 @@
 # Test plan: run the benchmarks on an idle Mac
 
-One script does everything: it builds all 88 projects for seven entries, checks that they give the same answers, runs
-the benchmarks and writes a report. Plan for four and a half hours in which nobody uses the Mac: about an hour to
-download, build and check, and about three and a half to measure. That is an estimate for an idle M5; measuring took a
-little over four hours on a busy one.
+One script does everything: it builds all 88 projects for fourteen entries, checks that they give the same answers, runs
+the benchmarks and writes a report. Start it in the evening and leave the Mac alone overnight: about two hours to
+download, build and check, and eight to nine to measure. That is an estimate for an M5.
 
 An idle Mac gives the numbers we trust. The Mac used for development is the cross-check.
 
@@ -11,7 +10,8 @@ An idle Mac gives the numbers we trust. The Mac used for development is the cros
 
 - Apple silicon with 8 cores or more. An Intel Mac works too if Docker can have 8 CPUs, but its numbers say nothing
   about Apple silicon.
-- 15 GB of free disk.
+- 60 GB of free disk. The programs take 15 GB, twice, as Docker gets a copy of its own; the image with all the
+  compilers and its build cache take most of the rest. Step 7 gives it back.
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/), running. In Settings, Resources: all CPUs, and
   8 GB of memory (6 GB at least).
 - Bun and the GitHub CLI. Any recent Bun will do: it only drives the run, the versions under test are in the image.
@@ -61,8 +61,8 @@ It must end with `All checks passed.`
 | Step | What must happen |
 |---|---|
 | Machine | No `STOP` line |
-| Image and database, Build | No error. The first time downloads about 3 GB |
-| Check | `9953/9953 checks passed`, then `ok: tiny, bid and push behave the same`, then `ok` for each project |
+| Image and database, Build | No error. The first time downloads about 5 GB, and compiles GHC's and OCaml's libraries |
+| Check | `18394/18394 checks passed`, then `ok: tiny, bid and push behave the same`, then `ok` for each project. Java compiled to native code takes the longest, half a minute for each project |
 | Benchmark, seven times | Each prints a line per repetition: batch, coldstart, exchange, warmup, bid, push, density |
 | Report | A summary table and the path of `RESULTS.md` |
 
@@ -101,3 +101,6 @@ Removes the containers, volumes, network and images of this project, and nothing
 ```bash
 docker rm -f 5head-db; docker volume rm 5head-cache 5head-artefacts; docker network rm 5head; docker image rm 5head
 ```
+
+The programs are in the clone's own `out` folder and go when you delete the clone. `docker builder prune` clears
+Docker's build cache, for other projects too.

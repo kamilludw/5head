@@ -1,5 +1,5 @@
 // Type checks, lints, builds and runs projects in every variant, and compares what they print.
-// Usage, inside the 5head image: bun suite/check.ts [--no-run] [--only=java,java-aot] [id ...]
+// Usage, inside the 5head image: bun suite/check.ts [--no-run | --no-build] [--only=java,java-aot] [id ...]
 // With --only it builds those variants alone and compares them with the Rust program built earlier.
 import { existsSync, mkdirSync } from 'node:fs'
 import { OTHERS, type Other, type Project, type Variant, commandOf, findProjects, isStd, variantsOf } from './variants.ts'
@@ -174,7 +174,7 @@ let failed = false
 for (const project of projects) {
   try {
     if (project.prepare !== undefined) await sh(['bun', project.prepare], '/repo')
-    await build(project)
+    if (!flags.includes('--no-build')) await build(project)
     if (flags.includes('--no-run')) continue
     const results: Result[] = []
     for (const variant of only === undefined ? variantsOf(project) : (['rust', ...othersOf(project)] as const)) results.push(await runOne(project, variant))
