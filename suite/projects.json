@@ -77,8 +77,8 @@
   { "id": "num-regression", "kind": "batch", "iterations": 40, "title": "Train a logistic regression" },
   { "id": "num-montecarlo", "kind": "batch", "iterations": 40, "title": "Monte Carlo forecast of delivery" },
   { "id": "par-forecast", "kind": "parallel", "iterations": 30, "title": "Forecast the pool across 4 threads", "std": { "uses": "Worker", "answer": "same", "native": false } },
-  { "id": "par-sort", "kind": "parallel", "iterations": 30, "title": "Partition, sort and merge records across 4 threads", "std": { "uses": "Worker", "answer": "same", "native": false } },
-  { "id": "par-wordcount", "kind": "parallel", "iterations": 30, "title": "Count words in shared text on 4 threads", "std": { "uses": "Worker", "answer": "same", "native": false } },
+  { "id": "par-sort", "kind": "parallel", "iterations": 30, "title": "Partition, sort and merge records across 4 threads", "std": { "uses": "Worker", "answer": "same", "native": false }, "without": { "arnie": "A task can only return values without references, so not a sorted block" } },
+  { "id": "par-wordcount", "kind": "parallel", "iterations": 30, "title": "Count words in shared text on 4 threads", "std": { "uses": "Worker", "answer": "same", "native": false }, "without": { "arnie": "A task can only return values without references, so not a map of words" } },
   { "id": "par-grid", "kind": "parallel", "iterations": 30, "title": "Heat diffusion on a shared grid, 4 threads", "std": { "uses": "Worker", "answer": "same", "native": false } },
-  { "id": "par-pipeline", "kind": "parallel", "iterations": 30, "title": "Three-stage pipeline with bounded queues", "std": { "uses": "Worker", "answer": "same", "native": false } }
+  { "id": "par-pipeline", "kind": "parallel", "iterations": 30, "title": "Three-stage pipeline with bounded queues", "std": { "uses": "Worker", "answer": "same", "native": false }, "without": { "arnie": "A queue only hands the items of a finished list to the thread that declared it" } }
 ]

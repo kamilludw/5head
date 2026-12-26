@@ -12,23 +12,26 @@
 .rr-legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin:10px 0 6px;padding:0;list-style:none;font-size:var(--cds-font-size-body)}
 .rr-legend li{display:flex;align-items:center;gap:7px}
 .rr-legend svg{flex:none}
+.rr select{font:inherit;color:var(--color-fg);background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:3px 6px}
+.rr-range{width:100%;min-width:180px;padding:0 10px}
+.rr-range svg{display:block;width:100%;height:18px;overflow:visible}
+.rr-range line{stroke:var(--cds-text-secondary);stroke-width:2;vector-effect:non-scaling-stroke}
+.rr-range line.rr-rust{stroke:var(--color-fg);stroke-width:1.5}
 .rr-plot{position:relative;min-height:220px}
 .rr-plot svg{display:block;width:100%}
 .rr-plot text{font-size:var(--cds-font-size-caption);fill:var(--cds-text-secondary);font-family:var(--font-anthropic-sans)}
 .rr-plot text.rr-name{fill:var(--color-fg)}
-.rr-aot{fill:var(--rr-aot)}.rr-go{fill:var(--rr-go)}.rr-haskell{fill:var(--rr-haskell)}
-.rr-bun{fill:var(--color-bg);stroke:var(--cds-text-secondary);stroke-width:1.5}
-.rr-node{fill:var(--cds-text-secondary)}
+.rr-aot{fill:var(--rr-aot)}.rr-go{fill:var(--rr-go)}.rr-other{fill:var(--rr-other)}.rr-plain{fill:var(--cds-text-secondary)}
 .rr-rust{stroke:var(--color-fg);stroke-width:1.5}
 .rr-ring{stroke:var(--color-bg);stroke-width:1.5}
-.rr-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:8px 10px;font-size:var(--cds-font-size-caption);width:210px;z-index:2}
+.rr-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:8px 10px;font-size:var(--cds-font-size-caption);width:250px;z-index:2}
 .rr-tip div{display:flex;justify-content:space-between;gap:10px}
 .rr-tip div:first-child{display:block;font-weight:var(--cds-font-weight-medium);margin-bottom:4px}
 .rr-scroll{overflow-x:auto;margin-top:10px}
 .rr table{border-collapse:collapse;width:100%;font-size:var(--cds-font-size-body)}
 .rr th,.rr td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--color-border-line);white-space:nowrap}
 .rr th{font-weight:var(--cds-font-weight-medium);color:var(--color-fg-muted)}
-.rr th:first-child,.rr td:first-child{text-align:left;padding-left:0;min-width:200px;white-space:normal}
+.rr th:first-child,.rr td:first-child{text-align:left;padding-left:0;min-width:200px;white-space:normal;position:sticky;left:0;background:var(--color-bg);z-index:1}
 .rr .rr-l{text-align:left}
 .rr td small{display:block;color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
 .rr td strong{font-weight:650}
@@ -50,16 +53,23 @@
     <div class="rr-card" id="versus-bun" data-embeddable><span>bun compile against Bun JIT</span><b data-draw="ratio" data-source="headline" data-field="ratio" data-where="against=bun">—</b><span class="rr-note">Bun JIT’s time, typical of <span data-draw="ratio-n" data-source="headline" data-field="projects" data-where="against=bun">—</span> projects</span></div>
   </section>
 
+  <section id="ranking" data-embeddable>
+    <h2>All fourteen entries against Rust</h2>
+    <p class="rr-note">Rust is 1; lower is better. The mark is the typical project (geometric mean), the line covers the middle half of the projects. “First round” includes the warm-up that a JIT compiler needs. The seven projects where Bun’s own library does most of the work in native code are not counted.</p>
+    <div class="rr-scroll"><table data-source="ranking" data-row-key="variant">
+      <thead><tr><th data-field="name">Entry</th><th class="rr-l" data-field="low">Time per round, log scale</th><th data-field="steady">Time</th><th data-field="first">First round</th><th data-field="memory">Peak memory</th><th data-field="projects">Projects</th></tr></thead>
+      <tbody data-draw="ranking"></tbody>
+    </table></div>
+  </section>
+
   <section id="race" data-embeddable>
-    <h2>How far each runtime is from Rust</h2>
-    <p class="rr-note">Each project’s main number divided by Rust’s. Further right is slower, or uses more memory. The npm projects have no Rust or Haskell version, so they are only in the table. The two entries with Bun’s own library have a section of their own below.</p>
+    <h2>Project by project</h2>
+    <p class="rr-note">Each project’s main number divided by Rust’s. Further right is slower, or uses more memory. The npm projects exist only in JavaScript, so they are only in the table.</p>
     <ul class="rr-legend">
       <li><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="6" class="rr-aot"/></svg>bun compile</li>
       <li><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="5" class="rr-go"/></svg>Go</li>
       <li><svg width="14" height="14" aria-hidden="true"><path d="M7 0V14" class="rr-rust"/></svg>Rust</li>
-      <li><svg width="14" height="14" aria-hidden="true"><path d="M7 1L13 7L7 13L1 7Z" class="rr-haskell"/></svg>Haskell</li>
-      <li><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="4" class="rr-bun"/></svg>Bun JIT</li>
-      <li><svg width="14" height="14" aria-hidden="true"><rect x="4" y="4" width="6" height="6" class="rr-node"/></svg>Node</li>
+      <li><svg width="14" height="14" aria-hidden="true"><path d="M7 1L13 7L7 13L1 7Z" class="rr-other"/></svg><label>and <select id="other"></select></label></li>
     </ul>
     <div class="rr-plot dash-skeleton" data-draw="race" data-source="projects"></div>
   </section>
@@ -77,7 +87,7 @@
     <h2>All projects</h2>
     <p class="rr-note">Lower is better in every row; the best is bold.</p>
     <div class="rr-scroll"><table data-source="projects" data-row-key="id">
-      <thead><tr><th data-field="id">Project</th><th class="rr-l" data-field="status">Check</th><th data-field="node">Node</th><th data-field="bun">Bun JIT</th><th data-field="bun-aot">bun compile</th><th data-field="bun-std">Bun JIT, own library</th><th data-field="bun-std-aot">bun compile, own library</th><th data-field="go">Go</th><th data-field="rust">Rust</th><th data-field="haskell">Haskell</th><th class="rr-l" data-field="measure">Measured in</th><th class="rr-l" data-field="basis">Numbers</th></tr></thead>
+      <thead><tr><th data-field="id">Project</th><th class="rr-l" data-field="status">Check</th><th data-field="node">Node</th><th data-field="bun">Bun JIT</th><th data-field="bun-aot">bun compile</th><th data-field="bun-std">Bun JIT, own library</th><th data-field="bun-std-aot">bun compile, own library</th><th data-field="go">Go</th><th data-field="rust">Rust</th><th data-field="haskell">Haskell</th><th data-field="ocaml">OCaml</th><th data-field="csharp">C#</th><th data-field="csharp-aot">C# native</th><th data-field="java">Java</th><th data-field="java-aot">Java native</th><th data-field="arnie">Arnie</th><th class="rr-l" data-field="measure">Measured in</th><th class="rr-l" data-field="basis">Numbers</th></tr></thead>
       <tbody data-draw="projects"></tbody>
     </table></div>
   </section>
@@ -86,23 +96,28 @@
     <h2>Services, start-up and memory</h2>
     <p class="rr-note">The best in each row is bold.</p>
     <div class="rr-scroll"><table data-source="measures" data-row-key="key">
-      <thead><tr><th data-field="item">Measure</th><th data-field="node">Node</th><th data-field="bun">Bun JIT</th><th data-field="bun-aot">bun compile</th><th data-field="bun-std">Bun JIT, own library</th><th data-field="bun-std-aot">bun compile, own library</th><th data-field="go">Go</th><th data-field="rust">Rust</th><th data-field="haskell">Haskell</th></tr></thead>
+      <thead><tr><th data-field="item">Measure</th><th data-field="node">Node</th><th data-field="bun">Bun JIT</th><th data-field="bun-aot">bun compile</th><th data-field="bun-std">Bun JIT, own library</th><th data-field="bun-std-aot">bun compile, own library</th><th data-field="go">Go</th><th data-field="rust">Rust</th><th data-field="haskell">Haskell</th><th data-field="ocaml">OCaml</th><th data-field="csharp">C#</th><th data-field="csharp-aot">C# native</th><th data-field="java">Java</th><th data-field="java-aot">Java native</th><th data-field="arnie">Arnie</th></tr></thead>
       <tbody data-draw="measures"></tbody>
     </table></div>
   </section>
 </div>
 <script>
-// The chart shows the six that run the same source or algorithm; the tables have all eight.
-const RUNTIMES = ['node', 'bun', 'bun-aot', 'go', 'rust', 'haskell']
-const COLUMNS = ['node', 'bun', 'bun-aot', 'bun-std', 'bun-std-aot', 'go', 'rust', 'haskell']
-const NAMES = { node: 'Node', bun: 'Bun JIT', 'bun-aot': 'bun compile', go: 'Go', rust: 'Rust', haskell: 'Haskell' }
+const NAMES = {
+  node: 'Node', bun: 'Bun JIT', 'bun-aot': 'bun compile', 'bun-std': 'Bun JIT, own library', 'bun-std-aot': 'bun compile, own library', go: 'Go', rust: 'Rust',
+  haskell: 'Haskell', ocaml: 'OCaml', csharp: 'C#', 'csharp-aot': 'C# native', java: 'Java', 'java-aot': 'Java native', arnie: 'Arnie',
+}
+const COLUMNS = Object.keys(NAMES)
+// The chart always shows bun compile, Go and Rust, and one of the others.
+const others = document.getElementById('other')
+for (const id of COLUMNS) if (!['bun-aot', 'go', 'rust'].includes(id)) others.append(new Option(NAMES[id], id))
+others.value = 'csharp-aot'
 const show = (n) => (n == null ? '—' : d3.format(n >= 1000 ? ',.0f' : n >= 100 ? '.0f' : n >= 10 ? '.1f' : '.2f')(n))
 const times = (n) => `${d3.format(n >= 10 ? '.1f' : '.2f')(n)}×`
 
 document.querySelectorAll('.rr').forEach((el) => {
   el.style.setProperty('--rr-aot', dash.colors[0])
   el.style.setProperty('--rr-go', dash.colors[1])
-  el.style.setProperty('--rr-haskell', dash.colors[2])
+  el.style.setProperty('--rr-other', dash.colors[2])
 })
 
 dash.calc('counts', {
@@ -145,21 +160,44 @@ const failed = (el, id, columns) => {
   return true
 }
 
-dash.draw('race', (el) => {
+dash.draw('ranking', (el) => {
+  const { status, data } = dash.data('ranking')
+  if (status === 'loading') return
+  el.replaceChildren()
+  if (failed(el, 'ranking', 6)) return
+  const x = d3.scaleLog([Math.min(0.9, d3.min(data, (r) => r.low)), d3.max(data, (r) => Math.max(r.high, r.steady))], [0, 100])
+  for (const r of [...data].sort((a, b) => a.steady - b.steady)) {
+    const tr = d3.select(el).append('tr').attr('data-key', r.variant)
+    const main = r.variant === 'bun-aot'
+    tr.append('td').append(main ? 'strong' : 'span').text(r.name)
+    const svg = tr.append('td').append('div').attr('class', 'rr-range').append('svg').attr('aria-hidden', 'true')
+    svg.append('line').attr('class', 'rr-rust').attr('x1', `${x(1)}%`).attr('x2', `${x(1)}%`).attr('y1', 0).attr('y2', 18)
+    svg.append('line').attr('x1', `${x(r.low)}%`).attr('x2', `${x(r.high)}%`).attr('y1', 9).attr('y2', 9)
+    svg.append('circle').attr('class', `rr-ring ${main ? 'rr-aot' : r.variant === 'go' ? 'rr-go' : 'rr-plain'}`).attr('cx', `${x(r.steady)}%`).attr('cy', 9).attr('r', 6)
+    for (const key of ['steady', 'first', 'memory']) tr.append('td').text(times(r[key]))
+    tr.append('td').text(r.projects)
+  }
+})
+
+let shown = {}
+const race = (el) => {
   const { status, data } = dash.data('projects')
   if (status === 'loading') return
+  shown.el = el
   el.replaceChildren()
   el.classList.remove('dash-skeleton')
   if (failed(el, 'projects')) return
-  const rows = data.filter((p) => p.rust > 0 && p['bun-aot'] > 0).map((p) => ({ ...p, at: Object.fromEntries(RUNTIMES.map((r) => [r, p[r] > 0 ? p[r] / p.rust : undefined])) }))
+  const other = others.value
+  const runtimes = [other, 'bun-aot', 'go', 'rust']
+  const rows = data.filter((p) => p.rust > 0 && p['bun-aot'] > 0).map((p) => ({ ...p, at: Object.fromEntries(runtimes.map((r) => [r, p[r] > 0 ? p[r] / p.rust : undefined])) }))
   if (rows.length === 0) { el.textContent = 'No project has numbers yet.'; return }
 
   const width = el.clientWidth, left = 124, right = 26, top = 26, step = 24, height = top + rows.length * step + 8
   const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${width} ${height}`).attr('height', height)
-    .attr('role', 'img').attr('aria-label', `Time or memory relative to Rust for ${rows.length} projects. The table below has the numbers.`)
-  const all = rows.flatMap((p) => RUNTIMES.map((r) => p.at[r])).filter((v) => v > 0)
+    .attr('role', 'img').attr('aria-label', `Time or memory of bun compile, Go and ${NAMES[other]} relative to Rust for ${rows.length} projects. The table below has the numbers.`)
+  const all = rows.flatMap((p) => runtimes.map((r) => p.at[r])).filter((v) => v > 0)
   const x = d3.scaleLog([Math.min(0.8, d3.min(all) * 0.92), Math.max(2, d3.max(all) * 1.08)], [left, width - right])
-  const ticks = [0.1, 0.25, 0.5, 1, 2, 4, 8, 16, 32, 64, 128, 256].filter((t) => t >= x.domain()[0] && t <= x.domain()[1])
+  const ticks = [0.1, 0.25, 0.5, 1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024].filter((t) => t >= x.domain()[0] && t <= x.domain()[1])
   const gap = ticks.length > 1 ? x(ticks.at(-1)) - x(ticks.at(-2)) : 99
   svg.append('g').selectAll('g').data(ticks).join('g').each(function (t, i) {
     const g = d3.select(this)
@@ -169,27 +207,28 @@ dash.draw('race', (el) => {
   const tip = d3.select(el).append('div').attr('class', 'rr-tip').attr('hidden', '')
   const row = svg.append('g').selectAll('g').data(rows).join('g').attr('transform', (_, i) => `translate(0,${top + i * step + step / 2})`)
   row.append('text').attr('class', 'rr-name').attr('x', 0).attr('dy', '0.35em').text((p) => p.id)
-  row.append('line').attr('x1', (p) => x(d3.min(RUNTIMES, (r) => p.at[r]))).attr('x2', (p) => x(d3.max(RUNTIMES, (r) => p.at[r]))).style('stroke', 'var(--cds-chart-grid)').style('stroke-width', 2)
-  row.filter((p) => p.at.node > 0).append('rect').attr('class', 'rr-node rr-ring').attr('x', (p) => x(p.at.node) - 4).attr('y', -4).attr('width', 8).attr('height', 8)
-  row.filter((p) => p.at.bun > 0).append('circle').attr('class', 'rr-bun').attr('r', 4).attr('cx', (p) => x(p.at.bun))
+  row.append('line').attr('x1', (p) => x(d3.min(runtimes, (r) => p.at[r]))).attr('x2', (p) => x(d3.max(runtimes, (r) => p.at[r]))).style('stroke', 'var(--cds-chart-grid)').style('stroke-width', 2)
+  row.filter((p) => p.at[other] > 0).append('path').attr('class', 'rr-other rr-ring').attr('d', 'M0-6.5L6.5 0L0 6.5L-6.5 0Z').attr('transform', (p) => `translate(${x(p.at[other])})`)
   row.filter((p) => p.at.go > 0).append('circle').attr('class', 'rr-go rr-ring').attr('r', 5.5).attr('cx', (p) => x(p.at.go))
-  row.filter((p) => p.at.haskell > 0).append('path').attr('class', 'rr-haskell rr-ring').attr('d', 'M0-6.5L6.5 0L0 6.5L-6.5 0Z').attr('transform', (p) => `translate(${x(p.at.haskell)})`)
   row.append('circle').attr('class', 'rr-aot rr-ring').attr('r', 6.5).attr('cx', (p) => x(p.at['bun-aot']))
   row.append('rect').attr('y', -step / 2).attr('width', width).attr('height', step).attr('fill', 'transparent')
     .on('pointerenter pointerdown', (event, p) => {
-      tip.attr('hidden', null).selectAll('div').data([p.title, ...RUNTIMES.filter((r) => p[r] != null), 'unit']).join('div').each(function (d, i) {
+      const known = COLUMNS.filter((r) => p[r] != null).sort((a, b) => p[a] - p[b])
+      tip.attr('hidden', null).selectAll('div').data([p.title, ...known, 'unit']).join('div').each(function (d, i) {
         const line = d3.select(this).text(i === 0 ? d : null)
         if (i === 0) return
         line.append('span').text(d === 'unit' ? p.measure : NAMES[d])
-        line.append('span').text(d === 'unit' ? p.basis : `${show(p[d])} (${times(p.at[d])})`)
+        line.append('span').text(d === 'unit' ? p.basis : `${show(p[d])} (${times(p[d] / p.rust)})`)
       })
       const y = top + rows.indexOf(p) * step + step
       const node = tip.node()
-      tip.style('left', `${Math.max(0, Math.min(width - 212, d3.pointer(event, el)[0] - 105))}px`)
+      tip.style('left', `${Math.max(0, Math.min(width - 252, d3.pointer(event, el)[0] - 125))}px`)
         .style('top', `${y + node.offsetHeight > height && y > node.offsetHeight + step ? y - step - node.offsetHeight : y}px`)
     })
     .on('pointerleave', () => tip.attr('hidden', ''))
-})
+}
+dash.draw('race', race)
+others.addEventListener('change', () => shown.el && race(shown.el))
 
 const numbers = (tr, row, best) => {
   const known = COLUMNS.map((r) => row[r]).filter((v) => v != null)
@@ -210,7 +249,7 @@ const grouped = (el, id, group, columns, draw) => {
     draw(d3.select(el).append('tr'), row)
   }
 }
-dash.draw('projects', (el) => grouped(el, 'projects', 'area', 12, (tr, p) => {
+dash.draw('projects', (el) => grouped(el, 'projects', 'area', 18, (tr, p) => {
   tr.attr('data-key', p.id)
   tr.append('td').text(p.id).append('small').text(p.title)
   const check = tr.append('td').attr('class', 'rr-l')
@@ -236,7 +275,7 @@ dash.draw('library', (el) => {
     }
   }
 })
-dash.draw('measures', (el) => grouped(el, 'measures', 'section', 9, (tr, m) => {
+dash.draw('measures', (el) => grouped(el, 'measures', 'section', 15, (tr, m) => {
   tr.attr('data-key', m.key)
   tr.append('td').text(m.item).append('small').text(m.metric)
   numbers(tr, m, m.best)

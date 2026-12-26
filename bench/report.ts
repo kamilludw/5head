@@ -1,7 +1,7 @@
 // Turns the raw results of one machine into its RESULTS.md, and into the dashboard's data.
 // Usage: [MACHINE=name] bun bench/report.ts
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
-import { type Project, type Variant, PROJECTS, VARIANTS } from '../suite/variants.ts'
+import { type Project, type Variant, PROJECTS, VARIANTS, variantsOf } from '../suite/variants.ts'
 import { MACHINE, RESULTS, ROOT } from './machine.ts'
 
 type Row = Record<string, any>
@@ -18,6 +18,7 @@ const load = (name: string): Row[] =>
 
 const NAMES: Record<Variant, string> = {
   node: 'Node', bun: 'Bun JIT', 'bun-aot': 'bun compile', 'bun-std': 'Bun JIT, own library', 'bun-std-aot': 'bun compile, own library', go: 'Go', rust: 'Rust', haskell: 'Haskell',
+  ocaml: 'OCaml', csharp: 'C#', 'csharp-aot': 'C# native', java: 'Java', 'java-aot': 'Java native', arnie: 'Arnie',
 }
 const batchRows = load('batch')
 /** What has been measured so far. */
@@ -50,6 +51,8 @@ function table(headers: string[], rows: string[][]): string {
 type Numbers = Record<Variant, number | null>
 type Measure = { section: string; metric: string; item: string; best: 'low' | 'high' } & Numbers
 const measures: Measure[] = []
+/** Each variant against Rust, for the dashboard. */
+const ranking: Row[] = []
 
 const sections: string[] = []
 function section(title: string, ...body: string[]): void {
@@ -102,16 +105,25 @@ function batchSections(): void {
     ['Whole run, CPU', cpu],
     ['Peak memory', (row) => row.maxRssKb],
   ]
-  const complete = PROJECTS.filter((p) => ALL.every((variant) => Number.isFinite(value(p.id, variant, steady))))
+  const complete = PROJECTS.filter((p) => p.kind !== 'js-only' && ALL.every((variant) => !variantsOf(p).includes(variant) || Number.isFinite(value(p.id, variant, steady))))
+  /** Over the projects that the language can express. */
+  const ratio = (projects: Project[], variant: Variant, base: Variant, of: (row: Row) => number) =>
+    geomean(projects.filter((p) => variantsOf(p).includes(variant)).map((p) => value(p.id, variant, of) / value(p.id, base, of)))
   const ratios = (projects: Project[], base: Variant) =>
     table([`Geometric mean over ${projects.length} projects, ${NAMES[base]} = 1`, ...HEADERS],
-      metrics.map(([name, of]) => [name, ...ALL.map((variant) => show(geomean(projects.map((p) => value(p.id, variant, of) / value(p.id, base, of)))))]))
+      metrics.map(([name, of]) => [name, ...ALL.map((variant) => show(ratio(projects, variant, base, of)))]))
   // Until the std variants are measured, the projects they turn native are projects like the others.
   const native = ALL.includes('bun-std') ? complete.filter((p) => p.std?.native) : []
   const written = complete.filter((p) => !native.includes(p))
-  section('Batch projects: summary', 'Lower is better.', ratios(written, 'rust'), ratios(written, 'go'),
+  const missing = ALL.map((variant) => ({ variant, count: written.filter((p) => !variantsOf(p).includes(variant)).length })).filter(({ count }) => count > 0)
+  section('Batch projects: summary', ['Lower is better.', ...missing.map(({ variant, count }) => `${NAMES[variant]} can't express ${count} of the projects; its column is over the others.`)].join(' '), ratios(written, 'rust'), ratios(written, 'go'),
     ...(native.length === 0 ? [] : [`Not in those: ${native.length} projects where Bun's own library does most of the work, in native code.`, ratios(native, 'rust')]))
   if (ALL.includes('bun-std')) stdSection(value)
+  for (const variant of ALL) {
+    const [steadyRatio, firstRatio, , cpuRatio, memoryRatio] = metrics.map(([, of]) => ratio(written, variant, 'rust', of))
+    const each = written.filter((p) => variantsOf(p).includes(variant)).map((p) => value(p.id, variant, steady) / value(p.id, 'rust', steady)).sort((a, b) => a - b)
+    ranking.push({ variant, name: NAMES[variant], projects: each.length, steady: steadyRatio, first: firstRatio, cpu: cpuRatio, memory: memoryRatio, low: each[Math.floor(each.length / 4)], high: each[Math.floor((each.length * 3) / 4)] })
+  }
 
   section('Batch projects: steady state', 'Median time of one iteration over the second half of the run, in ms.', table(['Project', ...HEADERS], byVariant('Project', timed, project, steady, 'low')))
   section('Batch projects: first iteration', 'What the first unit of work costs in a fresh process, in ms.', table(['Project', ...HEADERS], byVariant('Project', timed, project, (row) => row.iterationsMs[0], 'low')))
@@ -222,7 +234,12 @@ function densitySection(): void {
     table(['Idle CPU, ms per second', ...HEADERS], byVariant('Idle CPU, ms per second', rows, setup, (row) => row.idleCpuMsPerSecond, 'low')))
 }
 
-const EXECUTABLE = ALL.filter((variant) => variant !== 'node' && variant !== 'bun' && variant !== 'bun-std')
+const EXECUTABLE = ALL.filter((variant) => !['node', 'bun', 'bun-std', 'csharp', 'java'].includes(variant))
+
+const LANGUAGES = [
+  ['TypeScript', 'ts', '.ts'], ['Go', 'go', '.go'], ['Rust', 'rust', '.rs'], ['Haskell', 'haskell', '.hs'],
+  ['OCaml', 'ocaml', '.ml'], ['C#', 'csharp', '.cs'], ['Java', 'java', '.java'], ['Arnie', 'arnie', '.arn'],
+] as const
 
 function sizeSection(): void {
   const lines = (directory: string, extension: string): number => {
@@ -233,10 +250,10 @@ function sizeSection(): void {
   }
   const size = (path: string) => (existsSync(path) ? (statSync(path).size / 1e6).toFixed(1) : '-')
   const suite = PROJECTS.filter((p) => p.kind !== 'js-only' && p.id !== 'lib-check').map((p) => p.id)
-  section('Size', 'Non-blank lines of code, then executables in MB. Node and Bun JIT also need their runtime: 130 MB and 90 MB or so.',
-    table(['Lines of code', 'TypeScript', 'Go', 'Rust', 'Haskell'], [
-      ['suite, without the lib', ...([['ts', '.ts'], ['go', '.go'], ['rust', '.rs'], ['haskell', '.hs']] as const).map(([dir, ext]) => show(suite.reduce((sum, id) => sum + lines(`${ROOT}/suite/${id}/${dir}`, ext), 0)))],
-      ['exchange', show(lines(`${ROOT}/exchange/ts/src`, '.ts')), show(lines(`${ROOT}/exchange/go`, '.go')), show(lines(`${ROOT}/exchange/rust/src`, '.rs')), show(lines(`${ROOT}/exchange/haskell`, '.hs'))],
+  section('Size', 'Non-blank lines of code, then executables in MB. Node and Bun JIT also need their runtime, of 130 MB and 90 MB or so; C# and Java theirs.',
+    table(['Lines of code', ...LANGUAGES.map(([name]) => name)], [
+      ['suite, without the lib', ...LANGUAGES.map(([, dir, ext]) => show(suite.reduce((sum, id) => sum + lines(`${ROOT}/suite/${id}/${dir}`, ext), 0)))],
+      ['exchange', ...LANGUAGES.map(([, dir, ext]) => { const n = lines(`${ROOT}/exchange/${dir}`, ext); return n === 0 ? '-' : show(n) })],
     ]),
     table(['Executable, MB', ...EXECUTABLE.map((variant) => NAMES[variant])], ['exchange', 'servers/bid', 'servers/tiny', 'inv-filter'].map((id) => [id, ...EXECUTABLE.map((variant) => size(`${ROOT}/out/${id}/${variant}`))])))
 }
@@ -303,6 +320,7 @@ function dashboard(): void {
   mkdirSync(`${ROOT}/out/dashboard`, { recursive: true })
   writeFileSync(`${ROOT}/out/dashboard/projects.json`, JSON.stringify({ rows, meta }))
   writeFileSync(`${ROOT}/out/dashboard/measures.json`, JSON.stringify({ rows: extra, meta }))
+  writeFileSync(`${ROOT}/out/dashboard/ranking.json`, JSON.stringify({ rows: ranking, meta }))
   const count = (key: 'status' | 'basis', value: string) => rows.filter((row) => row[key] === value).length
   console.log(`dashboard: ${rows.length} projects, ${count('status', 'Same answer')} agree, ${count('status', 'Fails its check')} fail, ${count('basis', 'Benchmark')} benchmarked, ${extra.length} other measures`)
 }

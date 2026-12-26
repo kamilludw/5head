@@ -85,12 +85,34 @@ RUN opam install ocamlfind yojson re digestif domainslib eio_main httpun-eio htt
   find /opt/opam/5head -name '*.cmt' -delete && find /opt/opam/5head -name '*.cmti' -delete
 
 # Arnie supports macOS only. On Linux it needs another target triple, OpenSSL in place of Apple's SHA-256 (which only the
-# compiler uses, for lock files), and a cc that is Clang.
+# compiler uses, for lock files), Linux's way of asking for a thread's stack, and a cc that is Clang.
 FROM fetch AS arnie
 RUN apt-get install -y --no-install-recommends clang make python3 gawk libsqlite3-dev libcurl4-openssl-dev zlib1g-dev libssl-dev
+COPY <<'EOF' /opt/arnie/include/stack.h
+#include <pthread.h>
+#include <stddef.h>
+static inline char *stack_of(pthread_t thread, size_t *size) {
+    pthread_attr_t attr;
+    void *low;
+    pthread_getattr_np(thread, &attr);
+    pthread_attr_getstack(&attr, &low, size);
+    pthread_attr_destroy(&attr);
+    return low;
+}
+static inline size_t pthread_get_stacksize_np(pthread_t thread) {
+    size_t size;
+    stack_of(thread, &size);
+    return size;
+}
+static inline void *pthread_get_stackaddr_np(pthread_t thread) {
+    size_t size;
+    char *low = stack_of(thread, &size);
+    return low + size;
+}
+EOF
 RUN set -e; mkdir -p /opt/arnie/bin /opt/arnie/include/CommonCrypto; \
   echo '#include <openssl/sha.h>\n#define CC_SHA256_CTX SHA256_CTX\n#define CC_SHA256_Init SHA256_Init\n#define CC_SHA256_Update SHA256_Update\n#define CC_SHA256_Final SHA256_Final\n#define CC_SHA256_DIGEST_LENGTH SHA256_DIGEST_LENGTH\n#define CC_LONG size_t' > /opt/arnie/include/CommonCrypto/CommonDigest.h; \
-  echo '#!/bin/sh\nexec clang -D_GNU_SOURCE -DPOSIX_SPAWN_CLOEXEC_DEFAULT=0 -Wno-deprecated-declarations -I/opt/arnie/include "$@" -lcrypto -lm' > /opt/arnie/bin/cc; chmod +x /opt/arnie/bin/cc
+  echo '#!/bin/sh\nexec clang -D_GNU_SOURCE -DPOSIX_SPAWN_CLOEXEC_DEFAULT=0 -Wno-deprecated-declarations -I/opt/arnie/include -include stack.h "$@" -lcrypto -lm' > /opt/arnie/bin/cc; chmod +x /opt/arnie/bin/cc
 RUN set -e; git clone -q --depth 1 --branch v0.99.19 https://github.com/kamilludw/arnie.git /tmp/arnie; cd /tmp/arnie; \
   sed -i "s/arm64-apple-macos15.0/$(uname -m)-linux-gnu/" src/target.h; \
   PATH=/opt/arnie/bin:$PATH make CC=cc; cp build/arnie /opt/arnie/arnie; \

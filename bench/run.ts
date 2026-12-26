@@ -8,7 +8,7 @@
 // repeated, unless --no-repeat says otherwise; every result says how many cores they used.
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { cpus } from 'node:os'
-import { type Project, type Variant, VARIANTS, commandOf, findProjects, isOther, variantsOf } from '../suite/variants.ts'
+import { type Project, SERVICE_VARIANTS, type Variant, commandOf, findProjects, isOther, serverCommand, variantsOf } from '../suite/variants.ts'
 import { RESULTS, ROOT, RUN, describeMachine } from './machine.ts'
 
 const DATABASE = 'postgres://postgres:5head@5head-db:5432'
@@ -69,12 +69,6 @@ async function waitHealthy(addr: string): Promise<void> {
 /** Every run starts further on, so that over several runs each variant has been in every position. */
 const shift = Number(RUN ?? 0) * 5
 const rotate = <T>(items: T[], by: number): T[] => items.map((_, i) => items[(i + by + shift) % items.length]!)
-
-function serverCommand(directory: string, variant: Variant): string[] {
-  if (variant === 'node') return ['node', `/repo/out/${directory}/node.mjs`]
-  if (variant === 'bun' || variant === 'bun-std') return ['bun', `/repo/out/${directory}/${variant}.js`]
-  return [`/repo/out/${directory}/${variant}`]
-}
 
 /** Renamed when the benchmark is complete, so that a run cut short never passes for a result. */
 const PARTIAL = `${RESULTS}/${benchmark}.partial`
@@ -171,10 +165,10 @@ async function coldStart(): Promise<void> {
   const services = { tiny: 'servers/tiny', exchange: 'exchange' }
   for (let rep = 0; rep < reps(5); rep++) {
     for (const [service, directory] of Object.entries(services)) {
-      for (const variant of rotate(VARIANTS, rep)) {
+      for (const variant of rotate(SERVICE_VARIANTS, rep)) {
         const env = { PORT: '8080', AUTH_SECRET: 'secret', DATABASE_URL: `${DATABASE}/seed` }
         await undisturbed(async () => {
-          const { readyMs } = await withContainer('cold', { cpus: '0', env }, [], (c) => bench(c, 'coldstart', '10', ...serverCommand(directory, variant)))
+          const { readyMs } = await withContainer('cold', { cpus: '0', env }, [], (c) => bench(c, 'coldstart', '10', ...serverCommand(`/repo/out/${directory}`, variant)))
           record({ service, variant, rep, readyMs })
         })
       }
@@ -189,7 +183,7 @@ async function withExchange<T>(variant: Variant, cpus: string, processes: number
   await sh('docker', 'exec', '5head-db', 'psql', '-q', '-U', 'postgres', '-c', 'DROP DATABASE IF EXISTS bench WITH (FORCE)', '-c', 'CREATE DATABASE bench TEMPLATE seed')
   // One pool of 16 in total, however many processes share it.
   const env = { AUTH_SECRET: 'secret', DATABASE_URL: `${DATABASE}/bench`, POOL_SIZE: String(16 / processes) }
-  const command = serverCommand('exchange', variant)
+  const command = serverCommand('/repo/out/exchange', variant)
   const copies = ['sh', '-c', `for i in $(seq ${processes}); do ${command.join(' ')} & done; wait`]
   return withContainer('app', { cpus, env }, processes === 1 ? command : copies, async (container) => {
     await waitHealthy(`${container}:8080`)
@@ -212,7 +206,7 @@ async function exchange(): Promise<void> {
   ]
   for (let rep = 0; rep < reps(3); rep++) {
     for (const { cpus, cores } of setups) {
-      for (const variant of rotate(VARIANTS, rep)) {
+      for (const variant of rotate(SERVICE_VARIANTS, rep)) {
         // JavaScript scales over cores by running one process on each.
         const processes = cores > 1 && !isOther(variant) ? cores : 1
         await undisturbed(() => withExchange(variant, cpus, processes, async (container) => {
@@ -231,12 +225,12 @@ async function exchange(): Promise<void> {
 
 async function warmUp(): Promise<void> {
   for (let rep = 0; rep < reps(5); rep++) {
-    for (const variant of rotate(VARIANTS, rep)) {
+    for (const variant of rotate(SERVICE_VARIANTS, rep)) {
       for (const scenario of ['mixed', 'simulate']) {
         await undisturbed(async () => {
           await sh('docker', 'exec', '5head-db', 'psql', '-q', '-U', 'postgres', '-c', 'DROP DATABASE IF EXISTS bench WITH (FORCE)', '-c', 'CREATE DATABASE bench TEMPLATE seed')
           const env = { AUTH_SECRET: 'secret', DATABASE_URL: `${DATABASE}/bench` }
-          await withContainer('app', { cpus: '0', env }, serverCommand('exchange', variant), async (container) => {
+          await withContainer('app', { cpus: '0', env }, serverCommand('/repo/out/exchange', variant), async (container) => {
             const { timeline } = await bench('5head-load', 'load', `${container}:8080`, scenario, '64', '10')
             record({ variant, rep, scenario, timeline })
           })
@@ -269,8 +263,8 @@ async function bid(): Promise<void> {
           // BUN_CONFIG_MAX_HTTP_REQUESTS is no help: only 64 connections are kept alive, and reopening the others uses
           // up the local ports within seconds.
         }
-        for (const variant of rotate(VARIANTS, rep)) {
-          await undisturbed(() => withContainer('app', { cpus: '0', env }, serverCommand('servers/bid', variant), async (container) => {
+        for (const variant of rotate(SERVICE_VARIANTS, rep)) {
+          await undisturbed(() => withContainer('app', { cpus: '0', env }, serverCommand('/repo/out/servers/bid', variant), async (container) => {
             await waitHealthy(`${container}:8080`)
             await measure(container, 'bid', connections, 4, rate)
             const { timeline: _, bidCounters, ...result } = await measure(container, 'bid', connections, 6, rate)
@@ -290,8 +284,8 @@ async function push(): Promise<void> {
   const count = 5000
   for (let rep = 0; rep < reps(3); rep++) {
     for (const kind of ['ws', 'sse']) {
-      for (const variant of rotate(VARIANTS, rep)) {
-        await undisturbed(() => withContainer('app', { cpus: '0' }, serverCommand('servers/push', variant), async (container) => {
+      for (const variant of rotate(SERVICE_VARIANTS, rep)) {
+        await undisturbed(() => withContainer('app', { cpus: '0' }, serverCommand('/repo/out/servers/push', variant), async (container) => {
           await waitHealthy(`${container}:8080`)
           const empty = await bench(container, 'memory')
           const hold = Bun.spawn(['docker', 'exec', '5head-load', '/repo/out/bench', 'hold', `${container}:8080`, kind, String(count)], { stdout: 'pipe', stderr: 'inherit' })
@@ -325,27 +319,26 @@ async function push(): Promise<void> {
 
 async function density(): Promise<void> {
   const copies = 20
-  const binaries: Variant[] = ['bun-aot', 'bun-std-aot', 'go', 'rust', 'haskell']
+  const RUN_BY: Partial<Record<Variant, { copy: string; start: string }>> = {
+    node: { copy: 'cp $tiny/node.mjs /tmp/t$i.mjs', start: 'node /tmp/t$i.mjs' },
+    bun: { copy: 'cp $tiny/bun.js /tmp/t$i.js', start: 'bun /tmp/t$i.js' },
+    'bun-std': { copy: 'cp $tiny/bun-std.js /tmp/t$i.js', start: 'bun /tmp/t$i.js' },
+    csharp: { copy: 'cp -r $tiny/csharp /tmp/t$i', start: 'dotnet /tmp/t$i/main.dll' },
+    java: { copy: 'cp $tiny/java/main.jar /tmp/t$i.jar', start: "java -cp '/tmp/t'$i'.jar:/opt/java-libs/*' Main" },
+  }
+  const shared = (variant: Variant) => ({ variant, setup: 'shared', copy: `cp $tiny/${variant}.shared /tmp/t$i`, start: 'bun --aot-program-file /tmp/t$i' })
   // `same` runs one program 20 times. `different` gives each compiled copy a file of its own, as 20 distinct
-  // services would have, so the kernel cannot share their pages; Node and Bun still share the runtime.
+  // services would have, so the kernel cannot share their pages; Node, Bun, .NET and the JVM still share the runtime.
   // `shared` is bun compile --no-compile-runtime, where 20 distinct programs share one Bun.
-  const setups: { variant: Variant; setup: string; start: string }[] = [
-    ...VARIANTS.map((variant) => ({ variant, setup: 'same', start: serverCommand('servers/tiny', variant).join(' ') })),
-    { variant: 'node', setup: 'different', start: 'node /tmp/t$i' },
-    { variant: 'bun', setup: 'different', start: 'bun /tmp/t$i' },
-    { variant: 'bun-std', setup: 'different', start: 'bun /tmp/t$i' },
-    ...binaries.map((variant) => ({ variant, setup: 'different', start: '/tmp/t$i' })),
-    { variant: 'bun-aot', setup: 'shared', start: 'bun --aot-program-file /tmp/t$i' },
-    { variant: 'bun-std-aot', setup: 'shared', start: 'bun --aot-program-file /tmp/t$i' },
+  const setups: { variant: Variant; setup: string; copy: string; start: string }[] = [
+    ...SERVICE_VARIANTS.map((variant) => ({ variant, setup: 'same', copy: ':', start: serverCommand('$tiny', variant).join(' ') })),
+    ...SERVICE_VARIANTS.map((variant) => ({ variant, setup: 'different', ...(RUN_BY[variant] ?? { copy: `cp $tiny/${variant} /tmp/t$i`, start: '/tmp/t$i' }) })),
+    shared('bun-aot'),
+    shared('bun-std-aot'),
   ]
-  const extensions: Partial<Record<Variant, string>> = { node: '.mjs', bun: '.js', 'bun-std': '.js' }
   for (let rep = 0; rep < reps(3); rep++) {
-    for (const { variant, setup, start } of rotate(setups, rep * 3)) {
-      const extension = extensions[variant] ?? ''
-      const file = setup === 'shared' ? `${variant}.shared` : `${variant}${extension}`
-      const script = setup === 'same'
-        ? `for i in $(seq ${copies}); do PORT=$((8080+i)) ${start} & done; wait`
-        : `for i in $(seq ${copies}); do cp /repo/out/servers/tiny/${file} /tmp/t$i${extension}; PORT=$((8080+i)) ${start}${extension} & done; wait`
+    for (const { variant, setup, copy, start } of rotate(setups, rep * 3)) {
+      const script = `tiny=/repo/out/servers/tiny; for i in $(seq ${copies}); do ${copy}; PORT=$((8080+i)) ${start} & done; wait`
       await undisturbed(() => withContainer('app', { cpus: '0-1' }, ['sh', '-c', script], async (container) => {
         for (let i = 1; i <= copies; i++) await waitHealthy(`${container}:${8080 + i}`)
         await Bun.sleep(3000)

@@ -32,6 +32,9 @@ export type Project = {
 
 export const PROJECTS = projects as Project[]
 
+/** Arnie has no WebSockets and no Postgres client, and its HTTP server closes every connection. */
+export const SERVICE_VARIANTS = VARIANTS.filter((variant) => variant !== 'arnie')
+
 /** The rest runs TypeScript. */
 export const isOther = (variant: Variant): variant is Other => (OTHERS as readonly Variant[]).includes(variant)
 
@@ -41,6 +44,17 @@ export function variantsOf(project: Project): Variant[] {
 
 export const isStd = (variant: Variant) => variant === 'bun-std' || variant === 'bun-std-aot'
 
+const runJar = (path: string) => ['java', '-cp', `${path}:/opt/java-libs/*`, 'Main']
+
+/** How to start a service that was built into `directory`. */
+export function serverCommand(directory: string, variant: Variant): string[] {
+  if (variant === 'node') return ['node', `${directory}/node.mjs`]
+  if (variant === 'bun' || variant === 'bun-std') return ['bun', `${directory}/${variant}.js`]
+  if (variant === 'csharp') return ['dotnet', `${directory}/csharp/main.dll`]
+  if (variant === 'java') return runJar(`${directory}/java/main.jar`)
+  return [`${directory}/${variant}`]
+}
+
 export function commandOf(project: Project, variant: Variant): string[] {
   const out = `/repo/out/${project.id}`
   const args = project.args ?? [String(project.iterations ?? 1)]
@@ -48,7 +62,7 @@ export function commandOf(project: Project, variant: Variant): string[] {
   if (variant === 'bun') return ['bun', `${out}/bun/main.js`, ...args]
   if (variant === 'bun-std') return ['bun', `${out}/bun-std/main.js`, ...args]
   if (variant === 'csharp') return ['dotnet', `${out}/csharp/main.dll`, ...args]
-  if (variant === 'java') return ['java', '-cp', `${out}/java/main.jar:/opt/java-libs/*`, 'Main', ...args]
+  if (variant === 'java') return [...runJar(`${out}/java/main.jar`), ...args]
   return [`${out}/${variant}`, ...args]
 }
 
