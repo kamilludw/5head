@@ -1,0 +1,32 @@
+{
+  "reflection": [
+    {"type": "Main$Health", "allDeclaredConstructors": true, "allDeclaredMethods": true},
+    {"type": "Router$Error", "allDeclaredConstructors": true, "allDeclaredMethods": true},
+    {"type": "Outcome", "allDeclaredConstructors": true, "allDeclaredMethods": true},
+    {"type": "Market", "allDeclaredConstructors": true, "allDeclaredMethods": true},
+    {"type": "Markets$Page", "allDeclaredConstructors": true, "allDeclaredMethods": true},
+    {"type": "Markets$Level", "allDeclaredConstructors": true, "allDeclaredMethods": true},
+    {"type": "Markets$Book", "allDeclaredConstructors": true, "allDeclaredMethods": true},
+    {"type": "Markets$MarketWithBook", "allDeclaredConstructors": true, "allDeclaredMethods": true},
+    {"type": "Markets$SimulationRequest", "allDeclaredConstructors": true, "allDeclaredMethods": true},
+    {"type": "Analytics", "allDeclaredConstructors": true, "allDeclaredMethods": true},
+    {"type": "Analytics$Candle", "allDeclaredConstructors": true, "allDeclaredMethods": true},
+    {"type": "Analytics$Trader", "allDeclaredConstructors": true, "allDeclaredMethods": true},
+    {"type": "Simulation", "allDeclaredConstructors": true, "allDeclaredMethods": true},
+    {"type": "Trading$NewUser", "allDeclaredConstructors": true, "allDeclaredMethods": true},
+    {"type": "Trading$CreatedUser", "allDeclaredConstructors": true, "allDeclaredMethods": true},
+    {"type": "Trading$NewOrder", "allDeclaredConstructors": true, "allDeclaredMethods": true},
+    {"type": "Trading$Order", "allDeclaredConstructors": true, "allDeclaredMethods": true},
+    {"type": "Trading$Fill", "allDeclaredConstructors": true, "allDeclaredMethods": true},
+    {"type": "Trading$PlacedOrder", "allDeclaredConstructors": true, "allDeclaredMethods": true},
+    {"type": "Trading$CancelledOrder", "allDeclaredConstructors": true, "allDeclaredMethods": true},
+    {"type": "Trading$Position", "allDeclaredConstructors": true, "allDeclaredMethods": true},
+    {"type": "Trading$OpenOrder", "allDeclaredConstructors": true, "allDeclaredMethods": true},
+    {"type": "Trading$Portfolio", "allDeclaredConstructors": true, "allDeclaredMethods": true},
+    {"type": "Trading$Resolution", "allDeclaredConstructors": true, "allDeclaredMethods": true},
+    {"type": "Trading$ResolvedMarket", "allDeclaredConstructors": true, "allDeclaredMethods": true},
+    {"type": "com.zaxxer.hikari.HikariConfig", "allDeclaredFields": true},
+    {"type": "com.zaxxer.hikari.util.ConcurrentBag$IConcurrentBagEntry[]"},
+    {"type": "java.sql.Statement[]"}
+  ]
+}

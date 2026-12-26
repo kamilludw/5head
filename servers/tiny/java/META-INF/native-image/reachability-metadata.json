@@ -1,0 +1,7 @@
+{
+  "reflection": [
+    {"type": "Main$Entry", "allDeclaredConstructors": true, "allDeclaredMethods": true},
+    {"type": "Main$Write", "allDeclaredConstructors": true, "allDeclaredMethods": true},
+    {"type": "Main$Written", "allDeclaredConstructors": true, "allDeclaredMethods": true}
+  ]
+}

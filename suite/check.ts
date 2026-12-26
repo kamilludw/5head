@@ -98,7 +98,7 @@ const BUILD: Record<Other, (project: Project, tmp: string, out: string) => Promi
     const sources = await filesIn(`find lib/java ${id}/java -name '*.java'`)
     await sh(['/opt/graalvm/bin/javac', '-cp', '/opt/java-libs/*', '-d', tmp, ...sources])
     const settings = existsSync(`${SUITE}/${id}/java/META-INF`) ? `:${SUITE}/${id}/java` : ''
-    await sh(['/opt/graalvm/bin/native-image', '--no-fallback', '-cp', `${tmp}${settings}:/opt/java-libs/*`, '-o', `${tmp}/main`, 'Main'])
+    await sh(['/opt/graalvm/bin/native-image', '-cp', `${tmp}${settings}:/opt/java-libs/*`, '-o', `${tmp}/main`, 'Main'])
     await sh(['cp', `${tmp}/main`, `${out}/java-aot`])
   },
   async arnie({ id }, tmp, out) {

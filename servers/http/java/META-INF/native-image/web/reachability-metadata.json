@@ -1,0 +1,6 @@
+{
+  "reflection": [
+    {"type": "web.Web$Ok", "allDeclaredConstructors": true, "allDeclaredMethods": true},
+    {"type": "web.Router$Error", "allDeclaredConstructors": true, "allDeclaredMethods": true}
+  ]
+}

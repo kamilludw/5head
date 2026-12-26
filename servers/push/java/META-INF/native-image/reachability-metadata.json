@@ -1,0 +1,8 @@
+{
+  "reflection": [
+    {"type": "Echo", "allDeclaredConstructors": true, "allDeclaredMethods": true},
+    {"type": "org.eclipse.jetty.websocket.api.Session$Listener$Abstract", "allDeclaredMethods": true},
+    {"type": "org.eclipse.jetty.websocket.core.internal.PerMessageDeflateExtension", "allDeclaredConstructors": true},
+    {"type": "org.eclipse.jetty.websocket.core.messages.StringMessageSink", "allDeclaredConstructors": true}
+  ]
+}

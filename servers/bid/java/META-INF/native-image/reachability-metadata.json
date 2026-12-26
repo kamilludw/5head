@@ -1,0 +1,8 @@
+{
+  "reflection": [
+    {"type": "Dsp$Answer", "allDeclaredConstructors": true, "allDeclaredMethods": true},
+    {"type": "Exchange$BidRequest", "allDeclaredConstructors": true, "allDeclaredMethods": true},
+    {"type": "Outcome$Bid", "allDeclaredConstructors": true, "allDeclaredMethods": true},
+    {"type": "Settlement", "allDeclaredConstructors": true, "allDeclaredMethods": true}
+  ]
+}
