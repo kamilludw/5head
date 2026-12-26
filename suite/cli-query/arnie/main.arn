@@ -1,0 +1,188 @@
+I HAVE DETAILED FILES EXPORT
+
+I HAVE DETAILED FILES JSON
+
+I HAVE DETAILED FILES LIB
+
+JUDGMENT DAY IS INEVITABLE MIN_WEEKLY = 5000
+
+JUDGMENT DAY IS INEVITABLE MAX_GROUPS = 40
+
+JUDGMENT DAY IS INEVITABLE TOP_SCREENS = 3
+
+# What the bookings of a screen that count are worth.
+WHAT'S IN THIS SCREEN_RESULT
+    SCREEN: EXPORT.SCREEN
+    BOOKINGS: [EXPORT.BOOKING]
+    IMPRESSIONS: int
+    REVENUE_CENTS: int
+
+# The screens of a venue in a country. The name has a zero byte between the country and the venue, so that names sort by
+# country first.
+WHAT'S IN THIS GROUP
+    NAME: string
+    SCREENS: [SCREEN_RESULT]
+    BOOKINGS: int
+    IMPRESSIONS: int
+    REVENUE_CENTS: int
+
+IT'S SHOWTIME
+    STAY HERE PROBLEM = QUERY_FILE()
+    WHAT IF THIS IS A DREAM PROBLEM != NO CHANCE
+        STAY HERE _ = ioStderr(bytes.encode("{PROBLEM}\n"))
+        ioStatus(1)
+
+# Prints the report, or returns why it cannot.
+DO IT LEARN IT WELL QUERY_FILE() string?
+    STAY HERE PATH, MISSING = ioArgument(0)
+    WHAT IF THIS IS A DREAM MISSING != NO CHANCE
+        TAKE IT BACK "usage: cli-query <file>"
+    STAY HERE DATA, UNREAD = ioRead(PATH)
+    WHAT IF THIS IS A DREAM UNREAD != NO CHANCE
+        TAKE IT BACK "cannot read {PATH}"
+    STAY HERE CONTENT = string.decode(DATA)
+    WHAT IF THIS IS A DREAM CONTENT == NO CHANCE
+        TAKE IT BACK "{PATH} is not UTF-8"
+    STAY HERE D = JSON.PARSE(CONTENT)
+    WHAT IF THIS IS A DREAM D == NO CHANCE
+        TAKE IT BACK "{PATH} is not JSON"
+    STAY HERE UNWRITTEN = ioStdout(bytes.encode("{REPORT(EXPORT.READ_EXPORT(D))}\n"))
+    WHAT IF THIS IS A DREAM UNWRITTEN != NO CHANCE
+        TAKE IT BACK "cannot write the report"
+    TAKE IT BACK NO CHANCE
+
+LEARN IT WELL PERIOD_START() string
+    TAKE IT BACK "2026-11-01"
+
+LEARN IT WELL PERIOD_END() string
+    TAKE IT BACK "2026-11-30"
+
+# Days are compared as text.
+LEARN IT WELL IS_BEFORE(DAY: string, OTHER: string) bool
+    TAKE IT BACK LIB.COMPARE(bytes.encode(DAY), bytes.encode(OTHER)) < 0
+
+LEARN IT WELL IS_WANTED(S: EXPORT.SCREEN) bool
+    WHAT IF THIS IS A DREAM S.LAT < 45.0 || S.LAT > 62.0 || S.LON < -5.0 || S.LON > 25.0 || S.WEEKLY_IMPRESSIONS < MIN_WEEKLY
+        TAKE IT BACK NEGATIVE
+    REPEAT TAG in S.TAGS
+        WHAT IF THIS IS A DREAM TAG == "dimmed"
+            TAKE IT BACK NEGATIVE
+    STAY HERE DAY = S.CLOSED_UNTIL
+    WHAT IF THIS IS A DREAM DAY == NO CHANCE
+        TAKE IT BACK AFFIRMATIVE
+    TAKE IT BACK IS_BEFORE(DAY, PERIOD_START())
+
+LEARN IT WELL COUNTS(B: EXPORT.BOOKING, S: EXPORT.SCREEN) bool
+    TAKE IT BACK (B.STATUS == EXPORT.STATUS.CONFIRMED || B.STATUS == EXPORT.STATUS.LIVE) && !IS_BEFORE(PERIOD_END(), B.FIRST_DAY) && !IS_BEFORE(B.LAST_DAY, PERIOD_START()) && B.CPM_CENTS >= S.FLOOR_CENTS
+
+LEARN IT WELL RESULT_OF(S: EXPORT.SCREEN) SCREEN_RESULT
+    LIQUID METAL BOOKINGS: [EXPORT.BOOKING] = []
+    LIQUID METAL TOTAL = 0
+    LIQUID METAL REVENUE_CENTS = 0
+    REPEAT B in S.BOOKINGS
+        WHAT IF THIS IS A DREAM !COUNTS(B, S)
+            GO ON
+        BOOKINGS = list.append(BOOKINGS, B)
+        STAY HERE IMPRESSIONS = LIB.WHOLE(float.fromInt(S.WEEKLY_IMPRESSIONS) * B.SHARE)
+        TOTAL += IMPRESSIONS
+        REVENUE_CENTS += IMPRESSIONS * B.CPM_CENTS / 1000
+    TAKE IT BACK SCREEN_RESULT(SCREEN = S, BOOKINGS = BOOKINGS, IMPRESSIONS = TOTAL, REVENUE_CENTS = REVENUE_CENTS)
+
+# The groups are in a list, with their places by name: a list in a record in a map would be copied for every screen.
+LEARN IT WELL GROUP_SCREENS(SCREENS: [EXPORT.SCREEN]) [GROUP]
+    LIQUID METAL PLACES: {string: int} = {}
+    LIQUID METAL GROUPS: [GROUP] = []
+    REPEAT S in SCREENS
+        WHAT IF THIS IS A DREAM !IS_WANTED(S)
+            GO ON
+        STAY HERE R = RESULT_OF(S)
+        WHAT IF THIS IS A DREAM list.length(R.BOOKINGS) == 0
+            GO ON
+        STAY HERE NAME = "{S.COUNTRY}\0{S.VENUE}"
+        LIQUID METAL PLACE = list.length(GROUPS)
+        STAY HERE KNOWN = PLACES[NAME]
+        WHAT IF THIS IS A DREAM KNOWN != NO CHANCE
+            PLACE = KNOWN
+        I GUESS NOT
+            PLACES = map.put(PLACES, NAME, PLACE)
+            GROUPS = list.append(GROUPS, GROUP(NAME = NAME, SCREENS = [], BOOKINGS = 0, IMPRESSIONS = 0, REVENUE_CENTS = 0))
+        GROUPS = list.put(GROUPS, PLACE, GROUP(
+                NAME = NAME,
+                SCREENS = list.append(GROUPS[PLACE].SCREENS, R),
+                BOOKINGS = GROUPS[PLACE].BOOKINGS + list.length(R.BOOKINGS),
+                IMPRESSIONS = GROUPS[PLACE].IMPRESSIONS + R.IMPRESSIONS,
+                REVENUE_CENTS = GROUPS[PLACE].REVENUE_CENTS + R.REVENUE_CENTS
+        ))
+    TAKE IT BACK GROUPS
+
+LEARN IT WELL REPORT(E: EXPORT.EXPORT) string
+    STAY HERE GROUPS = GROUP_SCREENS(E.SCREENS)
+    LIQUID METAL NAMES: [string] = []
+    LIQUID METAL SCREENS = 0
+    LIQUID METAL BOOKINGS = 0
+    LIQUID METAL REVENUE_CENTS = 0
+    REPEAT G in GROUPS
+        NAMES = list.append(NAMES, G.NAME)
+        SCREENS += list.length(G.SCREENS)
+        BOOKINGS += G.BOOKINGS
+        REVENUE_CENTS += G.REVENUE_CENTS
+    LIQUID METAL WRITTEN: [string] = []
+    REPEAT N, PLACE in LIB.SORTED_PLACES(NAMES).sortby((P: int) int => -GROUPS[P].REVENUE_CENTS)
+        WHAT IF THIS IS A DREAM N < MAX_GROUPS
+            WRITTEN = list.append(WRITTEN, WRITE_GROUP(GROUPS[PLACE]))
+    TAKE IT BACK WRITE_OBJECT("", [
+            "\"network\": {JSON.QUOTED(E.NETWORK)}",
+            "\"exportedAt\": {JSON.QUOTED(E.EXPORTED_AT)}",
+            "\"period\": {WRITE_OBJECT("  ", ["\"from\": \"{PERIOD_START()}\"", "\"to\": \"{PERIOD_END()}\""])}",
+            "\"screens\": {SCREENS}",
+            "\"bookings\": {BOOKINGS}",
+            "\"revenueCents\": {REVENUE_CENTS}",
+            "\"groups\": {WRITE_LIST("  ", WRITTEN)}"
+    ])
+
+LEARN IT WELL WRITE_GROUP(G: GROUP) string
+    LIQUID METAL CODES: [string] = []
+    LIQUID METAL CAMPAIGNS: {string} = {}
+    LIQUID METAL ADVERTISERS: {string} = {}
+    REPEAT R in G.SCREENS
+        CODES = list.append(CODES, R.SCREEN.CODE)
+        REPEAT B in R.BOOKINGS
+            CAMPAIGNS = set.add(CAMPAIGNS, B.CAMPAIGN)
+            ADVERTISERS = set.add(ADVERTISERS, B.ADVERTISER)
+    LIQUID METAL ADVERTISER_NAMES: [string] = []
+    REPEAT NAME in ADVERTISERS
+        ADVERTISER_NAMES = list.append(ADVERTISER_NAMES, NAME)
+    LIQUID METAL TOP: [string] = []
+    REPEAT N, PLACE in LIB.SORTED_PLACES(CODES).sortby((P: int) int => -G.SCREENS[P].REVENUE_CENTS)
+        WHAT IF THIS IS A DREAM N < TOP_SCREENS
+            TOP = list.append(TOP, WRITE_SCREEN(G.SCREENS[PLACE]))
+    TAKE IT BACK WRITE_OBJECT("    ", [
+            "\"country\": {JSON.QUOTED(G.SCREENS[0].SCREEN.COUNTRY)}",
+            "\"venue\": {JSON.QUOTED(G.SCREENS[0].SCREEN.VENUE)}",
+            "\"screens\": {list.length(G.SCREENS)}",
+            "\"bookings\": {G.BOOKINGS}",
+            "\"impressions\": {G.IMPRESSIONS}",
+            "\"revenueCents\": {G.REVENUE_CENTS}",
+            "\"campaigns\": {set.length(CAMPAIGNS)}",
+            "\"advertisers\": {WRITE_LIST("      ", LIB.SORTED(ADVERTISER_NAMES).map((A: string) string => JSON.QUOTED(A)))}",
+            "\"top\": {WRITE_LIST("      ", TOP)}"
+    ])
+
+LEARN IT WELL WRITE_SCREEN(R: SCREEN_RESULT) string
+    TAKE IT BACK WRITE_OBJECT("        ", [
+            "\"code\": {JSON.QUOTED(R.SCREEN.CODE)}",
+            "\"name\": {JSON.QUOTED(R.SCREEN.NAME)}",
+            "\"city\": {JSON.QUOTED(R.SCREEN.CITY)}",
+            "\"size\": \"{R.SCREEN.WIDTH}x{R.SCREEN.HEIGHT}\"",
+            "\"bookings\": {list.length(R.BOOKINGS)}",
+            "\"revenueCents\": {R.REVENUE_CENTS}"
+    ])
+
+# These two take the indent of the line that the value is in.
+LEARN IT WELL WRITE_OBJECT(INDENT: string, MEMBERS: [string]) string
+    TAKE IT BACK "\{\n{INDENT}  {string.join(MEMBERS, ",\n{INDENT}  ")}\n{INDENT}\}"
+
+LEARN IT WELL WRITE_LIST(INDENT: string, ITEMS: [string]) string
+    WHAT IF THIS IS A DREAM list.length(ITEMS) == 0
+        TAKE IT BACK "[]"
+    TAKE IT BACK "[\n{INDENT}  {string.join(ITEMS, ",\n{INDENT}  ")}\n{INDENT}]"

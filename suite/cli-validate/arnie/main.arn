@@ -1,0 +1,386 @@
+I HAVE DETAILED FILES JSON
+
+I HAVE DETAILED FILES LIB
+
+JUDGMENT DAY IS INEVITABLE MAX_CENTS = 1000000000
+
+# What is wrong with a part of the config, as lines of the report.
+WHAT'S IN THIS FINDINGS
+    ERRORS: [string]
+    WARNINGS: [string]
+
+WHAT'S IN THIS CAMPAIGN
+    ID: string?
+    DAYS: int?
+    BUDGET_CENTS: int?
+    COUNTRIES: [string]
+    CREATIVES: [string]
+    IS_VALID: bool
+
+IT'S SHOWTIME
+    STAY HERE PROBLEM = VALIDATE_FILE()
+    WHAT IF THIS IS A DREAM PROBLEM != NO CHANCE
+        STAY HERE _ = ioStderr(bytes.encode("{PROBLEM}\n"))
+        ioStatus(1)
+
+# Prints the report, or returns why it cannot.
+DO IT LEARN IT WELL VALIDATE_FILE() string?
+    STAY HERE PATH, MISSING = ioArgument(0)
+    WHAT IF THIS IS A DREAM MISSING != NO CHANCE
+        TAKE IT BACK "usage: cli-validate <file>"
+    STAY HERE DATA, UNREAD = ioRead(PATH)
+    WHAT IF THIS IS A DREAM UNREAD != NO CHANCE
+        TAKE IT BACK "cannot read {PATH}"
+    STAY HERE CONTENT = string.decode(DATA)
+    WHAT IF THIS IS A DREAM CONTENT == NO CHANCE
+        TAKE IT BACK "{PATH} is not UTF-8"
+    STAY HERE CONFIG = JSON.PARSE(CONTENT)
+    WHAT IF THIS IS A DREAM CONFIG == NO CHANCE
+        TAKE IT BACK "{PATH} is not JSON"
+    STAY HERE UNWRITTEN = ioStdout(bytes.encode(VALIDATE(CONFIG)))
+    WHAT IF THIS IS A DREAM UNWRITTEN != NO CHANCE
+        TAKE IT BACK "cannot write the report"
+    TAKE IT BACK NO CHANCE
+
+LEARN IT WELL VALIDATE(D: JSON.DOCUMENT) string
+    STAY HERE ROOT = JSON.MEMBERS(D, 0)
+    STAY HERE _, VERSION_PROBLEM = READ_INT(D, ROOT, "version", 1, 1)
+    STAY HERE CURRENCY, WRONG_CURRENCY = READ_TEXT(D, ROOT, "currency")
+    LIQUID METAL CURRENCY_PROBLEM = WRONG_CURRENCY
+    LIQUID METAL CURRENCY_NAME = ""
+    WHAT IF THIS IS A DREAM CURRENCY != NO CHANCE
+        CURRENCY_NAME = CURRENCY
+        WHAT IF THIS IS A DREAM !set.contains({"DKK", "EUR", "GBP", "NOK", "PLN", "SEK"}, CURRENCY)
+            CURRENCY_PROBLEM = "\"{CURRENCY}\" is unknown"
+    STAY HERE CREATIVE_ITEMS, CREATIVES_PROBLEM = READ_LIST(D, ROOT, "creatives")
+    STAY HERE CAMPAIGN_ITEMS, CAMPAIGNS_PROBLEM = READ_LIST(D, ROOT, "campaigns")
+    LIQUID METAL ALL = CHECK_OBJECT(D, 0, "config", {"version", "currency", "creatives", "campaigns"})
+    ALL = MERGED(ALL, ERRORS_IN("config", {
+                "version": VERSION_PROBLEM,
+                "currency": CURRENCY_PROBLEM,
+                "creatives": CREATIVES_PROBLEM,
+                "campaigns": CAMPAIGNS_PROBLEM
+    }))
+
+    # An id that is missing or wrong is empty here.
+    LIQUID METAL IDS: [string] = []
+    LIQUID METAL CREATIVE_IDS: {string} = {}
+    REPEAT I, ITEM in CREATIVE_ITEMS
+        STAY HERE ID, NEW = CHECK_CREATIVE(D, ITEM, "creatives[{I}]", CREATIVE_IDS)
+        IDS = list.append(IDS, ID)
+        CREATIVE_IDS = set.add(CREATIVE_IDS, ID)
+        ALL = MERGED(ALL, NEW)
+    CREATIVE_IDS = set.delete(CREATIVE_IDS, "")
+    LIQUID METAL CAMPAIGN_IDS: {string} = {}
+    LIQUID METAL USED: {string} = {}
+    LIQUID METAL CAMPAIGNS: [CAMPAIGN] = []
+    REPEAT I, ITEM in CAMPAIGN_ITEMS
+        STAY HERE C, NEW = READ_CAMPAIGN(D, ITEM, "campaigns[{I}]", CAMPAIGN_IDS, CREATIVE_IDS)
+        STAY HERE ID = C.ID
+        WHAT IF THIS IS A DREAM ID != NO CHANCE
+            CAMPAIGN_IDS = set.add(CAMPAIGN_IDS, ID)
+        REPEAT CREATIVE in C.CREATIVES
+            USED = set.add(USED, CREATIVE)
+        CAMPAIGNS = list.append(CAMPAIGNS, C)
+        ALL = MERGED(ALL, NEW)
+
+    LIQUID METAL UNUSED: [string] = []
+    REPEAT I, ID in IDS
+        WHAT IF THIS IS A DREAM ID != "" && !set.contains(USED, ID)
+            UNUSED = list.append(UNUSED, FORMAT_FINDING("creatives[{I}]", "\"{ID}\" is not used"))
+    ALL = MERGED(ALL, FINDINGS(ERRORS = [], WARNINGS = UNUSED))
+    TAKE IT BACK FORMAT_REPORT(ALL, list.length(IDS), CAMPAIGNS, CURRENCY_NAME)
+
+LEARN IT WELL MERGED(A: FINDINGS, B: FINDINGS) FINDINGS
+    LIQUID METAL ERRORS = A.ERRORS
+    REPEAT LINE in B.ERRORS
+        ERRORS = list.append(ERRORS, LINE)
+    LIQUID METAL WARNINGS = A.WARNINGS
+    REPEAT LINE in B.WARNINGS
+        WARNINGS = list.append(WARNINGS, LINE)
+    TAKE IT BACK FINDINGS(ERRORS = ERRORS, WARNINGS = WARNINGS)
+
+# An error for each property that has a problem.
+LEARN IT WELL ERRORS_IN(PATH: string, PROBLEMS: {string: string}) FINDINGS
+    LIQUID METAL ERRORS: [string] = []
+    REPEAT KEY, PROBLEM in PROBLEMS
+        WHAT IF THIS IS A DREAM PROBLEM != ""
+            ERRORS = list.append(ERRORS, FORMAT_FINDING("{PATH}.{KEY}", PROBLEM))
+    TAKE IT BACK FINDINGS(ERRORS = ERRORS, WARNINGS = [])
+
+LEARN IT WELL CHECK_OBJECT(D: JSON.DOCUMENT, TOKEN: int, PATH: string, PROPERTIES: {string}) FINDINGS
+    WHAT IF THIS IS A DREAM !JSON.IS_OBJECT(D, TOKEN)
+        TAKE IT BACK FINDINGS(ERRORS = [FORMAT_FINDING(PATH, "must be an object")], WARNINGS = [])
+    LIQUID METAL WARNINGS: [string] = []
+    REPEAT KEY, _ in JSON.MEMBERS(D, TOKEN)
+        WHAT IF THIS IS A DREAM !set.contains(PROPERTIES, KEY)
+            WARNINGS = list.append(WARNINGS, FORMAT_FINDING("{PATH}.{KEY}", "is not a known property"))
+    TAKE IT BACK FINDINGS(ERRORS = [], WARNINGS = WARNINGS)
+
+# These readers return a value and what is wrong with it, or an empty text.
+
+LEARN IT WELL READ_INT(D: JSON.DOCUMENT, PARENT: {string: int}, KEY: string, LEAST: int, MOST: int) (int?, string)
+    STAY HERE TOKEN = PARENT[KEY]
+    WHAT IF THIS IS A DREAM TOKEN == NO CHANCE
+        TAKE IT BACK NO CHANCE, "is missing"
+    STAY HERE X = JSON.NUMBER(D, TOKEN)
+    WHAT IF THIS IS A DREAM X == NO CHANCE
+        TAKE IT BACK NO CHANCE, "must be a whole number"
+    STAY HERE N = int.fromFloatExact(X)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK NO CHANCE, "must be a whole number"
+    WHAT IF THIS IS A DREAM N < LEAST || N > MOST
+        TAKE IT BACK NO CHANCE, "must be from {LEAST} to {MOST}, not {N}"
+    TAKE IT BACK N, ""
+
+LEARN IT WELL READ_TEXT(D: JSON.DOCUMENT, PARENT: {string: int}, KEY: string) (string?, string)
+    STAY HERE TOKEN = PARENT[KEY]
+    WHAT IF THIS IS A DREAM TOKEN == NO CHANCE
+        TAKE IT BACK NO CHANCE, "is missing"
+    STAY HERE CONTENT = JSON.TEXT(D, TOKEN)
+    WHAT IF THIS IS A DREAM CONTENT == NO CHANCE
+        TAKE IT BACK NO CHANCE, "must be a text that is not empty"
+    WHAT IF THIS IS A DREAM CONTENT == ""
+        TAKE IT BACK NO CHANCE, "must be a text that is not empty"
+    TAKE IT BACK CONTENT, ""
+
+LEARN IT WELL READ_ID(D: JSON.DOCUMENT, PARENT: {string: int}, TAKEN: {string}) (string?, string)
+    STAY HERE ID, PROBLEM = READ_TEXT(D, PARENT, "id")
+    WHAT IF THIS IS A DREAM ID == NO CHANCE
+        TAKE IT BACK NO CHANCE, PROBLEM
+    WHAT IF THIS IS A DREAM !HAS_ID_CHARACTERS(ID)
+        TAKE IT BACK NO CHANCE, "may only have a-z, 0-9 and hyphens"
+    WHAT IF THIS IS A DREAM set.contains(TAKEN, ID)
+        TAKE IT BACK ID, "\"{ID}\" is taken"
+    TAKE IT BACK ID, ""
+
+LEARN IT WELL HAS_ID_CHARACTERS(ID: string) bool
+    REPEAT C in string.codePoints(ID)
+        WHAT IF THIS IS A DREAM !(C >= 97 && C <= 122 || C >= 48 && C <= 57 || C == 45)
+            TAKE IT BACK NEGATIVE
+    TAKE IT BACK AFFIRMATIVE
+
+# Days since 1970-01-01.
+LEARN IT WELL READ_DATE(D: JSON.DOCUMENT, PARENT: {string: int}, KEY: string) (int?, string)
+    STAY HERE CONTENT, PROBLEM = READ_TEXT(D, PARENT, KEY)
+    WHAT IF THIS IS A DREAM CONTENT == NO CHANCE
+        TAKE IT BACK NO CHANCE, PROBLEM
+    STAY HERE DAY = PARSE_DATE(CONTENT)
+    WHAT IF THIS IS A DREAM DAY == NO CHANCE
+        TAKE IT BACK NO CHANCE, "\"{CONTENT}\" is not a date"
+    TAKE IT BACK DAY, ""
+
+LEARN IT WELL READ_LIST(D: JSON.DOCUMENT, PARENT: {string: int}, KEY: string) ([int], string)
+    STAY HERE TOKEN = PARENT[KEY]
+    WHAT IF THIS IS A DREAM TOKEN == NO CHANCE
+        TAKE IT BACK [], "is missing"
+    STAY HERE ALL, _ = JSON.ITEMS(D, TOKEN)
+    WHAT IF THIS IS A DREAM list.length(ALL) == 0
+        TAKE IT BACK ALL, "must be a list that is not empty"
+    TAKE IT BACK ALL, ""
+
+# The entries of a list that are known, without repeats, and what is wrong with the others.
+LEARN IT WELL READ_NAMES(D: JSON.DOCUMENT, PARENT: {string: int}, KEY: string, PATH: string, KNOWN: {string}) ([string], FINDINGS)
+    STAY HERE ALL, LIST_PROBLEM = READ_LIST(D, PARENT, KEY)
+    LIQUID METAL PROBLEMS = {KEY: LIST_PROBLEM}
+    LIQUID METAL NAMES: [string] = []
+    LIQUID METAL SEEN: {string} = {}
+    REPEAT I, ITEM in ALL
+        STAY HERE NAME = JSON.TEXT(D, ITEM)
+        LIQUID METAL PROBLEM = "must be a text"
+        WHAT IF THIS IS A DREAM NAME != NO CHANCE
+            PROBLEM = ""
+            WHAT IF THIS IS A DREAM !set.contains(KNOWN, NAME)
+                PROBLEM = "\"{NAME}\" is unknown"
+            I GUESS NOT
+                WHAT IF THIS IS A DREAM set.contains(SEEN, NAME)
+                    PROBLEM = "\"{NAME}\" is there twice"
+                I GUESS NOT
+                    NAMES = list.append(NAMES, NAME)
+                    SEEN = set.add(SEEN, NAME)
+        PROBLEMS = map.put(PROBLEMS, "{KEY}[{I}]", PROBLEM)
+    TAKE IT BACK NAMES, ERRORS_IN(PATH, PROBLEMS)
+
+# Days since 1970-01-01, if the text is a real date written as YYYY-MM-DD.
+LEARN IT WELL PARSE_DATE(CONTENT: string) int?
+    LIQUID METAL PARTS: [int] = []
+    REPEAT I, DIGITS in string.split(CONTENT, "-")
+        STAY HERE N = int.parse(DIGITS)
+        WHAT IF THIS IS A DREAM N == NO CHANCE
+            TAKE IT BACK NO CHANCE
+        WHAT IF THIS IS A DREAM I > 2 || string.length(DIGITS) != [4, 2, 2][I]
+            TAKE IT BACK NO CHANCE
+        PARTS = list.append(PARTS, N)
+    WHAT IF THIS IS A DREAM list.length(PARTS) != 3
+        TAKE IT BACK NO CHANCE
+    STAY HERE YEAR = PARTS[0]
+    STAY HERE MONTH = PARTS[1]
+    WHAT IF THIS IS A DREAM MONTH < 1 || MONTH > 12
+        TAKE IT BACK NO CHANCE
+    WHAT IF THIS IS A DREAM PARTS[2] < 1 || PARTS[2] > DAYS_IN_MONTH(YEAR, MONTH)
+        TAKE IT BACK NO CHANCE
+    LIQUID METAL DAYS = PARTS[2] - 1
+    LIQUID METAL M = 1
+    REPEAT M < MONTH
+        DAYS += DAYS_IN_MONTH(YEAR, M)
+        M += 1
+    # Counted from 400 years before the year 1, so that nothing is negative.
+    STAY HERE PAST = YEAR + 399
+    TAKE IT BACK DAYS + PAST * 365 + PAST / 4 - PAST / 100 + PAST / 400 - 146097 - 719162
+
+LEARN IT WELL DAYS_IN_MONTH(YEAR: int, MONTH: int) int
+    WHAT IF THIS IS A DREAM MONTH == 2 && (YEAR % 4 == 0 && YEAR % 100 != 0 || YEAR % 400 == 0)
+        TAKE IT BACK 29
+    TAKE IT BACK [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][MONTH - 1]
+
+# The id, or an empty text if it is missing or wrong.
+LEARN IT WELL CHECK_CREATIVE(D: JSON.DOCUMENT, TOKEN: int, PATH: string, TAKEN: {string}) (string, FINDINGS)
+    STAY HERE SHAPE = CHECK_OBJECT(D, TOKEN, PATH, {"id", "width", "height", "seconds"})
+    WHAT IF THIS IS A DREAM !JSON.IS_OBJECT(D, TOKEN)
+        TAKE IT BACK "", SHAPE
+    STAY HERE CREATIVE = JSON.MEMBERS(D, TOKEN)
+    STAY HERE ID, ID_PROBLEM = READ_ID(D, CREATIVE, TAKEN)
+    STAY HERE _, WIDTH_PROBLEM = READ_INT(D, CREATIVE, "width", 1, 7680)
+    STAY HERE _, HEIGHT_PROBLEM = READ_INT(D, CREATIVE, "height", 1, 7680)
+    STAY HERE _, SECONDS_PROBLEM = READ_INT(D, CREATIVE, "seconds", 5, 60)
+    STAY HERE PROBLEMS = {"id": ID_PROBLEM, "width": WIDTH_PROBLEM, "height": HEIGHT_PROBLEM, "seconds": SECONDS_PROBLEM}
+    TAKE IT BACK TEXT_OR(ID, ""), MERGED(SHAPE, ERRORS_IN(PATH, PROBLEMS))
+
+LEARN IT WELL READ_CAMPAIGN(D: JSON.DOCUMENT, TOKEN: int, PATH: string, TAKEN: {string}, CREATIVE_IDS: {string}) (CAMPAIGN, FINDINGS)
+    LIQUID METAL ALL = CHECK_OBJECT(D, TOKEN, PATH, {"id", "advertiser", "start", "end", "budgetCents", "dailyCapCents", "maxCpmCents", "countries", "venues", "hours", "creatives"})
+    WHAT IF THIS IS A DREAM !JSON.IS_OBJECT(D, TOKEN)
+        TAKE IT BACK CAMPAIGN(ID = NO CHANCE, DAYS = NO CHANCE, BUDGET_CENTS = NO CHANCE, COUNTRIES = [], CREATIVES = [], IS_VALID = NEGATIVE), ALL
+    STAY HERE SOURCE = JSON.MEMBERS(D, TOKEN)
+    STAY HERE ID, ID_PROBLEM = READ_ID(D, SOURCE, TAKEN)
+    STAY HERE _, ADVERTISER_PROBLEM = READ_TEXT(D, SOURCE, "advertiser")
+
+    STAY HERE START, START_PROBLEM = READ_DATE(D, SOURCE, "start")
+    STAY HERE END, WRONG_END = READ_DATE(D, SOURCE, "end")
+    LIQUID METAL END_PROBLEM = WRONG_END
+    LIQUID METAL DAYS = DAYS_FROM(START, END)
+    WHAT IF THIS IS A DREAM INT_OR(DAYS, 1) < 1
+        END_PROBLEM = "is before the start"
+        DAYS = NO CHANCE
+
+    STAY HERE BUDGET, BUDGET_PROBLEM = READ_INT(D, SOURCE, "budgetCents", 1, MAX_CENTS)
+    STAY HERE DAILY_CAP, DAILY_CAP_PROBLEM = READ_INT(D, SOURCE, "dailyCapCents", 1, INT_OR(BUDGET, MAX_CENTS))
+    STAY HERE _, MAX_CPM_PROBLEM = READ_INT(D, SOURCE, "maxCpmCents", 50, 10000)
+    ALL = MERGED(ALL, CHECK_PACE(PATH, BUDGET, DAILY_CAP, DAYS))
+
+    STAY HERE COUNTRIES, WRONG_COUNTRIES = READ_NAMES(D, SOURCE, "countries", PATH, {"BE", "DK", "ES", "FI", "GB", "IE", "NL", "NO", "PL", "SE"})
+    STAY HERE _, WRONG_VENUES = READ_NAMES(D, SOURCE, "venues", PATH, {"airport", "bus_shelter", "cinema", "gym", "mall", "metro", "office", "pub", "rail", "retail", "street", "supermarket"})
+    STAY HERE CREATIVES, WRONG_CREATIVES = READ_NAMES(D, SOURCE, "creatives", PATH, CREATIVE_IDS)
+    ALL = MERGED(MERGED(MERGED(ALL, WRONG_COUNTRIES), WRONG_VENUES), WRONG_CREATIVES)
+    ALL = MERGED(ALL, CHECK_HOURS(D, INT_OR(SOURCE["hours"], -1), "{PATH}.hours"))
+    ALL = MERGED(ALL, ERRORS_IN(PATH, {
+                "id": ID_PROBLEM,
+                "advertiser": ADVERTISER_PROBLEM,
+                "start": START_PROBLEM,
+                "end": END_PROBLEM,
+                "budgetCents": BUDGET_PROBLEM,
+                "dailyCapCents": DAILY_CAP_PROBLEM,
+                "maxCpmCents": MAX_CPM_PROBLEM
+    }))
+    TAKE IT BACK CAMPAIGN(
+        ID = ID,
+        DAYS = DAYS,
+        BUDGET_CENTS = BUDGET,
+        COUNTRIES = COUNTRIES,
+        CREATIVES = CREATIVES,
+        IS_VALID = list.length(ALL.ERRORS) == 0
+    ), ALL
+
+# The days from START to END, both included, if both are known.
+LEARN IT WELL DAYS_FROM(START: int?, END: int?) int?
+    WHAT IF THIS IS A DREAM START == NO CHANCE
+        TAKE IT BACK NO CHANCE
+    WHAT IF THIS IS A DREAM END == NO CHANCE
+        TAKE IT BACK NO CHANCE
+    TAKE IT BACK END - START + 1
+
+# Warns if the daily cap keeps the campaign from spending its budget.
+LEARN IT WELL CHECK_PACE(PATH: string, BUDGET: int?, DAILY_CAP: int?, DAYS: int?) FINDINGS
+    STAY HERE SPENDABLE = INT_OR(DAILY_CAP, 0) * INT_OR(DAYS, 0)
+    STAY HERE WANTED = INT_OR(BUDGET, 0)
+    # A cap and a number of days are at least 1.
+    WHAT IF THIS IS A DREAM SPENDABLE == 0 || SPENDABLE >= WANTED
+        TAKE IT BACK FINDINGS(ERRORS = [], WARNINGS = [])
+    STAY HERE MESSAGE = "allows only {FORMAT_CENTS(SPENDABLE)} of {FORMAT_CENTS(WANTED)} to be spent"
+    TAKE IT BACK FINDINGS(ERRORS = [], WARNINGS = [FORMAT_FINDING("{PATH}.dailyCapCents", MESSAGE)])
+
+LEARN IT WELL CHECK_HOURS(D: JSON.DOCUMENT, TOKEN: int, PATH: string) FINDINGS
+    STAY HERE SHAPE = CHECK_OBJECT(D, TOKEN, PATH, {"from", "to"})
+    WHAT IF THIS IS A DREAM !JSON.IS_OBJECT(D, TOKEN)
+        TAKE IT BACK SHAPE
+    STAY HERE HOURS = JSON.MEMBERS(D, TOKEN)
+    STAY HERE FROM, FROM_PROBLEM = READ_INT(D, HOURS, "from", 0, 23)
+    STAY HERE _, TO_PROBLEM = READ_INT(D, HOURS, "to", INT_OR(FROM, 0) + 1, 24)
+    TAKE IT BACK MERGED(SHAPE, ERRORS_IN(PATH, {"from": FROM_PROBLEM, "to": TO_PROBLEM}))
+
+LEARN IT WELL INT_OR(N: int?, DEFAULT: int) int
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK DEFAULT
+    TAKE IT BACK N
+
+LEARN IT WELL TEXT_OR(CONTENT: string?, DEFAULT: string) string
+    WHAT IF THIS IS A DREAM CONTENT == NO CHANCE
+        TAKE IT BACK DEFAULT
+    TAKE IT BACK CONTENT
+
+LEARN IT WELL FORMAT_REPORT(ALL: FINDINGS, CREATIVE_COUNT: int, CAMPAIGNS: [CAMPAIGN], CURRENCY: string) string
+    LIQUID METAL VALID = 0
+    LIQUID METAL TOTAL = 0
+    LIQUID METAL ROWS: [string] = []
+    REPEAT C in CAMPAIGNS
+        ROWS = list.append(ROWS, FORMAT_CAMPAIGN(C))
+        WHAT IF THIS IS A DREAM C.IS_VALID
+            VALID += 1
+            TOTAL += INT_OR(C.BUDGET_CENTS, 0)
+    TAKE IT BACK string.join([
+            "{CREATIVE_COUNT} creatives, {list.length(CAMPAIGNS)} campaigns\n\n",
+            FORMAT_FINDINGS("Errors", ALL.ERRORS),
+            FORMAT_FINDINGS("Warnings", ALL.WARNINGS),
+            "Campaigns\n  {PAD_END("id", 24)} days {PAD_START("budget", 14)}  {PAD_END("status", 10)}  countries\n",
+            string.join(ROWS, ""),
+            "\n{VALID} of {list.length(CAMPAIGNS)} campaigns are ok, with a budget of {FORMAT_CENTS(TOTAL)} {CURRENCY}\n"
+        ], "")
+
+LEARN IT WELL FORMAT_FINDING(PATH: string, MESSAGE: string) string
+    TAKE IT BACK "  {PAD_END(PATH, 32)} {MESSAGE}\n"
+
+LEARN IT WELL FORMAT_FINDINGS(TITLE: string, LINES: [string]) string
+    TAKE IT BACK "{TITLE} ({list.length(LINES)})\n{string.join(LIB.SORTED(LINES), "")}\n"
+
+LEARN IT WELL FORMAT_CAMPAIGN(C: CAMPAIGN) string
+    LIQUID METAL DAYS = "-"
+    WHAT IF THIS IS A DREAM C.DAYS != NO CHANCE
+        DAYS = string.fromInt(INT_OR(C.DAYS, 0))
+    LIQUID METAL BUDGET = "-"
+    WHAT IF THIS IS A DREAM C.BUDGET_CENTS != NO CHANCE
+        BUDGET = FORMAT_CENTS(INT_OR(C.BUDGET_CENTS, 0))
+    LIQUID METAL STATUS = "has errors"
+    WHAT IF THIS IS A DREAM C.IS_VALID
+        STATUS = "ok"
+    TAKE IT BACK "  {PAD_END(TEXT_OR(C.ID, "-"), 24)} {PAD_START(DAYS, 4)} {PAD_START(BUDGET, 14)}  {PAD_END(STATUS, 10)}  {string.join(C.COUNTRIES, " ")}\n"
+
+LEARN IT WELL FORMAT_CENTS(CENTS: int) string
+    LIQUID METAL REST = CENTS / 100
+    LIQUID METAL GROUPS = ""
+    REPEAT REST > 999
+        GROUPS = ",{REST / 100 % 10}{REST / 10 % 10}{REST % 10}{GROUPS}"
+        REST = REST / 1000
+    TAKE IT BACK "{REST}{GROUPS}.{CENTS / 10 % 10}{CENTS % 10}"
+
+LEARN IT WELL SPACES(COUNT: int) string
+    LIQUID METAL ALL = ""
+    LIQUID METAL N = 0
+    REPEAT N < COUNT
+        ALL = "{ALL} "
+        N += 1
+    TAKE IT BACK ALL
+
+LEARN IT WELL PAD_START(CONTENT: string, WIDTH: int) string
+    TAKE IT BACK "{SPACES(WIDTH - string.length(CONTENT))}{CONTENT}"
+
+LEARN IT WELL PAD_END(CONTENT: string, WIDTH: int) string
+    TAKE IT BACK "{CONTENT}{SPACES(WIDTH - string.length(CONTENT))}"

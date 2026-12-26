@@ -196,8 +196,16 @@ async function statements(t: Target): Promise<Map<string, number>> {
       AND NOT (query IN ('SET client_encoding = $1', 'SET client_min_messages TO $1') AND calls <= 16) GROUP BY query`
   // The drivers spell transaction control differently: `start transaction`, `BEGIN ISOLATION LEVEL ...`, `commit`.
   // Bun's SQL templates put a space of their own behind every parameter.
-  const normal = (q: string) => /^(begin|start transaction|commit|rollback)\b/i.exec(q)?.[1]!.toUpperCase().replace('START TRANSACTION', 'BEGIN') ?? q.replace(/(\$\d+) +/g, '$1')
-  return new Map(rows.map((row: any) => [normal(row.query), row.calls]))
+  const normal = (q: string) => /^(begin|start transaction|commit|rollback)\b/i.exec(q)?.[1]!.toUpperCase().replace('START TRANSACTION', 'BEGIN') ?? renumbered(q.replace(/(\$\d+) +/g, '$1'))
+  const calls = new Map<string, number>()
+  for (const row of rows) calls.set(normal(row.query), (calls.get(normal(row.query)) ?? 0) + row.calls)
+  return calls
+}
+
+/** Numbers the parameters in order of appearance, as JDBC does. A repeated or missing one still shows. */
+function renumbered(query: string): string {
+  const order = [...new Set(query.match(/\$\d+/g))]
+  return query.replace(/\$\d+/g, (parameter) => `$${order.indexOf(parameter) + 1}`)
 }
 
 async function invariants(t: Target): Promise<void> {
@@ -232,6 +240,16 @@ async function hammer(t: Target): Promise<void> {
   check(statuses.size === 1 && statuses.get(201) === 64 * 30, `${t.name}: hammer statuses ${JSON.stringify([...statuses])}`)
 }
 
+/** Drivers send statements of their own when they connect. Those must not be counted. */
+async function waitUntilUp(t: Target): Promise<void> {
+  const deadline = performance.now() + 30_000
+  while (!(await fetch(`${t.url}/healthz`).then((res) => res.ok, () => false))) {
+    if (performance.now() > deadline) throw new Error(`${t.name} did not start within 30 seconds`)
+    await Bun.sleep(50)
+  }
+}
+
+await Promise.all(targets.map(waitUntilUp))
 for (const t of targets) await t.db`SELECT pg_stat_statements_reset()`
 await reads()
 await simulations()
@@ -240,8 +258,10 @@ const digests = await Promise.all(targets.map(digest))
 digests.forEach((d, i) => check(d === digests[0], `${targets[i]!.name}: final database differs from ${targets[0]!.name}`))
 const all = await Promise.all(targets.map(statements))
 all.forEach((s, i) => {
+  // JDBC prepares these two, and Postgres counts a prepared one only the first time that a connection runs it.
+  const uncounted = targets[i]!.name.startsWith('java') ? ['COMMIT', 'ROLLBACK'] : []
   for (const q of new Set([...s.keys(), ...all[0]!.keys()])) {
-    check(s.get(q) === all[0]!.get(q), `${targets[i]!.name}: ran ${s.get(q) ?? 0} times, ${targets[0]!.name} ${all[0]!.get(q) ?? 0}: ${q.slice(0, 110)}`)
+    if (!uncounted.includes(q)) check(s.get(q) === all[0]!.get(q), `${targets[i]!.name}: ran ${s.get(q) ?? 0} times, ${targets[0]!.name} ${all[0]!.get(q) ?? 0}: ${q.slice(0, 110)}`)
   }
 })
 for (const t of targets) await invariants(t)

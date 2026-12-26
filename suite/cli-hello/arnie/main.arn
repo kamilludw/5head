@@ -1,0 +1,7 @@
+IT'S SHOWTIME
+    STAY HERE WHO, MISSING = ioArgument(0)
+    WHAT IF THIS IS A DREAM MISSING == NO CHANCE
+        TALK TO THE HAND "hello {WHO}"
+    I GUESS NOT
+        STAY HERE _ = ioStderr(bytes.encode("usage: cli-hello <name>\n"))
+        ioStatus(1)

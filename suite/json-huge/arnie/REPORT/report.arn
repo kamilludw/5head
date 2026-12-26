@@ -1,0 +1,186 @@
+I HAVE DETAILED FILES CATALOGUE
+
+I HAVE DETAILED FILES JSON
+
+I HAVE DETAILED FILES LIB
+
+## What the buyer wants: the least weekly impressions, a venue to leave out, the most to spend, and the seller's markup.
+TURN IT ON WHAT'S IN THIS QUERY
+    MIN_WEEKLY: int
+    EXCLUDED_VENUE: string
+    BUDGET: int
+    MARKUP_PCT: int
+
+WHAT'S IN THIS TOTALS
+    PANELS: int
+    WEEKLY: int
+
+WHAT'S IN THIS ITEM
+    ID: string
+    TITLE: string?
+    NETWORK: int
+    SITE: string
+    STREET: string
+    ZIP: string?
+    LAT: int
+    LON: int
+    WIDTH: int
+    HEIGHT: int
+    HAS_AUDIO: bool
+    SINCE: string?
+    OPEN_HOURS: int
+    WEEKLY: int
+    BLOCKED_MASK: int
+    CPMS: CPMS
+    TAGS: [string]
+    PHOTO: string?
+    NOTES: string?
+
+# The price for each part of the day that has one.
+WHAT'S IN THIS CPMS
+    MORNING: int?
+    DAY: int?
+    EVENING: int?
+    NIGHT: int?
+
+WHAT'S IN THIS VENUE_GROUP
+    ITEMS: [ITEM]
+
+WHAT'S IN THIS NETWORK_SUMMARY
+    NETWORK: CATALOGUE.NETWORK
+    TOTALS: TOTALS
+
+# The groups of the items. COUNTRIES has the place in CITIES of each country's map, that the place in VENUES of each
+# city's map, and that the place in GROUPS of each venue's items.
+WHAT'S IN THIS GROUPING
+    COUNTRIES: {string: int}
+    CITIES: [{string: int}]
+    VENUES: [{string: int}]
+    GROUPS: [VENUE_GROUP]
+
+## What the catalogue has for the buyer, as JSON.
+TURN IT ON LEARN IT WELL MAKE_REPORT(C: CATALOGUE.CATALOGUE, Q: QUERY) string
+    STAY HERE G, SUMMARIES = COLLECT(C, Q)
+    STAY HERE COUNTRIES, T = WRITE_COUNTRIES(G)
+    LIQUID METAL NETWORKS: [string] = []
+    REPEAT PLACE in BY_WEEKLY(SUMMARIES)
+        NETWORKS = list.append(NETWORKS, WRITE_SUMMARY(SUMMARIES[PLACE]))
+    TAKE IT BACK "\{\"owner\":{JSON.QUOTED(C.OWNER)},\"generatedAt\":{C.GENERATED_AT},{WRITE_TOTALS(T)},\"countries\":[{COUNTRIES}],\"networks\":[{string.join(NETWORKS, ",")}]\}"
+
+LEARN IT WELL SUM_OF(A: TOTALS, B: TOTALS) TOTALS
+    TAKE IT BACK TOTALS(PANELS = A.PANELS + B.PANELS, WEEKLY = A.WEEKLY + B.WEEKLY)
+
+# The items by country, city and venue, and the totals of every network.
+LEARN IT WELL COLLECT(C: CATALOGUE.CATALOGUE, Q: QUERY) (GROUPING, [NETWORK_SUMMARY])
+    LIQUID METAL COUNTRIES: {string: int} = {}
+    LIQUID METAL CITIES: [{string: int}] = []
+    LIQUID METAL VENUES: [{string: int}] = []
+    LIQUID METAL GROUPS: [VENUE_GROUP] = []
+    LIQUID METAL SUMMARIES: [NETWORK_SUMMARY] = []
+    REPEAT N in C.NETWORKS
+        LIQUID METAL PANELS = 0
+        LIQUID METAL WEEKLY = 0
+        REPEAT S in N.SITES
+            WHAT IF THIS IS A DREAM S.VENUE == Q.EXCLUDED_VENUE
+                GO ON
+            REPEAT P in S.PANELS
+                WHAT IF THIS IS A DREAM P.WEEKLY < Q.MIN_WEEKLY
+                    GO ON
+                PANELS += 1
+                WEEKLY += P.WEEKLY
+                STAY HERE COUNTRY = PLACE_FOR(COUNTRIES, S.COUNTRY, list.length(CITIES))
+                WHAT IF THIS IS A DREAM COUNTRY == list.length(CITIES)
+                    COUNTRIES = map.put(COUNTRIES, S.COUNTRY, COUNTRY)
+                    CITIES = list.append(CITIES, {})
+                STAY HERE CITY = PLACE_FOR(CITIES[COUNTRY], S.CITY, list.length(VENUES))
+                WHAT IF THIS IS A DREAM CITY == list.length(VENUES)
+                    CITIES = list.put(CITIES, COUNTRY, map.put(CITIES[COUNTRY], S.CITY, CITY))
+                    VENUES = list.append(VENUES, {})
+                STAY HERE VENUE = PLACE_FOR(VENUES[CITY], S.VENUE, list.length(GROUPS))
+                WHAT IF THIS IS A DREAM VENUE == list.length(GROUPS)
+                    VENUES = list.put(VENUES, CITY, map.put(VENUES[CITY], S.VENUE, VENUE))
+                    GROUPS = list.append(GROUPS, VENUE_GROUP(ITEMS = []))
+                GROUPS = list.put(GROUPS, VENUE, VENUE_GROUP(ITEMS = list.append(GROUPS[VENUE].ITEMS, MAKE_ITEM(N.ID, S, P, Q))))
+        SUMMARIES = list.append(SUMMARIES, NETWORK_SUMMARY(NETWORK = N, TOTALS = TOTALS(PANELS = PANELS, WEEKLY = WEEKLY)))
+    TAKE IT BACK GROUPING(COUNTRIES = COUNTRIES, CITIES = CITIES, VENUES = VENUES, GROUPS = GROUPS), SUMMARIES
+
+# The place of a name, or NEXT if it is new.
+LEARN IT WELL PLACE_FOR(PLACES: {string: int}, NAME: string, NEXT: int) int
+    STAY HERE KNOWN = PLACES[NAME]
+    WHAT IF THIS IS A DREAM KNOWN == NO CHANCE
+        TAKE IT BACK NEXT
+    TAKE IT BACK KNOWN
+
+LEARN IT WELL MAKE_ITEM(NETWORK: int, S: CATALOGUE.SITE, P: CATALOGUE.PANEL, Q: QUERY) ITEM
+    LIQUID METAL OPEN_HOURS = 0
+    REPEAT H in P.HOURS
+        OPEN_HOURS += H.CLOSES - H.OPENS
+    LIQUID METAL BLOCKED_MASK = 0
+    REPEAT CATEGORY in P.BLOCKED
+        BLOCKED_MASK = int.bitOr(BLOCKED_MASK, int.rotateLeft(1, CATEGORY))
+    TAKE IT BACK ITEM(
+        ID = P.CODE,
+        TITLE = P.LABEL,
+        NETWORK = NETWORK,
+        SITE = S.REFERENCE,
+        STREET = S.STREET,
+        ZIP = S.ZIP,
+        LAT = S.LAT,
+        LON = S.LON,
+        WIDTH = P.WIDTH,
+        HEIGHT = P.HEIGHT,
+        HAS_AUDIO = P.HAS_AUDIO,
+        SINCE = P.INSTALLED,
+        OPEN_HOURS = OPEN_HOURS,
+        WEEKLY = P.WEEKLY,
+        BLOCKED_MASK = BLOCKED_MASK,
+        CPMS = CPMS_OF(P.RATES, Q),
+        TAGS = P.TAGS,
+        PHOTO = LARGEST(P.PHOTOS),
+        NOTES = S.NOTES
+    )
+
+LEARN IT WELL CPMS_OF(RATES: [CATALOGUE.RATE], Q: QUERY) CPMS
+    LIQUID METAL MORNING: int? = NO CHANCE
+    LIQUID METAL NOON: int? = NO CHANCE
+    LIQUID METAL EVENING: int? = NO CHANCE
+    LIQUID METAL NIGHT: int? = NO CHANCE
+    REPEAT R in RATES
+        STAY HERE LEAST = R.MIN_SPEND
+        WHAT IF THIS IS A DREAM LEAST != NO CHANCE
+            WHAT IF THIS IS A DREAM LEAST > Q.BUDGET
+                GO ON
+        STAY HERE CPM = R.CPM * (100 + Q.MARKUP_PCT) / 100
+        HOW DO I LOOK R.DAYPART
+            MORNING
+                MORNING = CPM
+            DAY
+                NOON = CPM
+            EVENING
+                EVENING = CPM
+            NIGHT
+                NIGHT = CPM
+    TAKE IT BACK CPMS(MORNING = MORNING, DAY = NOON, EVENING = EVENING, NIGHT = NIGHT)
+
+# The address of the photo with the most pixels, the first of equals.
+LEARN IT WELL LARGEST(PHOTOS: [CATALOGUE.PHOTO]) string?
+    LIQUID METAL URL: string? = NO CHANCE
+    LIQUID METAL MOST = -1
+    REPEAT P in PHOTOS
+        WHAT IF THIS IS A DREAM P.WIDTH * P.HEIGHT > MOST
+            URL = P.URL
+            MOST = P.WIDTH * P.HEIGHT
+    TAKE IT BACK URL
+
+# The places of the networks, those with the most impressions first, then by id.
+LEARN IT WELL BY_WEEKLY(SUMMARIES: [NETWORK_SUMMARY]) [int]
+    LIQUID METAL PLACES: [int] = []
+    REPEAT PLACE, _ in SUMMARIES
+        PLACES = list.append(PLACES, PLACE)
+    TAKE IT BACK PLACES.sortby((P: int) int => SUMMARIES[P].NETWORK.ID).sortby((P: int) int => -SUMMARIES[P].TOTALS.WEEKLY)
+
+LEARN IT WELL SORTED_NAMES(PLACES: {string: int}) [string]
+    LIQUID METAL NAMES: [string] = []
+    REPEAT NAME, _ in PLACES
+        NAMES = list.append(NAMES, NAME)
+    TAKE IT BACK LIB.SORTED(NAMES)

@@ -1,10 +1,12 @@
 // Runs every variant of the three services against the same calls and compares the answers with the spec.
-// Usage, inside the 5head image: bun servers/check.ts
-import { VARIANTS, type Variant } from '../suite/variants.ts'
+// Usage, inside the 5head image: bun servers/check.ts [variant ...]
+import { SERVICE_VARIANTS, type Variant, serverCommand } from '../suite/variants.ts'
 
 const PORT = 8080
 const base = `http://127.0.0.1:${PORT}`
 let failures = 0
+const wanted = process.argv.slice(2)
+const variants = wanted.length === 0 ? SERVICE_VARIANTS : SERVICE_VARIANTS.filter((variant) => wanted.includes(variant))
 
 // On a Mac the repository is a shared folder. A large program that is still being read from it answers too late.
 await Bun.$`cp -r /repo/out/servers /tmp/servers`
@@ -22,9 +24,7 @@ async function call(method: string, path: string, body?: string): Promise<[numbe
 }
 
 async function withServer(service: string, variant: Variant, env: Record<string, string>, test: (label: string) => Promise<void>) {
-  const out = `/tmp/servers/${service}`
-  const command = variant === 'node' ? ['node', `${out}/node.mjs`] : variant === 'bun' || variant === 'bun-std' ? ['bun', `${out}/${variant}.js`] : [`${out}/${variant}`]
-  const server = Bun.spawn(command, { env: { ...process.env, PORT: String(PORT), ...env }, stdout: 'inherit', stderr: 'inherit' })
+  const server = Bun.spawn(serverCommand(`/tmp/servers/${service}`, variant), { env: { ...process.env, PORT: String(PORT), ...env }, stdout: 'inherit', stderr: 'inherit' })
   try {
     while (!(await fetch(`${base}/healthz`).then((r) => r.ok, () => false))) await Bun.sleep(5)
     const label = `${service} ${variant}`
@@ -72,6 +72,12 @@ async function checkBid(label: string): Promise<void> {
     equal(`${label} ${name}`, await call('POST', '/bid', request), [200, JSON.stringify({ id: 'r1', ...want })])
   }
   const noBid = { status: 204 }
+  // The JVM loads so many classes for its first bids that they miss the deadline, correctly. Ten would open the breakers.
+  answers = [noBid, noBid, noBid, noBid]
+  for (let i = 0; i < 9; i++) {
+    const [, body] = await call('POST', '/bid', request)
+    if (body.includes('"failures":0')) break
+  }
   await ask('second price', [bid(300), bid(500), bid(400), noBid], { winner: { dsp: 1, adId: 'ad-500', priceCents: 400 }, bids: 3, noBids: 1, failures: 0, skipped: 0 })
   await ask('tie', [noBid, bid(500), bid(500), bid(200)], { winner: { dsp: 1, adId: 'ad-500', priceCents: 500 }, bids: 3, noBids: 1, failures: 0, skipped: 0 })
   await ask('floor', [bid(99), bid(100), noBid, noBid], { winner: { dsp: 1, adId: 'ad-100', priceCents: 100 }, bids: 1, noBids: 3, failures: 0, skipped: 0 })
@@ -131,14 +137,14 @@ async function checkPush(label: string): Promise<void> {
 }
 
 const DSPS = [0, 1, 2, 3].map((i) => `http://127.0.0.1:9000/${i}`).join(',')
-for (const variant of VARIANTS) {
+for (const variant of variants) {
   await withServer('tiny', variant, {}, checkTiny)
   await withServer('bid', variant, { DSPS, DEADLINE_MS: '50' }, checkBid)
   await withServer('push', variant, {}, checkPush)
 }
 dsps.stop(true)
-console.log(failures === 0 ? `ok: tiny, bid and push behave the same in ${VARIANTS.join(', ')}` : `${failures} failures`)
-await Bun.write('/repo/out/checks/servers.json', `${JSON.stringify({ ok: failures === 0, at: new Date().toISOString() })}\n`)
+console.log(failures === 0 ? `ok: tiny, bid and push behave the same in ${variants.join(', ')}` : `${failures} failures`)
+if (wanted.length === 0) await Bun.write('/repo/out/checks/servers.json', `${JSON.stringify({ ok: failures === 0, at: new Date().toISOString() })}\n`)
 process.exit(failures === 0 ? 0 : 1)
 
 export {} // a module, so that it may use top-level await

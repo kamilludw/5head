@@ -1,0 +1,11 @@
+<!-- Each of the three services is built from this one: dotnet publish -p:Id=tiny. -->
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <AssemblyName>main</AssemblyName>
+    <RootNamespace>FiveHead.Servers</RootNamespace>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="*.cs;../../$(Id)/csharp/*.cs" />
+  </ItemGroup>
+</Project>

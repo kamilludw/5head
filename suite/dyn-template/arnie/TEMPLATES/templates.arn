@@ -17,7 +17,7 @@ LEARN IT WELL WEATHER() string
             "</body>",
             "</html>",
             ""
-    ], "\n")
+        ], "\n")
 
 LEARN IT WELL DEPARTURES() string
     TAKE IT BACK string.join([
@@ -36,7 +36,7 @@ LEARN IT WELL DEPARTURES() string
             "</body>",
             "</html>",
             ""
-    ], "\n")
+        ], "\n")
 
 LEARN IT WELL MENU() string
     TAKE IT BACK string.join([
@@ -55,7 +55,7 @@ LEARN IT WELL MENU() string
             "</body>",
             "</html>",
             ""
-    ], "\n")
+        ], "\n")
 
 LEARN IT WELL OFFERS() string
     TAKE IT BACK string.join([
@@ -73,7 +73,7 @@ LEARN IT WELL OFFERS() string
             "</body>",
             "</html>",
             ""
-    ], "\n")
+        ], "\n")
 
 LEARN IT WELL FIXTURES() string
     TAKE IT BACK string.join([
@@ -89,4 +89,4 @@ LEARN IT WELL FIXTURES() string
             "</body>",
             "</html>",
             ""
-    ], "\n")
+        ], "\n")

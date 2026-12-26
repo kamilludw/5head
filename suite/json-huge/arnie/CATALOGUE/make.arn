@@ -1,0 +1,138 @@
+I HAVE DETAILED FILES JSON
+
+I HAVE DETAILED FILES LIB
+
+JUDGMENT DAY IS INEVITABLE SITES_PER_NETWORK = 160
+
+## The catalogue as its owner sends it, with a site for each screen.
+TURN IT ON LEARN IT WELL MAKE_CATALOGUE(POOL: [LIB.SCREEN]) string
+    LIQUID METAL STATE = LIB.SEEDED(2)
+    LIQUID METAL NETWORKS: [string] = []
+    REPEAT list.length(NETWORKS) * SITES_PER_NETWORK < list.length(POOL)
+        STAY HERE START = list.length(NETWORKS) * SITES_PER_NETWORK
+        STAY HERE NEW, NEXT = MAKE_NETWORK(STATE, list.length(NETWORKS) + 1, POOL[START..START + SITES_PER_NETWORK])
+        NETWORKS = list.append(NETWORKS, NEW)
+        STATE = NEXT
+    TAKE IT BACK "\{\"owner\":{JSON.QUOTED("Überblick \"Alles\" \\ Tout")},\"generatedAt\":1798000000,\"networks\":[{string.join(NETWORKS, ",")}]\}"
+
+LEARN IT WELL PICK(STATE: int, NAMES: [string]) string
+    TAKE IT BACK NAMES[LIB.BELOW(STATE, list.length(NAMES))]
+
+LEARN IT WELL MAKE_NETWORK(SEED: int, ID: int, SCREENS: [LIB.SCREEN]) (string, int)
+    STAY HERE NAMES = ["Nordlicht Außenwerbung", "Café Média", "Gebrüder \"Groß\" & Söhne", "Österreich Plakat", "Señal Urbana", "Tromsø Skjerm", "Big Screen 🎬 Co", "Škoda & Čapek"]
+    STAY HERE NAME = LIB.DRAW(SEED)
+    LIQUID METAL STATE = LIB.DRAW(NAME)
+    LIQUID METAL PHONE = "null"
+    WHAT IF THIS IS A DREAM LIB.BELOW(STATE, 3) != 0
+        STATE = LIB.DRAW(STATE)
+        PHONE = "\"+00 {100000 + LIB.BELOW(STATE, 900000)}\""
+    LIQUID METAL SITES: [string] = []
+    REPEAT S in SCREENS
+        STAY HERE NEW, NEXT = MAKE_SITE(STATE, S)
+        SITES = list.append(SITES, NEW)
+        STATE = NEXT
+    STAY HERE CONTACT = "\{\"email\":\"sales{ID}@example.com\",\"phone\":{PHONE}\}"
+    TAKE IT BACK "\{\"id\":{ID},\"name\":{JSON.QUOTED("{PICK(NAME, NAMES)} {ID}")},\"contact\":{CONTACT},\"sites\":[{string.join(SITES, ",")}]\}", STATE
+
+LEARN IT WELL MAKE_SITE(SEED: int, S: LIB.SCREEN) (string, int)
+    STAY HERE ALL_NOTES = ["Ring \"Haus C\",\nthen ask for Zoë.", "Path: C:\\signage\\player", "Ladder needed\t(3 m)", "Clé à la réception", "Gate closes at 18:00", "Пропуск нужен"]
+    LIQUID METAL STATE = LIB.DRAW(SEED)
+    LIQUID METAL ZIP = "null"
+    WHAT IF THIS IS A DREAM LIB.BELOW(STATE, 4) != 0
+        STATE = LIB.DRAW(STATE)
+        ZIP = "\"{10000 + LIB.BELOW(STATE, 90000)}\""
+    STATE = LIB.DRAW(STATE)
+    LIQUID METAL NOTES = "null"
+    WHAT IF THIS IS A DREAM LIB.BELOW(STATE, 3) == 0
+        STATE = LIB.DRAW(STATE)
+        NOTES = JSON.QUOTED(PICK(STATE, ALL_NOTES))
+    STATE = LIB.DRAW(STATE)
+    STAY HERE COUNT = 1 + LIB.BELOW(STATE, 3)
+    LIQUID METAL PANELS: [string] = []
+    REPEAT list.length(PANELS) < COUNT
+        STAY HERE NEW, NEXT = MAKE_PANEL(STATE, S, list.length(PANELS) + 1)
+        PANELS = list.append(PANELS, NEW)
+        STATE = NEXT
+    STAY HERE ADDRESS = "\{\"street\":{JSON.QUOTED(S.NAME)},\"zip\":{ZIP},\"city\":{JSON.QUOTED(S.CITY)},\"country\":{JSON.QUOTED(S.COUNTRY)}\}"
+    STAY HERE POSITION = "[{MILLIONTHS(S.LAT)},{MILLIONTHS(S.LON)}]"
+    TAKE IT BACK "\{\"ref\":\"SITE-{S.ID}\",\"address\":{ADDRESS},\"venue\":{JSON.QUOTED(S.VENUE)},\"position\":{POSITION},\"notes\":{NOTES},\"panels\":[{string.join(PANELS, ",")}]\}", STATE
+
+LEARN IT WELL MILLIONTHS(DEGREES: float) int
+    TAKE IT BACK LIB.WHOLE(float.floor(DEGREES * 1000000.0))
+
+LEARN IT WELL MAKE_PANEL(SEED: int, S: LIB.SCREEN, NUMBER: int) (string, int)
+    STAY HERE LABELS = ["Foyer – north", "Główne wejście", "Lift \"B\"", "Quai n° 4", "Food court ☕", "Übergang Süd", "Rolltreppe ↑", "Kassen 1/2"]
+    STAY HERE CODE = "{S.CODE}-{NUMBER}"
+    LIQUID METAL STATE = LIB.DRAW(SEED)
+    LIQUID METAL LABEL = "null"
+    WHAT IF THIS IS A DREAM LIB.BELOW(STATE, 3) != 0
+        STATE = LIB.DRAW(STATE)
+        LABEL = JSON.QUOTED(PICK(STATE, LABELS))
+    STATE = LIB.DRAW(STATE)
+    LIQUID METAL AUDIO = "false"
+    WHAT IF THIS IS A DREAM LIB.BELOW(STATE, 5) == 0
+        AUDIO = "true"
+    STATE = LIB.DRAW(STATE)
+    LIQUID METAL INSTALLED = "null"
+    WHAT IF THIS IS A DREAM LIB.BELOW(STATE, 4) != 0
+        STAY HERE YEAR = LIB.DRAW(STATE)
+        STAY HERE MONTH = LIB.DRAW(YEAR)
+        STATE = LIB.DRAW(MONTH)
+        INSTALLED = "\"20{10 + LIB.BELOW(YEAR, 16)}-0{1 + LIB.BELOW(MONTH, 9)}-{10 + LIB.BELOW(STATE, 19)}\""
+    LIQUID METAL HOURS: [string] = []
+    REPEAT list.length(HOURS) < 7
+        STAY HERE OPENS = LIB.DRAW(STATE)
+        STATE = LIB.DRAW(OPENS)
+        HOURS = list.append(HOURS, "[{LIB.BELOW(OPENS, 9)},{18 + LIB.BELOW(STATE, 7)}]")
+    STAY HERE RATES, AFTER_RATES = MAKE_RATES(STATE, S)
+    STAY HERE WEEKLY = LIB.DRAW(AFTER_RATES)
+    STATE = LIB.DRAW(WEEKLY)
+    STAY HERE BLOCKED_COUNT = LIB.BELOW(STATE, 5)
+    LIQUID METAL BLOCKED: [string] = []
+    REPEAT list.length(BLOCKED) < BLOCKED_COUNT
+        STATE = LIB.DRAW(STATE)
+        BLOCKED = list.append(BLOCKED, string.fromInt(LIB.BELOW(STATE, 24)))
+    LIQUID METAL TAGS: [string] = []
+    REPEAT TAG in S.TAGS
+        TAGS = list.append(TAGS, JSON.QUOTED(TAG))
+    STAY HERE PHOTOS, AFTER_PHOTOS = MAKE_PHOTOS(STATE, CODE)
+    TAKE IT BACK string.join([
+            "\{\"code\":{JSON.QUOTED(CODE)},\"label\":{LABEL},\"size\":[{S.WIDTH},{S.HEIGHT}],\"audio\":{AUDIO}",
+            "\"installed\":{INSTALLED},\"hours\":[{string.join(HOURS, ",")}],\"rates\":[{RATES}]",
+            "\"weekly\":{S.WEEKLY_IMPRESSIONS + LIB.BELOW(WEEKLY, 50000)},\"blocked\":[{string.join(BLOCKED, ",")}]",
+            "\"tags\":[{string.join(TAGS, ",")}]{PHOTOS}\}"
+        ], ","), AFTER_PHOTOS
+
+LEARN IT WELL MAKE_RATES(SEED: int, S: LIB.SCREEN) (string, int)
+    LIQUID METAL STATE = SEED
+    LIQUID METAL DAYPARTS: [string] = []
+    REPEAT PART in ["morning", "day", "evening", "night"]
+        STATE = LIB.DRAW(STATE)
+        WHAT IF THIS IS A DREAM LIB.BELOW(STATE, 4) != 0
+            DAYPARTS = list.append(DAYPARTS, PART)
+    LIQUID METAL RATES: [string] = []
+    REPEAT PART in DAYPARTS
+        STAY HERE CPM = LIB.DRAW(STATE)
+        STATE = LIB.DRAW(CPM)
+        LIQUID METAL LEAST = "null"
+        WHAT IF THIS IS A DREAM LIB.BELOW(STATE, 2) != 0
+            STATE = LIB.DRAW(STATE)
+            LEAST = string.fromInt(LIB.BELOW(STATE, 200000))
+        RATES = list.append(RATES, "\{\"daypart\":\"{PART}\",\"cpm\":{S.FLOOR_CENTS + LIB.BELOW(CPM, 1500)},\"minSpend\":{LEAST}\}")
+    TAKE IT BACK string.join(RATES, ","), STATE
+
+# The member with its comma, or nothing.
+LEARN IT WELL MAKE_PHOTOS(SEED: int, CODE: string) (string, int)
+    LIQUID METAL STATE = LIB.DRAW(SEED)
+    WHAT IF THIS IS A DREAM LIB.BELOW(STATE, 3) == 0
+        TAKE IT BACK "", STATE
+    STATE = LIB.DRAW(STATE)
+    STAY HERE COUNT = 1 + LIB.BELOW(STATE, 3)
+    LIQUID METAL PHOTOS: [string] = []
+    REPEAT list.length(PHOTOS) < COUNT
+        STAY HERE VERSION = LIB.DRAW(STATE)
+        STAY HERE WIDTH = LIB.DRAW(VERSION)
+        STATE = LIB.DRAW(WIDTH)
+        STAY HERE URL = "https://img.example.com/{CODE}/{list.length(PHOTOS) + 1}.jpg?v={LIB.BELOW(VERSION, 1000)}"
+        PHOTOS = list.append(PHOTOS, "\{\"url\":\"{URL}\",\"width\":{400 * (1 + LIB.BELOW(WIDTH, 4))},\"height\":{300 * (1 + LIB.BELOW(STATE, 4))}\}")
+    TAKE IT BACK ",\"photos\":[{string.join(PHOTOS, ",")}]", STATE

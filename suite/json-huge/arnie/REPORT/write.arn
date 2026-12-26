@@ -1,0 +1,112 @@
+LEARN IT WELL WRITE_TOTALS(T: TOTALS) string
+    TAKE IT BACK "\"panels\":{T.PANELS},\"weekly\":{T.WEEKLY}"
+
+LEARN IT WELL WRITE_COUNTRIES(G: GROUPING) (string, TOTALS)
+    LIQUID METAL T = TOTALS(PANELS = 0, WEEKLY = 0)
+    LIQUID METAL COUNTRIES: [string] = []
+    REPEAT COUNTRY in SORTED_NAMES(G.COUNTRIES)
+        STAY HERE CITIES, INNER = WRITE_CITIES(G, G.CITIES[PLACE_FOR(G.COUNTRIES, COUNTRY, 0)])
+        COUNTRIES = list.append(COUNTRIES, "\{\"country\":{JSON.QUOTED(COUNTRY)},{WRITE_TOTALS(INNER)},\"cities\":[{CITIES}]\}")
+        T = SUM_OF(T, INNER)
+    TAKE IT BACK string.join(COUNTRIES, ","), T
+
+LEARN IT WELL WRITE_CITIES(G: GROUPING, PLACES: {string: int}) (string, TOTALS)
+    LIQUID METAL T = TOTALS(PANELS = 0, WEEKLY = 0)
+    LIQUID METAL CITIES: [string] = []
+    REPEAT CITY in SORTED_NAMES(PLACES)
+        STAY HERE VENUES, INNER = WRITE_VENUES(G, G.VENUES[PLACE_FOR(PLACES, CITY, 0)])
+        CITIES = list.append(CITIES, "\{\"city\":{JSON.QUOTED(CITY)},{WRITE_TOTALS(INNER)},\"venues\":[{VENUES}]\}")
+        T = SUM_OF(T, INNER)
+    TAKE IT BACK string.join(CITIES, ","), T
+
+LEARN IT WELL WRITE_VENUES(G: GROUPING, PLACES: {string: int}) (string, TOTALS)
+    LIQUID METAL T = TOTALS(PANELS = 0, WEEKLY = 0)
+    LIQUID METAL VENUES: [string] = []
+    REPEAT VENUE in SORTED_NAMES(PLACES)
+        STAY HERE CONTENT, INNER = WRITE_ITEMS(G.GROUPS[PLACE_FOR(PLACES, VENUE, 0)].ITEMS)
+        VENUES = list.append(VENUES, "\{\"venue\":{JSON.QUOTED(VENUE)},{WRITE_TOTALS(INNER)},{CONTENT}\}")
+        T = SUM_OF(T, INNER)
+    TAKE IT BACK string.join(VENUES, ","), T
+
+# The members of a venue that follow its totals.
+LEARN IT WELL WRITE_ITEMS(ITEMS: [ITEM]) (string, TOTALS)
+    LIQUID METAL IDS: [string] = []
+    REPEAT I in ITEMS
+        IDS = list.append(IDS, I.ID)
+    LIQUID METAL WRITTEN: [string] = []
+    LIQUID METAL WEEKLY = 0
+    LIQUID METAL LOWEST: int? = NO CHANCE
+    LIQUID METAL HIGHEST: int? = NO CHANCE
+    REPEAT PLACE in LIB.SORTED_PLACES(IDS).sortby((P: int) int => -ITEMS[P].WEEKLY)
+        WRITTEN = list.append(WRITTEN, WRITE_ITEM(ITEMS[PLACE]))
+        WEEKLY += ITEMS[PLACE].WEEKLY
+        STAY HERE CPMS_HERE = ITEMS[PLACE].CPMS
+        LOWEST = LOWER(LOWEST, LOWER(LOWER(CPMS_HERE.MORNING, CPMS_HERE.DAY), LOWER(CPMS_HERE.EVENING, CPMS_HERE.NIGHT)))
+        HIGHEST = HIGHER(HIGHEST, HIGHER(HIGHER(CPMS_HERE.MORNING, CPMS_HERE.DAY), HIGHER(CPMS_HERE.EVENING, CPMS_HERE.NIGHT)))
+    STAY HERE RANGE = "{INT_MEMBER("lowestCpm", LOWEST)}{INT_MEMBER("highestCpm", HIGHEST)}"
+    TAKE IT BACK "{RANGE}\"items\":[{string.join(WRITTEN, ",")}]", TOTALS(PANELS = list.length(ITEMS), WEEKLY = WEEKLY)
+
+LEARN IT WELL LOWER(A: int?, B: int?) int?
+    WHAT IF THIS IS A DREAM A == NO CHANCE
+        TAKE IT BACK B
+    WHAT IF THIS IS A DREAM B == NO CHANCE
+        TAKE IT BACK A
+    WHAT IF THIS IS A DREAM A < B
+        TAKE IT BACK A
+    TAKE IT BACK B
+
+LEARN IT WELL HIGHER(A: int?, B: int?) int?
+    WHAT IF THIS IS A DREAM A == NO CHANCE
+        TAKE IT BACK B
+    WHAT IF THIS IS A DREAM B == NO CHANCE
+        TAKE IT BACK A
+    WHAT IF THIS IS A DREAM A > B
+        TAKE IT BACK A
+    TAKE IT BACK B
+
+# These two write a member and a comma, or nothing without a value.
+LEARN IT WELL INT_MEMBER(NAME: string, VALUE: int?) string
+    WHAT IF THIS IS A DREAM VALUE == NO CHANCE
+        TAKE IT BACK ""
+    TAKE IT BACK "\"{NAME}\":{VALUE},"
+
+LEARN IT WELL TEXT_MEMBER(NAME: string, VALUE: string?) string
+    WHAT IF THIS IS A DREAM VALUE == NO CHANCE
+        TAKE IT BACK ""
+    TAKE IT BACK "\"{NAME}\":{JSON.QUOTED(VALUE)},"
+
+LEARN IT WELL WITHOUT_COMMA(MEMBERS: string) string
+    WHAT IF THIS IS A DREAM MEMBERS == ""
+        TAKE IT BACK ""
+    TAKE IT BACK string.cutLast(MEMBERS, ",")[0]
+
+LEARN IT WELL WRITE_ITEM(I: ITEM) string
+    LIQUID METAL ORIENTATION = "landscape"
+    WHAT IF THIS IS A DREAM I.HEIGHT > I.WIDTH
+        ORIENTATION = "portrait"
+    LIQUID METAL AUDIO = "false"
+    WHAT IF THIS IS A DREAM I.HAS_AUDIO
+        AUDIO = "true"
+    LIQUID METAL TAGS = ""
+    WHAT IF THIS IS A DREAM list.length(I.TAGS) > 0
+        TAGS = "\"tags\":[{string.join(I.TAGS.map((T: string) string => JSON.QUOTED(T)), ",")}],"
+    STAY HERE CPM = "{INT_MEMBER("morning", I.CPMS.MORNING)}{INT_MEMBER("day", I.CPMS.DAY)}{INT_MEMBER("evening", I.CPMS.EVENING)}{INT_MEMBER("night", I.CPMS.NIGHT)}"
+    STAY HERE MEMBERS = string.join([
+            "\"id\":{JSON.QUOTED(I.ID)},",
+            TEXT_MEMBER("title", I.TITLE),
+            "\"network\":{I.NETWORK},\"site\":{JSON.QUOTED(I.SITE)},\"street\":{JSON.QUOTED(I.STREET)},",
+            TEXT_MEMBER("zip", I.ZIP),
+            "\"lat\":{I.LAT},\"lon\":{I.LON},\"width\":{I.WIDTH},\"height\":{I.HEIGHT},",
+            "\"orientation\":\"{ORIENTATION}\",\"audio\":{AUDIO},",
+            TEXT_MEMBER("since", I.SINCE),
+            "\"openHours\":{I.OPEN_HOURS},\"weekly\":{I.WEEKLY},\"blockedMask\":{I.BLOCKED_MASK},",
+            "\"cpm\":\{{WITHOUT_COMMA(CPM)}\},",
+            TAGS,
+            TEXT_MEMBER("photo", I.PHOTO),
+            TEXT_MEMBER("notes", I.NOTES)
+        ], "")
+    TAKE IT BACK "\{{WITHOUT_COMMA(MEMBERS)}\}"
+
+LEARN IT WELL WRITE_SUMMARY(S: NETWORK_SUMMARY) string
+    STAY HERE N = S.NETWORK
+    TAKE IT BACK "\{\"id\":{N.ID},\"name\":{JSON.QUOTED(N.NAME)},\"email\":{JSON.QUOTED(N.EMAIL)},{TEXT_MEMBER("phone", N.PHONE)}\"sites\":{list.length(N.SITES)},{WRITE_TOTALS(S.TOTALS)}\}"

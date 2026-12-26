@@ -26,4 +26,5 @@ for s in bid push tiny; do
 done
 bun compile --no-compile-runtime tiny/ts/bun.ts --outfile=/repo/out/servers/tiny/bun-aot.shared >/dev/null
 bun compile --no-compile-runtime tiny/bun/main.ts --outfile=/repo/out/servers/tiny/bun-std-aot.shared >/dev/null
+for language in ocaml csharp java; do sh build/$language.sh bid push tiny; done
 ls -l /repo/out/servers/*

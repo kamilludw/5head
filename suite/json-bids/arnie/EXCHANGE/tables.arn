@@ -1,0 +1,54 @@
+## What the names and numbers of the incoming dialect are for the partner.
+TURN IT ON WHAT'S IN THIS TABLES
+    EUR_RATES: {string: int}
+    VENUES: {string: string}
+    COUNTRIES: {string: string}
+    CATEGORIES: {string: string}
+
+## Makes the tables.
+TURN IT ON LEARN IT WELL MAKE_TABLES() TABLES
+    TAKE IT BACK TABLES(
+        # In millionths of a euro.
+        EUR_RATES = {"EUR": 1000000, "GBP": 1172000, "DKK": 134000, "NOK": 85300, "SEK": 88100},
+        VENUES = {
+            "transit.airports": "airport",
+            "transit.buses.shelter": "bus_shelter",
+            "transit.subway": "metro",
+            "transit.train_stations": "rail",
+            "retail.gas_stations": "petrol",
+            "retail.grocery": "supermarket",
+            "retail.malls": "mall",
+            "retail.convenience": "retail",
+            "outdoor.urban_panels": "street",
+            "health.gyms": "gym",
+            "education.colleges": "university",
+            "office.lobbies": "office",
+            "leisure.bars": "pub",
+            "leisure.cafes": "cafe",
+            "leisure.cinemas": "cinema",
+            "leisure.stadiums": "stadium"
+        },
+        COUNTRIES = {
+            "AUT": "AT",
+            "BEL": "BE",
+            "DNK": "DK",
+            "EST": "EE",
+            "ESP": "ES",
+            "FIN": "FI",
+            "FRA": "FR",
+            "GBR": "GB",
+            "IRL": "IE",
+            "NLD": "NL",
+            "NOR": "NO",
+            "SWE": "SE"
+        },
+        CATEGORIES = {
+            "IAB7": "health",
+            "IAB8": "alcohol",
+            "IAB9": "gambling",
+            "IAB11": "politics",
+            "IAB14": "dating",
+            "IAB23": "religion",
+            "IAB25": "adult"
+        }
+    )

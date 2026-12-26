@@ -1,0 +1,123 @@
+I HAVE DETAILED FILES LIB
+
+WHAT'S IN THIS WORD_COUNT
+    WORD: string
+    TIMES: int
+    FILES: int
+
+# The lines with a word of one file, and how often each word is in it.
+WHAT'S IN THIS FINDINGS
+    LINES: [string]
+    TIMES: [int]
+
+IT'S SHOWTIME
+    STAY HERE PROBLEM = SEARCH_TREE()
+    WHAT IF THIS IS A DREAM PROBLEM != NO CHANCE
+        STAY HERE _ = ioStderr(bytes.encode("{PROBLEM}\n"))
+        ioStatus(1)
+
+# Prints what it finds, or returns why it cannot.
+DO IT LEARN IT WELL SEARCH_TREE() string?
+    STAY HERE ROOT, MISSING = ioArgument(0)
+    WHAT IF THIS IS A DREAM MISSING != NO CHANCE
+        TAKE IT BACK "usage: cli-search <directory>"
+    STAY HERE PATHS, UNLISTED = LIST_FILES(ROOT)
+    WHAT IF THIS IS A DREAM UNLISTED != NO CHANCE
+        TAKE IT BACK UNLISTED
+    LIQUID METAL COUNTS: [WORD_COUNT] = []
+    REPEAT WORD in ["battery", "error", "offline", "overheated", "reboot", "retry", "signature", "timeout"]
+        COUNTS = list.append(COUNTS, WORD_COUNT(WORD = WORD, TIMES = 0, FILES = 0))
+    LIQUID METAL FOUND: [string] = []
+    LIQUID METAL BINARY = 0
+    REPEAT PATH in LIB.SORTED(PATHS)
+        STAY HERE DATA, UNREAD = ioRead("{ROOT}/{PATH}")
+        WHAT IF THIS IS A DREAM UNREAD != NO CHANCE
+            TAKE IT BACK "cannot read {PATH}"
+        WHAT IF THIS IS A DREAM bytes.search(DATA, bytes.fromInt(0)) != NO CHANCE
+            BINARY += 1
+            GO ON
+        STAY HERE CONTENT = string.decode(DATA)
+        WHAT IF THIS IS A DREAM CONTENT == NO CHANCE
+            TAKE IT BACK "{PATH} is not UTF-8"
+        STAY HERE NEW = SEARCH_FILE(PATH, CONTENT, COUNTS)
+        REPEAT LINE in NEW.LINES
+            FOUND = list.append(FOUND, LINE)
+        REPEAT N, TIMES in NEW.TIMES
+            WHAT IF THIS IS A DREAM TIMES > 0
+                COUNTS = list.put(COUNTS, N, WORD_COUNT(WORD = COUNTS[N].WORD, TIMES = COUNTS[N].TIMES + TIMES, FILES = COUNTS[N].FILES + 1))
+    STAY HERE OUT = REPORT(FOUND, COUNTS, list.length(PATHS) - BINARY, BINARY)
+    WHAT IF THIS IS A DREAM ioStdout(bytes.encode(OUT)) != NO CHANCE
+        TAKE IT BACK "cannot write the report"
+    TAKE IT BACK NO CHANCE
+
+# The paths below a directory, with / between names, and what went wrong. Names that start with a dot are left out.
+DO IT LEARN IT WELL LIST_FILES(ROOT: string) ([string], string?)
+    LIQUID METAL FILES: [string] = []
+    LIQUID METAL PREFIXES = [""]
+    LIQUID METAL N = 0
+    REPEAT N < list.length(PREFIXES)
+        STAY HERE NAMES, UNLISTED = ioDirectory("{ROOT}/{PREFIXES[N]}")
+        WHAT IF THIS IS A DREAM UNLISTED != NO CHANCE
+            TAKE IT BACK FILES, "cannot list {ROOT}/{PREFIXES[N]}"
+        REPEAT NAME in NAMES
+            WHAT IF THIS IS A DREAM string.hasPrefix(NAME, ".")
+                GO ON
+            STAY HERE PATH = "{PREFIXES[N]}{NAME}"
+            STAY HERE KIND, UNKNOWN = ioKind("{ROOT}/{PATH}")
+            WHAT IF THIS IS A DREAM UNKNOWN != NO CHANCE
+                TAKE IT BACK FILES, "cannot read {PATH}"
+            WHAT IF THIS IS A DREAM KIND == "directory"
+                PREFIXES = list.append(PREFIXES, "{PATH}/")
+            WHAT IF THIS IS A DREAM KIND == "file"
+                FILES = list.append(FILES, PATH)
+        N += 1
+    TAKE IT BACK FILES, NO CHANCE
+
+LEARN IT WELL SEARCH_FILE(PATH: string, CONTENT: string, WORDS: [WORD_COUNT]) FINDINGS
+    LIQUID METAL FOUND: [string] = []
+    LIQUID METAL TIMES = [0, 0, 0, 0, 0, 0, 0, 0]
+    REPEAT NUMBER, LINE in string.split(CONTENT, "\n")
+        LIQUID METAL IS_FOUND = NEGATIVE
+        REPEAT N, W in WORDS
+            STAY HERE COUNT = COUNT_WORD(bytes.encode(LINE), bytes.encode(W.WORD))
+            WHAT IF THIS IS A DREAM COUNT > 0
+                TIMES = list.put(TIMES, N, TIMES[N] + COUNT)
+                IS_FOUND = AFFIRMATIVE
+        WHAT IF THIS IS A DREAM IS_FOUND
+            FOUND = list.append(FOUND, "{PATH}:{NUMBER + 1}: {LINE}")
+    TAKE IT BACK FINDINGS(LINES = FOUND, TIMES = TIMES)
+
+# How often the word stands alone in the line.
+LEARN IT WELL COUNT_WORD(LINE: bytes, WORD: bytes) int
+    LIQUID METAL COUNT = 0
+    LIQUID METAL FROM = 0
+    REPEAT
+        STAY HERE AT = bytes.search(bytes.slice(LINE, FROM, bytes.length(LINE)), WORD)
+        WHAT IF THIS IS A DREAM AT == NO CHANCE
+            TAKE IT BACK COUNT
+        STAY HERE END = FROM + AT + bytes.length(WORD)
+        WHAT IF THIS IS A DREAM !IS_WORD_BYTE(LINE, FROM + AT - 1) && !IS_WORD_BYTE(LINE, END)
+            COUNT += 1
+        FROM = END
+
+# Whether there is an ASCII letter, a digit or an underscore at this place.
+LEARN IT WELL IS_WORD_BYTE(LINE: bytes, AT: int) bool
+    WHAT IF THIS IS A DREAM AT < 0 || AT >= bytes.length(LINE)
+        TAKE IT BACK NEGATIVE
+    STAY HERE C = bytes.at(LINE, AT)
+    TAKE IT BACK C >= 97 && C <= 122 || C >= 65 && C <= 90 || C >= 48 && C <= 57 || C == 95
+
+LEARN IT WELL REPORT(FOUND: [string], COUNTS: [WORD_COUNT], FILES: int, BINARY: int) string
+    LIQUID METAL LINES = list.append(FOUND, "")
+    REPEAT C in COUNTS
+        LINES = list.append(LINES, "{C.WORD}{SPACES(10 - string.length(C.WORD))} {SPACES(6 - string.length("{C.TIMES}"))}{C.TIMES} times in {C.FILES} files")
+    LINES = list.append(LINES, "{FILES} files searched, {BINARY} binary, {list.length(FOUND)} lines found")
+    TAKE IT BACK "{string.join(LINES, "\n")}\n"
+
+LEARN IT WELL SPACES(COUNT: int) string
+    LIQUID METAL ALL = ""
+    LIQUID METAL N = 0
+    REPEAT N < COUNT
+        ALL = "{ALL} "
+        N += 1
+    TAKE IT BACK ALL

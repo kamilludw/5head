@@ -1,0 +1,252 @@
+I HAVE DETAILED FILES CHARACTERS
+
+## A text that is valid JSON, cut into tokens: the keys and values, in the order of the text. STARTS has the place of
+## their first byte. ENDS has the place after a key or a simple value, and for a list or an object the number of the
+## token after its last one. string.jsonParse would make a string of each token, and of each comma and colon.
+TURN IT ON WHAT'S IN THIS DOCUMENT
+    SOURCE: bytes
+    STARTS: [int]
+    ENDS: [int]
+
+## Checks and cuts up a text. Token 0 is the whole value.
+TURN IT ON LEARN IT WELL PARSE(CONTENT: string) DOCUMENT?
+    STAY HERE SOURCE = bytes.encode(CONTENT)
+    LIQUID METAL STARTS: [int] = []
+    LIQUID METAL ENDS: [int] = []
+    # The tokens of the lists and objects around AT. Only the first DEPTH count, as lists cannot shrink in place.
+    LIQUID METAL OPEN: [int] = []
+    LIQUID METAL DEPTH = 0
+    LIQUID METAL AT = AFTER_SPACE(SOURCE, 0)
+    LIQUID METAL IS_IN_OBJECT = NEGATIVE
+    REPEAT
+        WHAT IF THIS IS A DREAM IS_IN_OBJECT
+            STAY HERE KEY_END = STRING_END(SOURCE, AT)
+            STAY HERE COLON = AFTER_SPACE(SOURCE, KEY_END)
+            WHAT IF THIS IS A DREAM KEY_END == AT || PEEK(SOURCE, COLON) != 58
+                TAKE IT BACK NO CHANCE
+            STARTS = list.append(STARTS, AT)
+            ENDS = list.append(ENDS, KEY_END)
+            AT = AFTER_SPACE(SOURCE, COLON + 1)
+
+        STAY HERE FIRST = PEEK(SOURCE, AT)
+        LIQUID METAL IS_COMPLETE = AFFIRMATIVE
+        STARTS = list.append(STARTS, AT)
+        WHAT IF THIS IS A DREAM FIRST == 91 || FIRST == 123
+            WHAT IF THIS IS A DREAM DEPTH < list.length(OPEN)
+                OPEN = list.put(OPEN, DEPTH, list.length(ENDS))
+            I GUESS NOT
+                OPEN = list.append(OPEN, list.length(ENDS))
+            DEPTH += 1
+            ENDS = list.append(ENDS, 0)
+            IS_IN_OBJECT = FIRST == 123
+            AT = AFTER_SPACE(SOURCE, AT + 1)
+            # The closing brackets are two after the opening ones.
+            IS_COMPLETE = PEEK(SOURCE, AT) == FIRST + 2
+        I GUESS NOT
+            STAY HERE END = SIMPLE_END(SOURCE, AT, FIRST)
+            WHAT IF THIS IS A DREAM END == AT
+                TAKE IT BACK NO CHANCE
+            ENDS = list.append(ENDS, END)
+            AT = AFTER_SPACE(SOURCE, END)
+
+        REPEAT IS_COMPLETE
+            WHAT IF THIS IS A DREAM DEPTH == 0
+                WHAT IF THIS IS A DREAM AT < bytes.length(SOURCE)
+                    TAKE IT BACK NO CHANCE
+                TAKE IT BACK DOCUMENT(SOURCE = SOURCE, STARTS = STARTS, ENDS = ENDS)
+            STAY HERE NEXT = PEEK(SOURCE, AT)
+            STAY HERE OWNER = OPEN[DEPTH - 1]
+            WHAT IF THIS IS A DREAM NEXT != 44 && NEXT != bytes.at(SOURCE, STARTS[OWNER]) + 2
+                TAKE IT BACK NO CHANCE
+            AT = AFTER_SPACE(SOURCE, AT + 1)
+            WHAT IF THIS IS A DREAM NEXT == 44
+                ABORT MISSION
+            ENDS = list.put(ENDS, OWNER, list.length(ENDS))
+            DEPTH -= 1
+            WHAT IF THIS IS A DREAM DEPTH > 0
+                IS_IN_OBJECT = bytes.at(SOURCE, STARTS[OPEN[DEPTH - 1]]) == 123
+
+# The byte at AT, or 0 at the end; a zero byte is never valid.
+LEARN IT WELL PEEK(SOURCE: bytes, AT: int) int
+    WHAT IF THIS IS A DREAM AT < bytes.length(SOURCE)
+        TAKE IT BACK bytes.at(SOURCE, AT)
+    TAKE IT BACK 0
+
+LEARN IT WELL AFTER_SPACE(SOURCE: bytes, START: int) int
+    LIQUID METAL AT = START
+    REPEAT PEEK(SOURCE, AT) == 32 || PEEK(SOURCE, AT) == 10 || PEEK(SOURCE, AT) == 13 || PEEK(SOURCE, AT) == 9
+        AT += 1
+    TAKE IT BACK AT
+
+# The place after the string, number or word at AT, or AT if there is none.
+LEARN IT WELL SIMPLE_END(SOURCE: bytes, AT: int, FIRST: int) int
+    WHAT IF THIS IS A DREAM FIRST == 34
+        TAKE IT BACK STRING_END(SOURCE, AT)
+    WHAT IF THIS IS A DREAM FIRST == 45 || IS_DIGIT(FIRST)
+        TAKE IT BACK NUMBER_END(SOURCE, AT)
+    REPEAT WORD in ["null", "true", "false"]
+        WHAT IF THIS IS A DREAM IS_AT(SOURCE, AT, bytes.encode(WORD))
+            TAKE IT BACK AT + bytes.length(bytes.encode(WORD))
+    TAKE IT BACK AT
+
+LEARN IT WELL IS_AT(SOURCE: bytes, AT: int, WANTED: bytes) bool
+    LIQUID METAL N = 0
+    REPEAT N < bytes.length(WANTED)
+        WHAT IF THIS IS A DREAM PEEK(SOURCE, AT + N) != bytes.at(WANTED, N)
+            TAKE IT BACK NEGATIVE
+        N += 1
+    TAKE IT BACK AFFIRMATIVE
+
+LEARN IT WELL IS_DIGIT(CHARACTER: int) bool
+    TAKE IT BACK CHARACTER >= 48 && CHARACTER <= 57
+
+LEARN IT WELL AFTER_DIGITS(SOURCE: bytes, START: int) int
+    LIQUID METAL AT = START
+    REPEAT IS_DIGIT(PEEK(SOURCE, AT))
+        AT += 1
+    TAKE IT BACK AT
+
+LEARN IT WELL NUMBER_END(SOURCE: bytes, START: int) int
+    LIQUID METAL AT = START
+    WHAT IF THIS IS A DREAM PEEK(SOURCE, AT) == 45
+        AT += 1
+    STAY HERE WHOLE_END = AFTER_DIGITS(SOURCE, AT)
+    WHAT IF THIS IS A DREAM WHOLE_END == AT || PEEK(SOURCE, AT) == 48 && WHOLE_END > AT + 1
+        TAKE IT BACK START
+    AT = WHOLE_END
+    WHAT IF THIS IS A DREAM PEEK(SOURCE, AT) == 46
+        STAY HERE FRACTION = AT + 1
+        AT = AFTER_DIGITS(SOURCE, FRACTION)
+        WHAT IF THIS IS A DREAM AT == FRACTION
+            TAKE IT BACK START
+    WHAT IF THIS IS A DREAM PEEK(SOURCE, AT) == 101 || PEEK(SOURCE, AT) == 69
+        LIQUID METAL EXPONENT = AT + 1
+        WHAT IF THIS IS A DREAM PEEK(SOURCE, EXPONENT) == 43 || PEEK(SOURCE, EXPONENT) == 45
+            EXPONENT += 1
+        AT = AFTER_DIGITS(SOURCE, EXPONENT)
+        WHAT IF THIS IS A DREAM AT == EXPONENT
+            TAKE IT BACK START
+    TAKE IT BACK AT
+
+LEARN IT WELL STRING_END(SOURCE: bytes, START: int) int
+    WHAT IF THIS IS A DREAM PEEK(SOURCE, START) != 34
+        TAKE IT BACK START
+    LIQUID METAL AT = START + 1
+    REPEAT AT < bytes.length(SOURCE)
+        STAY HERE CHARACTER = bytes.at(SOURCE, AT)
+        WHAT IF THIS IS A DREAM CHARACTER == 34
+            TAKE IT BACK AT + 1
+        WHAT IF THIS IS A DREAM CHARACTER < 32
+            TAKE IT BACK START
+        WHAT IF THIS IS A DREAM CHARACTER != 92
+            AT += 1
+            GO ON
+        STAY HERE _, END = READ_ESCAPE(SOURCE, AT)
+        WHAT IF THIS IS A DREAM END == AT
+            TAKE IT BACK START
+        AT = END
+    TAKE IT BACK START
+
+# The character of the escape at AT and the place after it, or AT if the escape is not valid.
+LEARN IT WELL READ_ESCAPE(SOURCE: bytes, AT: int) (int, int)
+    STAY HERE LETTER = PEEK(SOURCE, AT + 1)
+    WHAT IF THIS IS A DREAM LETTER != 117
+        STAY HERE KIND = bytes.search(bytes.encode("\"\\/bfnrt"), bytes.fromInt(LETTER))
+        WHAT IF THIS IS A DREAM KIND == NO CHANCE
+            TAKE IT BACK 0, AT
+        TAKE IT BACK [34, 92, 47, 8, 12, 10, 13, 9][KIND], AT + 2
+    STAY HERE UNIT = READ_HEX(SOURCE, AT + 2)
+    WHAT IF THIS IS A DREAM UNIT == NO CHANCE
+        TAKE IT BACK 0, AT
+    WHAT IF THIS IS A DREAM UNIT < 55296 || UNIT >= 57344
+        TAKE IT BACK UNIT, AT + 6
+    # Half a surrogate pair needs its other half.
+    WHAT IF THIS IS A DREAM UNIT >= 56320 || PEEK(SOURCE, AT + 6) != 92 || PEEK(SOURCE, AT + 7) != 117
+        TAKE IT BACK 0, AT
+    STAY HERE LOW = READ_HEX(SOURCE, AT + 8)
+    WHAT IF THIS IS A DREAM LOW == NO CHANCE
+        TAKE IT BACK 0, AT
+    WHAT IF THIS IS A DREAM LOW < 56320 || LOW >= 57344
+        TAKE IT BACK 0, AT
+    TAKE IT BACK 65536 + (UNIT - 55296) * 1024 + LOW - 56320, AT + 12
+
+LEARN IT WELL READ_HEX(SOURCE: bytes, AT: int) int?
+    WHAT IF THIS IS A DREAM AT + 4 > bytes.length(SOURCE) || PEEK(SOURCE, AT) == 45
+        TAKE IT BACK NO CHANCE
+    STAY HERE DIGITS = string.decode(bytes.slice(SOURCE, AT, AT + 4))
+    WHAT IF THIS IS A DREAM DIGITS == NO CHANCE
+        TAKE IT BACK NO CHANCE
+    TAKE IT BACK int.parseBase(DIGITS, 16)
+
+## The token of the member with this name, or -1 if the token is not an object or the member is null or missing.
+TURN IT ON LEARN IT WELL MEMBER(D: DOCUMENT, OWNER: int, NAME: string) int
+    WHAT IF THIS IS A DREAM !IS_KIND(D, OWNER, 123)
+        TAKE IT BACK -1
+    STAY HERE KEY = bytes.encode("\"{NAME}\"")
+    LIQUID METAL TOKEN = OWNER + 1
+    REPEAT TOKEN < D.ENDS[OWNER]
+        WHAT IF THIS IS A DREAM IS_AT(D.SOURCE, D.STARTS[TOKEN], KEY)
+            WHAT IF THIS IS A DREAM IS_KIND(D, TOKEN + 1, 110)
+                TAKE IT BACK -1
+            TAKE IT BACK TOKEN + 1
+        TOKEN = AFTER(D, TOKEN + 1)
+    TAKE IT BACK -1
+
+## The tokens of a list's items, and whether the token is a list.
+TURN IT ON LEARN IT WELL ITEMS(D: DOCUMENT, OWNER: int) ([int], bool)
+    LIQUID METAL ALL: [int] = []
+    WHAT IF THIS IS A DREAM !IS_KIND(D, OWNER, 91)
+        TAKE IT BACK ALL, NEGATIVE
+    LIQUID METAL TOKEN = OWNER + 1
+    REPEAT TOKEN < D.ENDS[OWNER]
+        ALL = list.append(ALL, TOKEN)
+        TOKEN = AFTER(D, TOKEN)
+    TAKE IT BACK ALL, AFFIRMATIVE
+
+LEARN IT WELL AFTER(D: DOCUMENT, TOKEN: int) int
+    WHAT IF THIS IS A DREAM IS_KIND(D, TOKEN, 91) || IS_KIND(D, TOKEN, 123)
+        TAKE IT BACK D.ENDS[TOKEN]
+    TAKE IT BACK TOKEN + 1
+
+# Whether the token begins with this byte, which tells what it is.
+LEARN IT WELL IS_KIND(D: DOCUMENT, TOKEN: int, FIRST: int) bool
+    TAKE IT BACK TOKEN >= 0 && bytes.at(D.SOURCE, D.STARTS[TOKEN]) == FIRST
+
+## The text of a token, if it is a string.
+TURN IT ON LEARN IT WELL TEXT(D: DOCUMENT, TOKEN: int) string?
+    WHAT IF THIS IS A DREAM !IS_KIND(D, TOKEN, 34)
+        TAKE IT BACK NO CHANCE
+    STAY HERE START = D.STARTS[TOKEN] + 1
+    STAY HERE CONTENT = bytes.slice(D.SOURCE, START, D.ENDS[TOKEN] - 1)
+    WHAT IF THIS IS A DREAM bytes.search(CONTENT, bytes.encode("\\")) == NO CHANCE
+        TAKE IT BACK string.decode(CONTENT)
+    TAKE IT BACK UNESCAPED(CONTENT)
+
+LEARN IT WELL UNESCAPED(CONTENT: bytes) string
+    LIQUID METAL PARTS: [string] = []
+    LIQUID METAL COPIED = 0
+    LIQUID METAL AT = 0
+    REPEAT AT < bytes.length(CONTENT)
+        WHAT IF THIS IS A DREAM bytes.at(CONTENT, AT) != 92
+            AT += 1
+            GO ON
+        STAY HERE POINT, END = READ_ESCAPE(CONTENT, AT)
+        PARTS = list.append(PARTS, CUT_OUT(CONTENT, COPIED, AT))
+        PARTS = list.append(PARTS, CHARACTERS.FROM_POINT(POINT))
+        COPIED = END
+        AT = END
+    PARTS = list.append(PARTS, CUT_OUT(CONTENT, COPIED, AT))
+    TAKE IT BACK string.join(PARTS, "")
+
+## The value of a token, if it is an integer.
+TURN IT ON LEARN IT WELL INTEGER(D: DOCUMENT, TOKEN: int) int?
+    WHAT IF THIS IS A DREAM TOKEN < 0
+        TAKE IT BACK NO CHANCE
+    # Lists and objects have no digits at their start, and their ends are not places.
+    WHAT IF THIS IS A DREAM !IS_KIND(D, TOKEN, 45) && !IS_DIGIT(bytes.at(D.SOURCE, D.STARTS[TOKEN]))
+        TAKE IT BACK NO CHANCE
+    TAKE IT BACK int.parse(CUT_OUT(D.SOURCE, D.STARTS[TOKEN], D.ENDS[TOKEN]))
+
+## Whether the token is an object.
+TURN IT ON LEARN IT WELL IS_OBJECT(D: DOCUMENT, TOKEN: int) bool
+    TAKE IT BACK IS_KIND(D, TOKEN, 123)

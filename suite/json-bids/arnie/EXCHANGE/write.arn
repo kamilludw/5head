@@ -1,0 +1,59 @@
+LEARN IT WELL WRITE_REJECTION(ID: string?, REASON: string) string
+    WHAT IF THIS IS A DREAM ID == NO CHANCE
+        TAKE IT BACK "\{\"rejected\":\"{REASON}\"\}"
+    TAKE IT BACK "\{\"requestId\":{JSON.QUOTED(ID)},\"rejected\":\"{REASON}\"\}"
+
+LEARN IT WELL WRITE_REQUEST(P: PARTNER_REQUEST) string
+    LIQUID METAL SPOTS: [string] = []
+    REPEAT S in P.SPOTS
+        SPOTS = list.append(SPOTS, WRITE_SPOT(S))
+    TAKE IT BACK string.join([
+            "\{\"requestId\":{JSON.QUOTED(P.ID)},\"receivedAt\":{P.RECEIVED_AT},\"respondBy\":{P.RESPOND_BY}",
+            "\"auction\":\"{P.AUCTION}\",\"currency\":\"EUR\",\"test\":{WRITE_BOOL(P.IS_TEST)},\"screen\":{WRITE_SCREEN(P.SCREEN)}",
+            "\"spots\":[{string.join(SPOTS, ",")}]",
+            "\"blocked\":\{\"categories\":{JSON.QUOTED_LIST(P.CATEGORIES)},\"advertisers\":{JSON.QUOTED_LIST(P.ADVERTISERS)}\}",
+            "\"sellers\":{JSON.QUOTED_LIST(P.SELLERS)}",
+            "\"totals\":\{\"spots\":{list.length(P.SPOTS)},\"impressionsMilli\":{P.IMPRESSIONS_MILLI},\"minSpendMicros\":{P.MIN_SPEND_MICROS}\}\}"
+        ], ",")
+
+LEARN IT WELL WRITE_SCREEN(S: PARTNER_SCREEN) string
+    LIQUID METAL AREA = ""
+    STAY HERE KNOWN = S.SIZE
+    WHAT IF THIS IS A DREAM KNOWN != NO CHANCE
+        LIQUID METAL ORIENTATION = "landscape"
+        WHAT IF THIS IS A DREAM KNOWN.HEIGHT > KNOWN.WIDTH
+            ORIENTATION = "portrait"
+        AREA = ",\"resolution\":\"{KNOWN.WIDTH}x{KNOWN.HEIGHT}\",\"orientation\":\"{ORIENTATION}\""
+    STAY HERE OWNER = "{TEXT_MEMBER("name", S.NAME)}{TEXT_MEMBER("publisher", S.PUBLISHER)},\"venue\":\"{S.VENUE}\""
+    STAY HERE PLACE = "{TEXT_MEMBER("country", S.COUNTRY)}{TEXT_MEMBER("city", S.CITY)}{INT_MEMBER("lat", S.LAT)}{INT_MEMBER("lon", S.LON)}"
+    TAKE IT BACK "\{\"code\":{JSON.QUOTED(S.CODE)}{OWNER}{PLACE}{AREA}\}"
+
+# These two write a comma and a member, or nothing without a value.
+LEARN IT WELL TEXT_MEMBER(NAME: string, VALUE: string?) string
+    WHAT IF THIS IS A DREAM VALUE == NO CHANCE
+        TAKE IT BACK ""
+    TAKE IT BACK ",\"{NAME}\":{JSON.QUOTED(VALUE)}"
+
+LEARN IT WELL INT_MEMBER(NAME: string, VALUE: int?) string
+    WHAT IF THIS IS A DREAM VALUE == NO CHANCE
+        TAKE IT BACK ""
+    TAKE IT BACK ",\"{NAME}\":{VALUE}"
+
+LEARN IT WELL WRITE_BOOL(B: bool) string
+    WHAT IF THIS IS A DREAM B
+        TAKE IT BACK "true"
+    TAKE IT BACK "false"
+
+LEARN IT WELL WRITE_SPOT(S: SPOT) string
+    LIQUID METAL DEALS: [string] = []
+    REPEAT D in S.DEALS
+        DEALS = list.append(DEALS, WRITE_DEAL(D))
+    TAKE IT BACK string.join([
+            "\{\"spot\":{JSON.QUOTED(S.ID)},\"media\":\"{S.MEDIA}\",\"mimes\":{JSON.QUOTED_LIST(S.MIMES)}",
+            "\"seconds\":[{S.MIN_SECONDS},{S.MAX_SECONDS}],\"floorMicros\":{S.FLOOR_MICROS},\"impressionsMilli\":{S.IMPRESSIONS_MILLI}",
+            "\"playAt\":{S.PLAY_AT},\"open\":{WRITE_BOOL(S.IS_OPEN)}",
+            "\"deals\":[{string.join(DEALS, ",")}]\}"
+        ], ",")
+
+LEARN IT WELL WRITE_DEAL(D: PARTNER_DEAL) string
+    TAKE IT BACK "\{\"deal\":{JSON.QUOTED(D.ID)},\"floorMicros\":{D.FLOOR_MICROS},\"pricing\":\"{D.PRICING}\",\"seats\":{JSON.QUOTED_LIST(D.SEATS)}\}"

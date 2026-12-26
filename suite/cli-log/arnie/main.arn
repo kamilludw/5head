@@ -1,0 +1,271 @@
+I HAVE DETAILED FILES LIB
+
+WHAT THE HELL ARE YOU STATUS
+    OK
+    FAILED
+    SKIPPED
+
+WHAT'S IN THIS PLAY
+    HOUR: int
+    SCREEN: string
+    CAMPAIGN: string
+    SHOWN_MS: int
+    LOAD_MS: int
+    STATUS: STATUS
+
+WHAT'S IN THIS SCREEN_STATS
+    PLAYS: int
+    FAILED: int
+    SHOWN_MS: int
+
+WHAT'S IN THIS CAMPAIGN_STATS
+    NAME: string
+    PLAYS: int
+    SHOWN_MS: int
+    SCREENS: {string}
+
+WHAT'S IN THIS SUMMARY
+    LINES: int
+    UNREADABLE: int
+    FAILED: int
+    SKIPPED: int
+    PLAYS_PER_HOUR: [int]
+    LOADS_MS: [int]
+    SCREENS: {string: SCREEN_STATS}
+    CAMPAIGNS: [CAMPAIGN_STATS]
+
+IT'S SHOWTIME
+    STAY HERE PROBLEM = SUMMARISE_FILE()
+    WHAT IF THIS IS A DREAM PROBLEM != NO CHANCE
+        STAY HERE _ = ioStderr(bytes.encode("{PROBLEM}\n"))
+        ioStatus(1)
+
+# Prints the report, or returns why it cannot.
+DO IT LEARN IT WELL SUMMARISE_FILE() string?
+    STAY HERE PATH, MISSING = ioArgument(0)
+    WHAT IF THIS IS A DREAM MISSING != NO CHANCE
+        TAKE IT BACK "usage: cli-log <file>"
+    STAY HERE DATA, UNREAD = ioRead(PATH)
+    WHAT IF THIS IS A DREAM UNREAD != NO CHANCE
+        TAKE IT BACK "cannot read {PATH}"
+    STAY HERE CONTENT = string.decode(DATA)
+    WHAT IF THIS IS A DREAM CONTENT == NO CHANCE
+        TAKE IT BACK "{PATH} is not UTF-8"
+    LIQUID METAL LINES = string.split(CONTENT, "\n")
+    STAY HERE LAST = list.length(LINES) - 1
+    WHAT IF THIS IS A DREAM LINES[LAST] == ""
+        LINES = LINES[0..LAST]
+    STAY HERE UNWRITTEN = ioStdout(bytes.encode(REPORT(SUMMARISE(LINES))))
+    WHAT IF THIS IS A DREAM UNWRITTEN != NO CHANCE
+        TAKE IT BACK "cannot write the report"
+    TAKE IT BACK NO CHANCE
+
+LEARN IT WELL SUMMARISE(LINES: [string]) SUMMARY
+    LIQUID METAL UNREADABLE = 0
+    LIQUID METAL FAILED_PLAYS = 0
+    LIQUID METAL SKIPPED_PLAYS = 0
+    LIQUID METAL PLAYS_PER_HOUR = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    LIQUID METAL LOADS_MS: [int] = []
+    LIQUID METAL SCREENS: {string: SCREEN_STATS} = {}
+    # The campaigns are in a list, with their places by name: a set in a record in a map would be copied for every play.
+    LIQUID METAL PLACES: {string: int} = {}
+    LIQUID METAL CAMPAIGNS: [CAMPAIGN_STATS] = []
+    REPEAT LINE in LINES
+        STAY HERE P = PARSE_PLAY(LINE)
+        WHAT IF THIS IS A DREAM P == NO CHANCE
+            UNREADABLE += 1
+            GO ON
+        LIQUID METAL FAILED_NOW = 0
+        HOW DO I LOOK P.STATUS
+            OK
+                FAILED_NOW = 0
+            FAILED
+                FAILED_NOW = 1
+            SKIPPED
+                SKIPPED_PLAYS += 1
+        FAILED_PLAYS += FAILED_NOW
+        PLAYS_PER_HOUR = list.put(PLAYS_PER_HOUR, P.HOUR, PLAYS_PER_HOUR[P.HOUR] + 1)
+        LOADS_MS = list.append(LOADS_MS, P.LOAD_MS)
+
+        STAY HERE S = SCREEN_OF(SCREENS, P.SCREEN)
+        SCREENS = map.put(SCREENS, P.SCREEN, SCREEN_STATS(PLAYS = S.PLAYS + 1, FAILED = S.FAILED + FAILED_NOW, SHOWN_MS = S.SHOWN_MS + P.SHOWN_MS))
+
+        LIQUID METAL PLACE = list.length(CAMPAIGNS)
+        STAY HERE KNOWN = PLACES[P.CAMPAIGN]
+        WHAT IF THIS IS A DREAM KNOWN != NO CHANCE
+            PLACE = KNOWN
+        I GUESS NOT
+            PLACES = map.put(PLACES, P.CAMPAIGN, PLACE)
+            CAMPAIGNS = list.append(CAMPAIGNS, CAMPAIGN_STATS(NAME = P.CAMPAIGN, PLAYS = 0, SHOWN_MS = 0, SCREENS = {}))
+        CAMPAIGNS = list.put(CAMPAIGNS, PLACE, CAMPAIGN_STATS(
+                NAME = P.CAMPAIGN,
+                PLAYS = CAMPAIGNS[PLACE].PLAYS + 1,
+                SHOWN_MS = CAMPAIGNS[PLACE].SHOWN_MS + P.SHOWN_MS,
+                SCREENS = set.add(CAMPAIGNS[PLACE].SCREENS, P.SCREEN)
+        ))
+    TAKE IT BACK SUMMARY(
+        LINES = list.length(LINES),
+        UNREADABLE = UNREADABLE,
+        FAILED = FAILED_PLAYS,
+        SKIPPED = SKIPPED_PLAYS,
+        PLAYS_PER_HOUR = PLAYS_PER_HOUR,
+        LOADS_MS = LOADS_MS,
+        SCREENS = SCREENS,
+        CAMPAIGNS = CAMPAIGNS
+    )
+
+LEARN IT WELL SCREEN_OF(SCREENS: {string: SCREEN_STATS}, NAME: string) SCREEN_STATS
+    STAY HERE KNOWN = SCREENS[NAME]
+    WHAT IF THIS IS A DREAM KNOWN == NO CHANCE
+        TAKE IT BACK SCREEN_STATS(PLAYS = 0, FAILED = 0, SHOWN_MS = 0)
+    TAKE IT BACK KNOWN
+
+# The play, if the line is readable.
+LEARN IT WELL PARSE_PLAY(LINE: string) PLAY?
+    STAY HERE FIELDS = string.split(LINE, " ")
+    WHAT IF THIS IS A DREAM list.length(FIELDS) != 6
+        TAKE IT BACK NO CHANCE
+    STAY HERE HOUR = PARSE_HOUR(FIELDS[0])
+    WHAT IF THIS IS A DREAM HOUR == NO CHANCE
+        TAKE IT BACK NO CHANCE
+    STAY HERE SHOWN_MS = PARSE_COUNT(FIELDS[3])
+    WHAT IF THIS IS A DREAM SHOWN_MS == NO CHANCE
+        TAKE IT BACK NO CHANCE
+    STAY HERE LOAD_MS = PARSE_COUNT(FIELDS[4])
+    WHAT IF THIS IS A DREAM LOAD_MS == NO CHANCE
+        TAKE IT BACK NO CHANCE
+    STAY HERE OUTCOME = PARSE_STATUS(FIELDS[5])
+    WHAT IF THIS IS A DREAM OUTCOME == NO CHANCE
+        TAKE IT BACK NO CHANCE
+    TAKE IT BACK PLAY(HOUR = HOUR, SCREEN = FIELDS[1], CAMPAIGN = FIELDS[2], SHOWN_MS = SHOWN_MS, LOAD_MS = LOAD_MS, STATUS = OUTCOME)
+
+LEARN IT WELL PARSE_HOUR(TIME: string) int?
+    STAY HERE CHARACTERS = bytes.encode(TIME)
+    WHAT IF THIS IS A DREAM bytes.length(CHARACTERS) != 24
+        TAKE IT BACK NO CHANCE
+    STAY HERE DIGITS = string.decode(bytes.slice(CHARACTERS, 11, 13))
+    WHAT IF THIS IS A DREAM DIGITS == NO CHANCE
+        TAKE IT BACK NO CHANCE
+    STAY HERE HOUR = PARSE_COUNT(DIGITS)
+    WHAT IF THIS IS A DREAM HOUR == NO CHANCE
+        TAKE IT BACK NO CHANCE
+    WHAT IF THIS IS A DREAM HOUR >= 24
+        TAKE IT BACK NO CHANCE
+    TAKE IT BACK HOUR
+
+# A whole number without a sign.
+LEARN IT WELL PARSE_COUNT(DIGITS: string) int?
+    WHAT IF THIS IS A DREAM string.hasPrefix(DIGITS, "-")
+        TAKE IT BACK NO CHANCE
+    TAKE IT BACK int.parse(DIGITS)
+
+LEARN IT WELL PARSE_STATUS(NAME: string) STATUS?
+    WHAT IF THIS IS A DREAM NAME == "ok"
+        TAKE IT BACK STATUS.OK
+    WHAT IF THIS IS A DREAM NAME == "failed"
+        TAKE IT BACK STATUS.FAILED
+    WHAT IF THIS IS A DREAM NAME == "skipped"
+        TAKE IT BACK STATUS.SKIPPED
+    TAKE IT BACK NO CHANCE
+
+LEARN IT WELL REPORT(S: SUMMARY) string
+    STAY HERE PLAYS = S.LINES - S.UNREADABLE
+    LIQUID METAL OUT = [
+        "{FORMAT_COUNT(S.LINES)} lines, {FORMAT_COUNT(PLAYS)} plays, {FORMAT_COUNT(S.UNREADABLE)} unreadable\n",
+        "ok {FORMAT_COUNT(PLAYS - S.FAILED - S.SKIPPED)}, failed {FORMAT_COUNT(S.FAILED)}, skipped {FORMAT_COUNT(S.SKIPPED)}\n",
+        "load time in ms: {FORMAT_PERCENTILES(S.LOADS_MS)}\n",
+        "\nPlays per hour\n"
+    ]
+    LIQUID METAL BUSIEST = 1
+    REPEAT COUNT in S.PLAYS_PER_HOUR
+        WHAT IF THIS IS A DREAM COUNT > BUSIEST
+            BUSIEST = COUNT
+    REPEAT HOUR, COUNT in S.PLAYS_PER_HOUR
+        OUT = list.append(OUT, "  {TWO_DIGITS(HOUR)} {PAD_START(FORMAT_COUNT(COUNT), 7)} {REPEATED("#", COUNT * 40 / BUSIEST)}\n")
+
+    LIQUID METAL TOTAL_MS = 0
+    LIQUID METAL SCREEN_NAMES: [string] = []
+    REPEAT NAME, STATS in S.SCREENS
+        SCREEN_NAMES = list.append(SCREEN_NAMES, NAME)
+        TOTAL_MS += STATS.SHOWN_MS
+    STAY HERE SCREENS = LIB.SORTED(SCREEN_NAMES)
+    OUT = list.append(OUT, "\nTop screens of {list.length(SCREENS)}\n")
+    REPEAT NAME in FIRST_TEN(SCREENS.sortby((N: string) int => -SCREEN_OF(S.SCREENS, N).SHOWN_MS))
+        STAY HERE STATS = SCREEN_OF(S.SCREENS, NAME)
+        OUT = list.append(OUT, "  {FORMAT_SHOWN(NAME, STATS.PLAYS, STATS.SHOWN_MS, TOTAL_MS)}\n")
+
+    LIQUID METAL CAMPAIGN_NAMES: [string] = []
+    REPEAT C in S.CAMPAIGNS
+        CAMPAIGN_NAMES = list.append(CAMPAIGN_NAMES, C.NAME)
+    OUT = list.append(OUT, "\nTop campaigns of {list.length(S.CAMPAIGNS)}\n")
+    REPEAT N, PLACE in LIB.SORTED_PLACES(CAMPAIGN_NAMES).sortby((P: int) int => -S.CAMPAIGNS[P].SHOWN_MS)
+        STAY HERE C = S.CAMPAIGNS[PLACE]
+        WHAT IF THIS IS A DREAM N < 10
+            OUT = list.append(OUT, "  {FORMAT_SHOWN(C.NAME, C.PLAYS, C.SHOWN_MS, TOTAL_MS)} on {set.length(C.SCREENS)} screens\n")
+
+    OUT = list.append(OUT, "\nLeast reliable screens\n")
+    STAY HERE BUSY = SCREENS.filter((N: string) bool => SCREEN_OF(S.SCREENS, N).PLAYS >= 100)
+    REPEAT NAME in FIRST_TEN(BUSY.sortby((N: string) int => -FAILURE_SHARE(SCREEN_OF(S.SCREENS, N))))
+        STAY HERE STATS = SCREEN_OF(S.SCREENS, NAME)
+        STAY HERE FAILURES = PAD_START(FORMAT_COUNT(STATS.FAILED), 7)
+        OUT = list.append(OUT, "  {PAD_END(NAME, 12)} {FAILURES} of {FORMAT_COUNT(STATS.PLAYS)} failed, {FORMAT_PERCENT(STATS.FAILED, STATS.PLAYS)}\n")
+    TAKE IT BACK string.join(OUT, "")
+
+# In units of 1 / 2^40. That keeps the shares of any two screens apart that have up to a million plays each.
+LEARN IT WELL FAILURE_SHARE(S: SCREEN_STATS) int
+    TAKE IT BACK S.FAILED * 1099511627776 / S.PLAYS
+
+LEARN IT WELL FIRST_TEN(NAMES: [string]) [string]
+    WHAT IF THIS IS A DREAM list.length(NAMES) < 10
+        TAKE IT BACK NAMES
+    TAKE IT BACK NAMES[0..10]
+
+LEARN IT WELL FORMAT_PERCENTILES(LOADS_MS: [int]) string
+    STAY HERE SORTED = LOADS_MS.sortby((MS: int) int => MS)
+    LIQUID METAL PARTS: [string] = []
+    REPEAT P in [50, 90, 95, 99, 100]
+        STAY HERE RANK = (P * list.length(SORTED) + 99) / 100
+        LIQUID METAL MS = 0
+        WHAT IF THIS IS A DREAM RANK > 0
+            MS = SORTED[RANK - 1]
+        PARTS = list.append(PARTS, "p{P} {MS}")
+    TAKE IT BACK string.join(PARTS, ", ")
+
+LEARN IT WELL FORMAT_SHOWN(NAME: string, PLAYS: int, SHOWN_MS: int, TOTAL_MS: int) string
+    STAY HERE SHOWN = PAD_START(FORMAT_DURATION(SHOWN_MS), 10)
+    STAY HERE SHARE = PAD_START(FORMAT_PERCENT(SHOWN_MS, TOTAL_MS), 6)
+    TAKE IT BACK "{PAD_END(NAME, 12)} {PAD_START(FORMAT_COUNT(PLAYS), 7)} plays {SHOWN} {SHARE}"
+
+LEARN IT WELL FORMAT_COUNT(N: int) string
+    LIQUID METAL REST = N
+    LIQUID METAL GROUPS = ""
+    REPEAT REST > 999
+        GROUPS = ",{REST / 100 % 10}{TWO_DIGITS(REST % 100)}{GROUPS}"
+        REST = REST / 1000
+    TAKE IT BACK "{REST}{GROUPS}"
+
+LEARN IT WELL TWO_DIGITS(N: int) string
+    TAKE IT BACK "{N / 10}{N % 10}"
+
+LEARN IT WELL FORMAT_DURATION(MS: int) string
+    STAY HERE SECONDS = MS / 1000
+    TAKE IT BACK "{SECONDS / 3600}:{TWO_DIGITS(SECONDS / 60 % 60)}:{TWO_DIGITS(SECONDS % 60)}"
+
+# One decimal, rounded half up.
+LEARN IT WELL FORMAT_PERCENT(PART: int, WHOLE: int) string
+    STAY HERE TENTHS = (PART * 2000 + WHOLE) / (WHOLE * 2)
+    TAKE IT BACK "{TENTHS / 10}.{TENTHS % 10}%"
+
+LEARN IT WELL REPEATED(CONTENT: string, COUNT: int) string
+    LIQUID METAL ALL = ""
+    LIQUID METAL N = 0
+    REPEAT N < COUNT
+        ALL = "{ALL}{CONTENT}"
+        N += 1
+    TAKE IT BACK ALL
+
+LEARN IT WELL PAD_START(CONTENT: string, WIDTH: int) string
+    TAKE IT BACK "{REPEATED(" ", WIDTH - string.length(CONTENT))}{CONTENT}"
+
+LEARN IT WELL PAD_END(CONTENT: string, WIDTH: int) string
+    TAKE IT BACK "{CONTENT}{REPEATED(" ", WIDTH - string.length(CONTENT))}"

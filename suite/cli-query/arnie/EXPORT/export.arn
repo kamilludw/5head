@@ -1,0 +1,129 @@
+I HAVE DETAILED FILES JSON
+
+I HAVE DETAILED FILES LIB
+
+## What a network sells, and what is booked.
+TURN IT ON WHAT'S IN THIS EXPORT
+    NETWORK: string
+    EXPORTED_AT: string
+    SCREENS: [SCREEN]
+
+## A screen of the network.
+TURN IT ON WHAT'S IN THIS SCREEN
+    CODE: string
+    NAME: string
+    COUNTRY: string
+    CITY: string
+    LAT: float
+    LON: float
+    VENUE: string
+    WIDTH: int
+    HEIGHT: int
+    FLOOR_CENTS: int
+    WEEKLY_IMPRESSIONS: int
+    CLOSED_UNTIL: string?
+    TAGS: [string]
+    BOOKINGS: [BOOKING]
+
+## A campaign on a screen, from a day to a day, both included.
+TURN IT ON WHAT'S IN THIS BOOKING
+    CAMPAIGN: string
+    ADVERTISER: string
+    STATUS: STATUS
+    FIRST_DAY: string
+    LAST_DAY: string
+    SHARE: float
+    CPM_CENTS: int
+
+## How far a booking is.
+TURN IT ON WHAT THE HELL ARE YOU STATUS
+    DRAFT
+    CONFIRMED
+    LIVE
+    CANCELLED
+
+## Reads an export. Traps if anything has the wrong type.
+TURN IT ON LEARN IT WELL READ_EXPORT(D: JSON.DOCUMENT) EXPORT
+    LIQUID METAL SCREENS: [SCREEN] = []
+    REPEAT N in LIST_IN(D, 0, "screens")
+        SCREENS = list.append(SCREENS, READ_SCREEN(D, N))
+    TAKE IT BACK EXPORT(NETWORK = TEXT_IN(D, 0, "network"), EXPORTED_AT = TEXT_IN(D, 0, "exportedAt"), SCREENS = SCREENS)
+
+LEARN IT WELL READ_SCREEN(D: JSON.DOCUMENT, OWNER: int) SCREEN
+    LIQUID METAL TAGS: [string] = []
+    REPEAT N in LIST_IN(D, OWNER, "tags")
+        TAGS = list.append(TAGS, TEXT_AT(D, N, "a tag"))
+    LIQUID METAL BOOKINGS: [BOOKING] = []
+    REPEAT N in LIST_IN(D, OWNER, "bookings")
+        BOOKINGS = list.append(BOOKINGS, READ_BOOKING(D, N))
+    LIQUID METAL CLOSED_UNTIL: string? = NO CHANCE
+    STAY HERE CLOSED = JSON.MEMBER(D, OWNER, "closedUntil")
+    WHAT IF THIS IS A DREAM CLOSED >= 0
+        CLOSED_UNTIL = TEXT_AT(D, CLOSED, "closedUntil")
+    STAY HERE PLACE = JSON.MEMBER(D, OWNER, "place")
+    STAY HERE SIZE = JSON.MEMBER(D, OWNER, "size")
+    TAKE IT BACK SCREEN(
+        CODE = TEXT_IN(D, OWNER, "code"),
+        NAME = TEXT_IN(D, OWNER, "name"),
+        COUNTRY = TEXT_IN(D, PLACE, "country"),
+        CITY = TEXT_IN(D, PLACE, "city"),
+        LAT = NUMBER_IN(D, PLACE, "lat"),
+        LON = NUMBER_IN(D, PLACE, "lon"),
+        VENUE = TEXT_IN(D, OWNER, "venue"),
+        WIDTH = COUNT_IN(D, SIZE, "width"),
+        HEIGHT = COUNT_IN(D, SIZE, "height"),
+        FLOOR_CENTS = COUNT_IN(D, OWNER, "floorCents"),
+        WEEKLY_IMPRESSIONS = COUNT_IN(D, OWNER, "weeklyImpressions"),
+        CLOSED_UNTIL = CLOSED_UNTIL,
+        TAGS = TAGS,
+        BOOKINGS = BOOKINGS
+    )
+
+LEARN IT WELL READ_BOOKING(D: JSON.DOCUMENT, OWNER: int) BOOKING
+    TAKE IT BACK BOOKING(
+        CAMPAIGN = TEXT_IN(D, OWNER, "campaign"),
+        ADVERTISER = TEXT_IN(D, OWNER, "advertiser"),
+        STATUS = STATUS_OF(TEXT_IN(D, OWNER, "status")),
+        FIRST_DAY = TEXT_IN(D, OWNER, "from"),
+        LAST_DAY = TEXT_IN(D, OWNER, "to"),
+        SHARE = NUMBER_IN(D, OWNER, "share"),
+        CPM_CENTS = COUNT_IN(D, OWNER, "cpmCents")
+    )
+
+LEARN IT WELL STATUS_OF(NAME: string) STATUS
+    WHAT IF THIS IS A DREAM NAME == "draft"
+        TAKE IT BACK STATUS.DRAFT
+    WHAT IF THIS IS A DREAM NAME == "confirmed"
+        TAKE IT BACK STATUS.CONFIRMED
+    WHAT IF THIS IS A DREAM NAME == "live"
+        TAKE IT BACK STATUS.LIVE
+    WHAT IF THIS IS A DREAM NAME == "cancelled"
+        TAKE IT BACK STATUS.CANCELLED
+    trap("unknown status: {NAME}")
+
+LEARN IT WELL LIST_IN(D: JSON.DOCUMENT, OWNER: int, NAME: string) [int]
+    STAY HERE ALL, IS_LIST = JSON.ITEMS(D, JSON.MEMBER(D, OWNER, NAME))
+    WHAT IF THIS IS A DREAM !IS_LIST
+        trap("{NAME} is not a list")
+    TAKE IT BACK ALL
+
+LEARN IT WELL TEXT_IN(D: JSON.DOCUMENT, OWNER: int, NAME: string) string
+    TAKE IT BACK TEXT_AT(D, JSON.MEMBER(D, OWNER, NAME), NAME)
+
+LEARN IT WELL TEXT_AT(D: JSON.DOCUMENT, TOKEN: int, NAME: string) string
+    STAY HERE CONTENT = JSON.TEXT(D, TOKEN)
+    WHAT IF THIS IS A DREAM CONTENT == NO CHANCE
+        trap("{NAME} is not a text")
+    TAKE IT BACK CONTENT
+
+LEARN IT WELL NUMBER_IN(D: JSON.DOCUMENT, OWNER: int, NAME: string) float
+    STAY HERE X = JSON.NUMBER(D, JSON.MEMBER(D, OWNER, NAME))
+    WHAT IF THIS IS A DREAM X == NO CHANCE
+        trap("{NAME} is not a number")
+    TAKE IT BACK X
+
+LEARN IT WELL COUNT_IN(D: JSON.DOCUMENT, OWNER: int, NAME: string) int
+    STAY HERE X = NUMBER_IN(D, OWNER, NAME)
+    WHAT IF THIS IS A DREAM X < 0.0 || float.floor(X) != X
+        trap("{NAME} is not a whole number")
+    TAKE IT BACK LIB.WHOLE(X)

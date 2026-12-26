@@ -85,14 +85,16 @@ internal sealed class Summary
         report.Append(Invariant, $"\nTop screens of {byScreen.Count}\n");
         foreach (var screen in byScreen.Take(10))
         {
-            report.Append(Invariant, $"  {screen.Name,-12} {screen.Plays,7:N0} plays {FormatDuration(screen.ShownMs),10} {FormatPercent(screen.ShownMs, totalShownMs),6}\n");
+            var share = FormatPercent(screen.ShownMs, totalShownMs);
+            report.Append(Invariant, $"  {screen.Name,-12} {screen.Plays,7:N0} plays {FormatDuration(screen.ShownMs),10} {share,6}\n");
         }
 
         var byCampaign = campaigns.Values.OrderByDescending(campaign => campaign.ShownMs).ThenBy(campaign => campaign.Name, StringComparer.Ordinal).ToList();
         report.Append(Invariant, $"\nTop campaigns of {byCampaign.Count}\n");
         foreach (var campaign in byCampaign.Take(10))
         {
-            report.Append(Invariant, $"  {campaign.Name,-12} {campaign.Plays,7:N0} plays {FormatDuration(campaign.ShownMs),10} {FormatPercent(campaign.ShownMs, totalShownMs),6} on {campaign.Screens.Count} screens\n");
+            var share = FormatPercent(campaign.ShownMs, totalShownMs);
+            report.Append(Invariant, $"  {campaign.Name,-12} {campaign.Plays,7:N0} plays {FormatDuration(campaign.ShownMs),10} {share,6} on {campaign.Screens.Count} screens\n");
         }
 
         var worst = byScreen.Where(screen => screen.Plays >= 100).ToList();

@@ -1,0 +1,284 @@
+I HAVE DETAILED FILES JSON
+
+I HAVE DETAILED FILES LIB
+
+## The time of the first request, in seconds.
+TURN IT ON JUDGMENT DAY IS INEVITABLE NOW = 1798000000
+
+# The ten ways in which one request in ten is broken.
+WHAT THE HELL ARE YOU DEFECT
+    NOTHING
+    CUT
+    TYPE
+    ID
+    DOOH
+    TMAX
+    AT
+    CUR
+    VENUE
+    IMP
+    MEDIA
+
+## A request for each screen, each a text of its own.
+TURN IT ON LEARN IT WELL MAKE_REQUESTS(POOL: [LIB.SCREEN]) [string]
+    LIQUID METAL STATE = LIB.SEEDED(3)
+    LIQUID METAL REQUESTS: [string] = []
+    REPEAT S in POOL
+        STAY HERE NEW, NEXT = MAKE_REQUEST(STATE, S)
+        REQUESTS = list.append(REQUESTS, NEW)
+        STATE = NEXT
+    TAKE IT BACK REQUESTS
+
+LEARN IT WELL MAKE_REQUEST(SEED: int, S: LIB.SCREEN) (string, int)
+    STAY HERE BROKEN, AFTER_DEFECT = PICK_DEFECT(SEED)
+    LIQUID METAL STATE = AFTER_DEFECT
+    LIQUID METAL MEMBERS: [string] = []
+
+    WHAT IF THIS IS A DREAM BROKEN == DEFECT.AT
+        MEMBERS = list.append(MEMBERS, "\"at\":7")
+    I GUESS NOT
+        STAY HERE AUCTION, NEXT = MAYBE_INT(STATE, "at", 1, 3)
+        MEMBERS = list.append(MEMBERS, AUCTION)
+        STATE = NEXT
+
+    STATE = LIB.DRAW(STATE)
+    WHAT IF THIS IS A DREAM LIB.BELOW(STATE, 2) == 0
+        STATE = LIB.DRAW(STATE)
+        STAY HERE COUNT = LIB.BELOW(STATE, 6)
+        LIQUID METAL BRANDS: [string] = []
+        REPEAT list.length(BRANDS) < COUNT
+            STATE = LIB.DRAW(STATE)
+            BRANDS = list.append(BRANDS, "brand{LIB.BELOW(STATE, 500)}.example")
+        MEMBERS = list.append(MEMBERS, "\"badv\":{JSON.QUOTED_LIST(BRANDS)}")
+
+    STATE = LIB.DRAW(STATE)
+    WHAT IF THIS IS A DREAM LIB.BELOW(STATE, 2) == 0
+        STAY HERE CODES = ["IAB7-39", "IAB7-42", "IAB8-5", "IAB8-18", "IAB9-7", "IAB11-4", "IAB14-1", "IAB23", "IAB25-3", "IAB26", "IAB24"]
+        STATE = LIB.DRAW(STATE)
+        STAY HERE COUNT = LIB.BELOW(STATE, 8)
+        LIQUID METAL CATEGORIES: [string] = []
+        REPEAT list.length(CATEGORIES) < COUNT
+            STATE = LIB.DRAW(STATE)
+            CATEGORIES = list.append(CATEGORIES, PICK(STATE, CODES))
+        MEMBERS = list.append(MEMBERS, "\"bcat\":{JSON.QUOTED_LIST(CATEGORIES)}")
+
+    WHAT IF THIS IS A DREAM BROKEN == DEFECT.CUR
+        MEMBERS = list.append(MEMBERS, "\"cur\":[\"XBT\"]")
+    I GUESS NOT
+        STATE = LIB.DRAW(STATE)
+        WHAT IF THIS IS A DREAM LIB.BELOW(STATE, 2) == 0
+            STATE = LIB.DRAW(STATE)
+            MEMBERS = list.append(MEMBERS, "\"cur\":[\"{PICK(STATE, CURRENCIES())}\",\"USD\"]")
+
+    STATE = LIB.DRAW(STATE)
+    WHAT IF THIS IS A DREAM LIB.BELOW(STATE, 8) != 0
+        STAY HERE DEVICE, NEXT = MAKE_DEVICE(STATE, S)
+        MEMBERS = list.append(MEMBERS, "\"device\":{DEVICE}")
+        STATE = NEXT
+    WHAT IF THIS IS A DREAM BROKEN != DEFECT.DOOH
+        STAY HERE PLACE, NEXT = MAKE_DOOH(STATE, S, BROKEN == DEFECT.VENUE)
+        MEMBERS = list.append(MEMBERS, "\"dooh\":{PLACE}")
+        STATE = NEXT
+    WHAT IF THIS IS A DREAM BROKEN != DEFECT.ID
+        STAY HERE NEW, NEXT = MAKE_ID(STATE)
+        MEMBERS = list.append(MEMBERS, "\"id\":\"{NEW}\"")
+        STATE = NEXT
+
+    LIQUID METAL IMPS: [string] = []
+    WHAT IF THIS IS A DREAM BROKEN != DEFECT.IMP
+        STATE = LIB.DRAW(STATE)
+        STAY HERE COUNT = 1 + LIB.BELOW(STATE, 4)
+        REPEAT list.length(IMPS) < COUNT
+            STAY HERE NEW, NEXT = MAKE_IMP(STATE, S, list.length(IMPS) + 1, BROKEN == DEFECT.MEDIA)
+            IMPS = list.append(IMPS, NEW)
+            STATE = NEXT
+    MEMBERS = list.append(MEMBERS, "\"imp\":[{string.join(IMPS, ",")}]")
+
+    STATE = LIB.DRAW(STATE)
+    MEMBERS = list.append(MEMBERS, "\"regs\":\{\"coppa\":0,\"ext\":\{\"gdpr\":{LIB.BELOW(STATE, 2)}\},\"gpp_sid\":[2,6]\}")
+    STATE = LIB.DRAW(STATE)
+    WHAT IF THIS IS A DREAM LIB.BELOW(STATE, 2) == 0
+        STAY HERE ORIGIN, NEXT = MAKE_SOURCE(STATE)
+        MEMBERS = list.append(MEMBERS, "\"source\":{ORIGIN}")
+        STATE = NEXT
+    STAY HERE TEST, AFTER_TEST = MAYBE_INT(STATE, "test", 0, 2)
+    MEMBERS = list.append(MEMBERS, TEST)
+    STATE = AFTER_TEST
+
+    WHAT IF THIS IS A DREAM BROKEN == DEFECT.TMAX
+        TAKE IT BACK OBJECT(list.append(MEMBERS, "\"tmax\":40")), STATE
+    WHAT IF THIS IS A DREAM BROKEN == DEFECT.TYPE
+        TAKE IT BACK OBJECT(list.append(MEMBERS, "\"tmax\":\"120\"")), STATE
+    STAY HERE TIMEOUT, LAST = MAYBE_INT(STATE, "tmax", 100, 400)
+    STAY HERE WHOLE = OBJECT(list.append(MEMBERS, TIMEOUT))
+    WHAT IF THIS IS A DREAM BROKEN == DEFECT.CUT
+        TAKE IT BACK string.cutLast(WHOLE, "\}")[0], LAST
+    TAKE IT BACK WHOLE, LAST
+
+LEARN IT WELL PICK_DEFECT(SEED: int) (DEFECT, int)
+    STAY HERE CHANCE = LIB.DRAW(SEED)
+    WHAT IF THIS IS A DREAM LIB.BELOW(CHANCE, 10) != 0
+        TAKE IT BACK DEFECT.NOTHING, CHANCE
+    STAY HERE STATE = LIB.DRAW(CHANCE)
+    STAY HERE ALL = [DEFECT.CUT, DEFECT.TYPE, DEFECT.ID, DEFECT.DOOH, DEFECT.TMAX, DEFECT.AT, DEFECT.CUR, DEFECT.VENUE, DEFECT.IMP, DEFECT.MEDIA]
+    TAKE IT BACK ALL[LIB.BELOW(STATE, list.length(ALL))], STATE
+
+LEARN IT WELL CURRENCIES() [string]
+    TAKE IT BACK ["EUR", "GBP", "DKK", "NOK", "SEK"]
+
+LEARN IT WELL PICK(STATE: int, NAMES: [string]) string
+    TAKE IT BACK NAMES[LIB.BELOW(STATE, list.length(NAMES))]
+
+# An object of the members that are not empty.
+LEARN IT WELL OBJECT(MEMBERS: [string]) string
+    TAKE IT BACK "\{{string.join(MEMBERS.filter((M: string) bool => M != ""), ",")}\}"
+
+# A member from FIRST, with COUNT possible values, or nothing every second time on average.
+LEARN IT WELL MAYBE_INT(SEED: int, NAME: string, FIRST: int, COUNT: int) (string, int)
+    STAY HERE CHANCE = LIB.DRAW(SEED)
+    WHAT IF THIS IS A DREAM LIB.BELOW(CHANCE, 2) != 0
+        TAKE IT BACK "", CHANCE
+    STAY HERE STATE = LIB.DRAW(CHANCE)
+    TAKE IT BACK "\"{NAME}\":{FIRST + LIB.BELOW(STATE, COUNT)}", STATE
+
+LEARN IT WELL MAKE_ID(SEED: int) (string, int)
+    LIQUID METAL STATE = SEED
+    LIQUID METAL PARTS: [string] = []
+    REPEAT list.length(PARTS) < 4
+        STATE = LIB.DRAW(STATE)
+        PARTS = list.append(PARTS, string.fromInt(10000000 + LIB.BELOW(STATE, 90000000)))
+    TAKE IT BACK string.join(PARTS, "-"), STATE
+
+# The place of a name that is in the list.
+LEARN IT WELL PLACE_IN(NAMES: [string], WANTED: string) int
+    REPEAT PLACE, NAME in NAMES
+        WHAT IF THIS IS A DREAM NAME == WANTED
+            TAKE IT BACK PLACE
+    trap("unknown name: {WANTED}")
+
+LEARN IT WELL MILLIONTHS(DEGREES: float) int
+    TAKE IT BACK LIB.WHOLE(float.floor(DEGREES * 1000000.0))
+
+LEARN IT WELL MAKE_DEVICE(SEED: int, S: LIB.SCREEN) (string, int)
+    STAY HERE COUNTRY_CODES = ["AUT", "BEL", "DNK", "EST", "ESP", "FIN", "FRA", "GBR", "IRL", "NLD", "NOR", "SWE"]
+    STAY HERE USER_AGENT = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36 Player/8.2"
+    STAY HERE CHANCE = LIB.DRAW(SEED)
+    LIQUID METAL GEO = ""
+    WHAT IF THIS IS A DREAM LIB.BELOW(CHANCE, 2) == 0
+        STAY HERE COUNTRY = COUNTRY_CODES[PLACE_IN(LIB.COUNTRIES(), S.COUNTRY)]
+        GEO = "\"geo\":\{\"city\":{JSON.QUOTED(S.CITY)},\"country\":\"{COUNTRY}\",\"lat\":{MILLIONTHS(S.LAT)},\"lon\":{MILLIONTHS(S.LON)},\"type\":1\}"
+    STAY HERE ID, AFTER_ID = MAKE_ID(CHANCE)
+    STAY HERE A = LIB.DRAW(AFTER_ID)
+    STAY HERE B = LIB.DRAW(A)
+    STAY HERE C = LIB.DRAW(B)
+    TAKE IT BACK OBJECT([
+            "\"devicetype\":8",
+            GEO,
+            "\"h\":{S.HEIGHT},\"ifa\":\"{ID}\",\"ip\":\"10.{LIB.BELOW(A, 256)}.{LIB.BELOW(B, 256)}.{LIB.BELOW(C, 256)}\"",
+            "\"os\":\"Linux\",\"ua\":\"{USER_AGENT}\",\"w\":{S.WIDTH}"
+    ]), C
+
+LEARN IT WELL MAKE_DOOH(SEED: int, S: LIB.SCREEN, HAS_UNKNOWN_VENUE: bool) (string, int)
+    # In the order of the pool's venues.
+    STAY HERE VENUE_TYPES = [
+        "transit.airports",
+        "transit.buses.shelter",
+        "leisure.cafes",
+        "leisure.cinemas",
+        "health.gyms",
+        "retail.malls",
+        "transit.subway",
+        "office.lobbies",
+        "retail.gas_stations",
+        "leisure.bars",
+        "transit.train_stations",
+        "retail.convenience",
+        "leisure.stadiums",
+        "outdoor.urban_panels",
+        "retail.grocery",
+        "education.colleges"
+    ]
+    STAY HERE PUBLISHERS = ["Café Média", "Nordlicht \"Außen\"", "Señal & Co", "Big Screen 🎬"]
+    STAY HERE ID = LIB.DRAW(SEED)
+    STAY HERE STATE = LIB.DRAW(ID)
+    LIQUID METAL VENUES = ["partner.custom", VENUE_TYPES[PLACE_IN(LIB.VENUES(), S.VENUE)]]
+    WHAT IF THIS IS A DREAM HAS_UNKNOWN_VENUE
+        VENUES = ["space.station"]
+    TAKE IT BACK OBJECT([
+            "\"domain\":\"screens.example.com\",\"id\":{JSON.QUOTED(S.CODE)},\"name\":{JSON.QUOTED(S.NAME)}",
+            "\"publisher\":\{\"id\":\"pub-{LIB.BELOW(ID, 200)}\",\"name\":{JSON.QUOTED(PICK(STATE, PUBLISHERS))}\}",
+            "\"venuetype\":{JSON.QUOTED_LIST(VENUES)},\"venuetypetax\":1"
+    ]), STATE
+
+LEARN IT WELL MAKE_SOURCE(SEED: int) (string, int)
+    LIQUID METAL STATE = LIB.DRAW(SEED)
+    STAY HERE COUNT = 1 + LIB.BELOW(STATE, 3)
+    LIQUID METAL NODES: [string] = []
+    REPEAT list.length(NODES) < COUNT
+        STATE = LIB.DRAW(STATE)
+        NODES = list.append(NODES, "\{\"asi\":\"ssp{list.length(NODES)}.example\",\"hp\":1,\"sid\":\"{LIB.BELOW(STATE, 100000)}\"\}")
+    STAY HERE ID, LAST = MAKE_ID(STATE)
+    TAKE IT BACK "\{\"fd\":1,\"schain\":\{\"complete\":1,\"nodes\":[{string.join(NODES, ",")}],\"ver\":\"1.0\"\},\"tid\":\"{ID}\"\}", LAST
+
+LEARN IT WELL MAKE_IMP(SEED: int, S: LIB.SCREEN, NUMBER: int, HAS_NO_MEDIA: bool) (string, int)
+    LIQUID METAL STATE = SEED
+    LIQUID METAL IS_BANNER = NEGATIVE
+    WHAT IF THIS IS A DREAM !HAS_NO_MEDIA
+        STATE = LIB.DRAW(STATE)
+        IS_BANNER = LIB.BELOW(STATE, 3) == 0
+    LIQUID METAL BANNER = ""
+    WHAT IF THIS IS A DREAM IS_BANNER
+        BANNER = "\"banner\":\{\"h\":{S.HEIGHT},\"mimes\":[\"image/jpeg\",\"image/png\"],\"w\":{S.WIDTH}\}"
+    STAY HERE FLOOR, AFTER_FLOOR = MAYBE_INT(STATE, "bidfloor", -500000, 20000000)
+    STATE = LIB.DRAW(AFTER_FLOOR)
+    LIQUID METAL CURRENCY = ""
+    WHAT IF THIS IS A DREAM LIB.BELOW(STATE, 2) == 0
+        STATE = LIB.DRAW(STATE)
+        CURRENCY = "\"bidfloorcur\":\"{PICK(STATE, CURRENCIES())}\""
+    STAY HERE TIME, AFTER_TIME = MAYBE_INT(STATE, "dt", NOW, 600)
+    STATE = LIB.DRAW(AFTER_TIME)
+    LIQUID METAL PMP = ""
+    WHAT IF THIS IS A DREAM LIB.BELOW(STATE, 2) == 0
+        STAY HERE MARKET, NEXT = MAKE_PMP(STATE)
+        PMP = "\"pmp\":{MARKET}"
+        STATE = NEXT
+    STATE = LIB.DRAW(STATE)
+    LIQUID METAL QUANTITY = ""
+    WHAT IF THIS IS A DREAM LIB.BELOW(STATE, 2) == 0
+        STATE = LIB.DRAW(STATE)
+        QUANTITY = "\"qty\":\{\"multiplier\":{100 + LIB.BELOW(STATE, 20000)},\"sourcetype\":1\}"
+    LIQUID METAL VIDEO = ""
+    WHAT IF THIS IS A DREAM !HAS_NO_MEDIA && !IS_BANNER
+        STAY HERE LONGEST, AFTER_LONGEST = MAYBE_INT(STATE, "maxduration", 10, 20)
+        STAY HERE SHORTEST, AFTER_SHORTEST = MAYBE_INT(AFTER_LONGEST, "minduration", 3, 9)
+        STAY HERE MEMBERS = ["\"h\":{S.HEIGHT}", LONGEST, "\"mimes\":[\"video/mp4\",\"video/webm\"]", SHORTEST, "\"protocols\":[2,3,5,6],\"w\":{S.WIDTH}"]
+        VIDEO = "\"video\":{OBJECT(MEMBERS)}"
+        STATE = AFTER_SHORTEST
+    TAKE IT BACK OBJECT([BANNER, FLOOR, CURRENCY, TIME, "\"id\":\"{NUMBER}\",\"instl\":1", PMP, QUANTITY, "\"secure\":1", VIDEO]), STATE
+
+LEARN IT WELL MAKE_PMP(SEED: int) (string, int)
+    LIQUID METAL STATE = LIB.DRAW(SEED)
+    STAY HERE COUNT = 1 + LIB.BELOW(STATE, 3)
+    LIQUID METAL DEALS: [string] = []
+    REPEAT list.length(DEALS) < COUNT
+        STAY HERE NEW, NEXT = MAKE_DEAL(STATE)
+        DEALS = list.append(DEALS, NEW)
+        STATE = NEXT
+    STATE = LIB.DRAW(STATE)
+    TAKE IT BACK "\{\"deals\":[{string.join(DEALS, ",")}],\"private_auction\":{LIB.BELOW(STATE, 2)}\}", STATE
+
+LEARN IT WELL MAKE_DEAL(SEED: int) (string, int)
+    STAY HERE AUCTION, AFTER_AUCTION = MAYBE_INT(SEED, "at", 1, 3)
+    STAY HERE FLOOR, AFTER_FLOOR = MAYBE_INT(AFTER_AUCTION, "bidfloor", 0, 20000000)
+    STAY HERE ID = LIB.DRAW(AFTER_FLOOR)
+    LIQUID METAL STATE = LIB.DRAW(ID)
+    LIQUID METAL SEATS = ""
+    WHAT IF THIS IS A DREAM LIB.BELOW(STATE, 2) == 0
+        STATE = LIB.DRAW(STATE)
+        STAY HERE COUNT = 1 + LIB.BELOW(STATE, 3)
+        LIQUID METAL NAMES: [string] = []
+        REPEAT list.length(NAMES) < COUNT
+            STATE = LIB.DRAW(STATE)
+            NAMES = list.append(NAMES, "seat-{LIB.BELOW(STATE, 90)}")
+        SEATS = "\"wseat\":{JSON.QUOTED_LIST(NAMES)}"
+    TAKE IT BACK OBJECT([AUCTION, FLOOR, "\"id\":\"deal-{LIB.BELOW(ID, 5000)}\"", SEATS]), STATE

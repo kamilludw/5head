@@ -1,0 +1,256 @@
+I HAVE DETAILED FILES LIB
+
+## Channels from 0 to 255; A is how much it covers.
+TURN IT ON WHAT'S IN THIS COLOUR
+    R: int
+    G: int
+    B: int
+    A: int
+
+## Pixels as RGBA, row by row, one number for each channel.
+TURN IT ON WHAT'S IN THIS CANVAS
+    WIDTH: int
+    HEIGHT: int
+    PIXELS: [int]
+
+## A gradient along (DX, DY).
+TURN IT ON WHAT'S IN THIS GRADIENT
+    FIRST: COLOUR
+    LAST: COLOUR
+    DX: int
+    DY: int
+
+## A rectangle with round corners. It may reach beyond the canvas.
+TURN IT ON WHAT'S IN THIS RECTANGLE
+    X: int
+    Y: int
+    WIDTH: int
+    HEIGHT: int
+    RADIUS: int
+
+# Pixels in a row, from START up to END.
+WHAT'S IN THIS SPAN
+    Y: int
+    START: int
+    END: int
+
+## Something to paint in one colour. COVERAGE has a number from 0 to 255 for each pixel of the spans in turn, or
+## nothing if they are covered all over.
+TURN IT ON WHAT'S IN THIS LAYER
+    COLOUR: COLOUR
+    SPANS: [SPAN]
+    COVERAGE: [int]
+
+## A circle as a rectangle.
+TURN IT ON LEARN IT WELL CIRCLE(CENTRE_X: int, CENTRE_Y: int, RADIUS: int) RECTANGLE
+    TAKE IT BACK RECTANGLE(X = CENTRE_X - RADIUS, Y = CENTRE_Y - RADIUS, WIDTH = 2 * RADIUS, HEIGHT = 2 * RADIUS, RADIUS = RADIUS)
+
+## A filled rectangle.
+TURN IT ON LEARN IT WELL FILLED(SHAPE: RECTANGLE, INK: COLOUR) LAYER
+    LIQUID METAL SPANS: [SPAN] = []
+    REPEAT list.length(SPANS) < SHAPE.HEIGHT
+        STAY HERE ROW = list.length(SPANS)
+        STAY HERE INSET = CORNER_INSET(SHAPE, ROW)
+        SPANS = list.append(SPANS, SPAN(Y = SHAPE.Y + ROW, START = SHAPE.X + INSET, END = SHAPE.X + SHAPE.WIDTH - INSET))
+    TAKE IT BACK LAYER(COLOUR = INK, SPANS = SPANS, COVERAGE = [])
+
+# How many pixels the rounded corners take from either end of a row.
+LEARN IT WELL CORNER_INSET(SHAPE: RECTANGLE, ROW: int) int
+    # Twice the distance between the centres of the row and of the corner's circle.
+    STAY HERE DISTANCE = LARGER(2 * (SHAPE.RADIUS - ROW) - 1, 2 * (ROW - SHAPE.HEIGHT + SHAPE.RADIUS) + 1)
+    WHAT IF THIS IS A DREAM DISTANCE < 0
+        TAKE IT BACK 0
+    STAY HERE CHORD = float.sqrt(float.fromInt(4 * SHAPE.RADIUS * SHAPE.RADIUS - DISTANCE * DISTANCE))
+    WHAT IF THIS IS A DREAM CHORD == NO CHANCE
+        trap("no row is outside its circle")
+    TAKE IT BACK LIB.WHOLE(float.ceil(float.fromInt(SHAPE.RADIUS) - CHORD / 2.0 - 0.5))
+
+## A text whose first character begins at (X, Y), with SCALE pixels for each of the font's.
+TURN IT ON LEARN IT WELL WRITTEN(F: FONT, X: int, Y: int, SCALE: int, CONTENT: string, INK: COLOUR) LAYER
+    LIQUID METAL SPANS: [SPAN] = []
+    REPEAT N, CHARACTER in string.split(CONTENT, "")
+        REPEAT ROW, BITS in ROWS_OF(F, CHARACTER)
+            LIQUID METAL COLUMN = 0
+            REPEAT COLUMN < 5
+                STAY HERE START = X + (6 * N + COLUMN) * SCALE
+                LIQUID METAL LINE = 0
+                WHAT IF THIS IS A DREAM int.bitAnd(BITS, int.rotateLeft(1, 4 - COLUMN)) == 0
+                    LINE = SCALE
+                REPEAT LINE < SCALE
+                    SPANS = list.append(SPANS, SPAN(Y = Y + ROW * SCALE + LINE, START = START, END = START + SCALE))
+                    LINE += 1
+                COLUMN += 1
+    TAKE IT BACK LAYER(COLOUR = INK, SPANS = SPANS, COVERAGE = [])
+
+## The blurred shadow of a rectangle.
+TURN IT ON LEARN IT WELL SHADOW_OF(SHAPE: RECTANGLE, BLUR: int, INK: COLOUR) LAYER
+    STAY HERE MARGIN = 2 * BLUR
+    STAY HERE WIDTH = SHAPE.WIDTH + 2 * MARGIN
+    STAY HERE HEIGHT = SHAPE.HEIGHT + 2 * MARGIN
+    LIQUID METAL SPANS: [SPAN] = []
+    LIQUID METAL MASK: [int] = []
+    REPEAT list.length(SPANS) < HEIGHT
+        STAY HERE ROW = list.length(SPANS) - MARGIN
+        SPANS = list.append(SPANS, SPAN(Y = SHAPE.Y + ROW, START = SHAPE.X - MARGIN, END = SHAPE.X - MARGIN + WIDTH))
+        LIQUID METAL START = WIDTH
+        WHAT IF THIS IS A DREAM ROW >= 0 && ROW < SHAPE.HEIGHT
+            START = MARGIN + CORNER_INSET(SHAPE, ROW)
+        LIQUID METAL X = 0
+        REPEAT X < WIDTH
+            WHAT IF THIS IS A DREAM X >= START && X < WIDTH - START
+                MASK = list.append(MASK, 255)
+            I GUESS NOT
+                MASK = list.append(MASK, 0)
+            X += 1
+    LIQUID METAL PASS = 0
+    REPEAT PASS < 2
+        MASK = BLUR_COLUMNS(BLUR_ROWS(MASK, WIDTH, BLUR), WIDTH, BLUR)
+        PASS += 1
+    TAKE IT BACK LAYER(COLOUR = INK, SPANS = SPANS, COVERAGE = MASK)
+
+LEARN IT WELL BLUR_ROWS(SOURCE: [int], WIDTH: int, RADIUS: int) [int]
+    STAY HERE RECIPROCAL = 65536 / (2 * RADIUS + 1)
+    LIQUID METAL BLURRED: [int] = []
+    REPEAT list.length(BLURRED) < list.length(SOURCE)
+        STAY HERE ROW = list.length(BLURRED)
+        LIQUID METAL SUM = 0
+        LIQUID METAL X = 0
+        REPEAT X < RADIUS
+            SUM += SOURCE[ROW + X]
+            X += 1
+        X = 0
+        REPEAT X < WIDTH
+            WHAT IF THIS IS A DREAM X + RADIUS < WIDTH
+                SUM += SOURCE[ROW + X + RADIUS]
+            WHAT IF THIS IS A DREAM X > RADIUS
+                SUM -= SOURCE[ROW + X - RADIUS - 1]
+            BLURRED = list.append(BLURRED, (SUM * RECIPROCAL + 32768) / 65536)
+            X += 1
+    TAKE IT BACK BLURRED
+
+# Keeps one running sum per column, so that the list is read row by row.
+LEARN IT WELL BLUR_COLUMNS(SOURCE: [int], WIDTH: int, RADIUS: int) [int]
+    STAY HERE RECIPROCAL = 65536 / (2 * RADIUS + 1)
+    STAY HERE REACH = RADIUS * WIDTH
+    LIQUID METAL SUMS: [int] = []
+    REPEAT list.length(SUMS) < WIDTH
+        SUMS = list.append(SUMS, 0)
+    LIQUID METAL AT = 0
+    REPEAT AT < REACH
+        SUMS = list.put(SUMS, AT % WIDTH, SUMS[AT % WIDTH] + SOURCE[AT])
+        AT += 1
+    LIQUID METAL BLURRED: [int] = []
+    REPEAT list.length(BLURRED) < list.length(SOURCE)
+        STAY HERE ROW = list.length(BLURRED)
+        LIQUID METAL X = 0
+        REPEAT X < WIDTH
+            LIQUID METAL SUM = SUMS[X]
+            WHAT IF THIS IS A DREAM ROW + REACH < list.length(SOURCE)
+                SUM += SOURCE[ROW + REACH + X]
+            WHAT IF THIS IS A DREAM ROW > REACH
+                SUM -= SOURCE[ROW - REACH - WIDTH + X]
+            SUMS = list.put(SUMS, X, SUM)
+            BLURRED = list.append(BLURRED, (SUM * RECIPROCAL + 32768) / 65536)
+            X += 1
+    TAKE IT BACK BLURRED
+
+## The layers on top of each other, over a gradient. All in one function, because lists change in place only there.
+TURN IT ON LEARN IT WELL PAINT(WIDTH: int, HEIGHT: int, G: GRADIENT, LAYERS: [LAYER]) CANVAS
+    LIQUID METAL PIXELS = GRADIENT_PIXELS(WIDTH, HEIGHT, G)
+    REPEAT L in LAYERS
+        STAY HERE INK = L.COLOUR
+        STAY HERE COVERAGE = L.COVERAGE
+        STAY HERE IS_SOLID = list.length(COVERAGE) == 0
+        # The place in COVERAGE of the first pixel of the span.
+        LIQUID METAL COVERED = 0
+        REPEAT S in L.SPANS
+            LIQUID METAL X = LARGER(S.START, 0)
+            LIQUID METAL END = SMALLER(S.END, WIDTH)
+            WHAT IF THIS IS A DREAM S.Y < 0 || S.Y >= HEIGHT
+                END = 0
+            LIQUID METAL ALPHA = INK.A
+            REPEAT X < END
+                WHAT IF THIS IS A DREAM !IS_SOLID
+                    ALPHA = OVER_255(COVERAGE[COVERED + X - S.START] * INK.A)
+                STAY HERE AT = (S.Y * WIDTH + X) * 4
+                PIXELS = list.put(PIXELS, AT, BLENDED(INK.R, PIXELS[AT], ALPHA))
+                PIXELS = list.put(PIXELS, AT + 1, BLENDED(INK.G, PIXELS[AT + 1], ALPHA))
+                PIXELS = list.put(PIXELS, AT + 2, BLENDED(INK.B, PIXELS[AT + 2], ALPHA))
+                X += 1
+            COVERED += S.END - S.START
+    TAKE IT BACK CANVAS(WIDTH = WIDTH, HEIGHT = HEIGHT, PIXELS = PIXELS)
+
+LEARN IT WELL GRADIENT_PIXELS(WIDTH: int, HEIGHT: int, G: GRADIENT) [int]
+    STAY HERE LENGTH = WIDTH * G.DX + HEIGHT * G.DY
+    STAY HERE STEP_X = G.DX * 16777216 / LENGTH
+    STAY HERE STEP_Y = G.DY * 16777216 / LENGTH
+    LIQUID METAL PIXELS: [int] = []
+    LIQUID METAL Y = 0
+    REPEAT Y < HEIGHT
+        LIQUID METAL X = 0
+        REPEAT X < WIDTH
+            STAY HERE T = (X * STEP_X + Y * STEP_Y) / 256
+            PIXELS = list.append(PIXELS, BETWEEN(G.FIRST.R, G.LAST.R, T))
+            PIXELS = list.append(PIXELS, BETWEEN(G.FIRST.G, G.LAST.G, T))
+            PIXELS = list.append(PIXELS, BETWEEN(G.FIRST.B, G.LAST.B, T))
+            PIXELS = list.append(PIXELS, 255)
+            X += 1
+        Y += 1
+    TAKE IT BACK PIXELS
+
+# A channel at T of 65536 parts of the way. The sum is never negative, so the division rounds down.
+LEARN IT WELL BETWEEN(FIRST: int, LAST: int, T: int) int
+    TAKE IT BACK (FIRST * 65536 + (LAST - FIRST) * T) / 65536
+
+LEARN IT WELL BLENDED(OVER: int, UNDER: int, ALPHA: int) int
+    TAKE IT BACK OVER_255(OVER * ALPHA + UNDER * (255 - ALPHA))
+
+# X / 255 rounded to the nearest integer, for the products of two bytes.
+LEARN IT WELL OVER_255(X: int) int
+    TAKE IT BACK (X + 128 + (X + 128) / 256) / 256
+
+## A smaller copy, in both directions.
+TURN IT ON LEARN IT WELL SHRUNK(C: CANVAS, WIDTH: int, HEIGHT: int) CANVAS
+    STAY HERE SOURCE = C.PIXELS
+    STAY HERE STRIDE = C.WIDTH * 4
+    STAY HERE STEP_X = C.WIDTH * 65536 / WIDTH
+    STAY HERE STEP_Y = C.HEIGHT * 65536 / HEIGHT
+    LIQUID METAL PIXELS: [int] = []
+    LIQUID METAL Y = 0
+    REPEAT Y < HEIGHT
+        STAY HERE SOURCE_Y = Y * STEP_Y + (STEP_Y - 65536) / 2
+        STAY HERE WEIGHT_Y = SOURCE_Y / 256 % 256
+        STAY HERE ROW = SOURCE_Y / 65536 * STRIDE
+        LIQUID METAL X = 0
+        REPEAT X < WIDTH
+            STAY HERE SOURCE_X = X * STEP_X + (STEP_X - 65536) / 2
+            STAY HERE WEIGHT_X = SOURCE_X / 256 % 256
+            LIQUID METAL AT = ROW + SOURCE_X / 65536 * 4
+            STAY HERE PIXEL_END = AT + 4
+            REPEAT AT < PIXEL_END
+                STAY HERE ABOVE = SOURCE[AT] * (256 - WEIGHT_X) + SOURCE[AT + 4] * WEIGHT_X
+                STAY HERE BELOW = SOURCE[AT + STRIDE] * (256 - WEIGHT_X) + SOURCE[AT + STRIDE + 4] * WEIGHT_X
+                PIXELS = list.append(PIXELS, (ABOVE * (256 - WEIGHT_Y) + BELOW * WEIGHT_Y + 32768) / 65536)
+                AT += 1
+            X += 1
+        Y += 1
+    TAKE IT BACK CANVAS(WIDTH = WIDTH, HEIGHT = HEIGHT, PIXELS = PIXELS)
+
+## The image as PNG stores it before compression: each row after a byte that says it is not filtered.
+TURN IT ON LEARN IT WELL SCANLINES(C: CANVAS) [int]
+    LIQUID METAL LINES: [int] = []
+    REPEAT AT, VALUE in C.PIXELS
+        WHAT IF THIS IS A DREAM AT % (C.WIDTH * 4) == 0
+            LINES = list.append(LINES, 0)
+        LINES = list.append(LINES, VALUE)
+    TAKE IT BACK LINES
+
+LEARN IT WELL SMALLER(A: int, B: int) int
+    WHAT IF THIS IS A DREAM A < B
+        TAKE IT BACK A
+    TAKE IT BACK B
+
+LEARN IT WELL LARGER(A: int, B: int) int
+    WHAT IF THIS IS A DREAM A > B
+        TAKE IT BACK A
+    TAKE IT BACK B

@@ -18,4 +18,5 @@ cd ../rust && cargo build --release --locked -q && cp $CARGO_TARGET_DIR/release/
 cd ../haskell
 ghc -v0 @/repo/haskell.flags -threaded -with-rtsopts=-N -outputdir /tmp/haskell/exchange -o /tmp/exchange-haskell Main.hs
 cp /tmp/exchange-haskell $out/haskell
+for language in ocaml csharp java; do sh /repo/servers/build/$language.sh exchange; done
 ls -l $out

@@ -1,0 +1,45 @@
+## A text as JSON.
+TURN IT ON LEARN IT WELL QUOTED(CONTENT: string) string
+    STAY HERE SOURCE = bytes.encode(CONTENT)
+    LIQUID METAL PARTS = ["\""]
+    LIQUID METAL COPIED = 0
+    LIQUID METAL AT = 0
+    REPEAT AT < bytes.length(SOURCE)
+        STAY HERE CHARACTER = bytes.at(SOURCE, AT)
+        WHAT IF THIS IS A DREAM CHARACTER < 32 || CHARACTER == 34 || CHARACTER == 92
+            PARTS = list.append(PARTS, CUT_OUT(SOURCE, COPIED, AT))
+            PARTS = list.append(PARTS, ESCAPE_OF(CHARACTER))
+            COPIED = AT + 1
+        AT += 1
+    WHAT IF THIS IS A DREAM COPIED == 0
+        TAKE IT BACK "\"{CONTENT}\""
+    PARTS = list.append(PARTS, CUT_OUT(SOURCE, COPIED, AT))
+    PARTS = list.append(PARTS, "\"")
+    TAKE IT BACK string.join(PARTS, "")
+
+LEARN IT WELL ESCAPE_OF(CHARACTER: int) string
+    WHAT IF THIS IS A DREAM CHARACTER == 34
+        TAKE IT BACK "\\\""
+    WHAT IF THIS IS A DREAM CHARACTER == 92
+        TAKE IT BACK "\\\\"
+    WHAT IF THIS IS A DREAM CHARACTER == 10
+        TAKE IT BACK "\\n"
+    WHAT IF THIS IS A DREAM CHARACTER == 13
+        TAKE IT BACK "\\r"
+    WHAT IF THIS IS A DREAM CHARACTER == 9
+        TAKE IT BACK "\\t"
+    WHAT IF THIS IS A DREAM CHARACTER == 8
+        TAKE IT BACK "\\b"
+    WHAT IF THIS IS A DREAM CHARACTER == 12
+        TAKE IT BACK "\\f"
+    TAKE IT BACK "\\u00{CHARACTER / 16}{string.split("0123456789abcdef", "")[CHARACTER % 16]}"
+
+LEARN IT WELL CUT_OUT(SOURCE: bytes, START: int, END: int) string
+    STAY HERE PIECE = string.decode(bytes.slice(SOURCE, START, END))
+    WHAT IF THIS IS A DREAM PIECE == NO CHANCE
+        trap("texts are cut at ASCII characters")
+    TAKE IT BACK PIECE
+
+## A list of texts as JSON.
+TURN IT ON LEARN IT WELL QUOTED_LIST(TEXTS: [string]) string
+    TAKE IT BACK "[{string.join(TEXTS.map((T: string) string => QUOTED(T)), ",")}]"

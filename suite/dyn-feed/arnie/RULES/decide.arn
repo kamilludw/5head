@@ -3,6 +3,7 @@ I HAVE DETAILED FILES JSON
 I HAVE DETAILED FILES LIB
 
 JUDGMENT DAY IS INEVITABLE HOUR = 3600
+
 JUDGMENT DAY IS INEVITABLE SOON = 4 * HOUR
 
 # What a rule may look at, with stale data already gone: STALE names its feeds. The rest holds until UNTIL.

@@ -11,9 +11,12 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 final class Summary {
-    private static final Comparator<ScreenStats> MOST_SHOWN_SCREEN = Comparator.comparingLong((ScreenStats screen) -> screen.shownMs).reversed().thenComparing(screen -> screen.name);
-    private static final Comparator<CampaignStats> MOST_SHOWN_CAMPAIGN = Comparator.comparingLong((CampaignStats campaign) -> campaign.shownMs).reversed().thenComparing(campaign -> campaign.name);
-    private static final Comparator<ScreenStats> LEAST_RELIABLE = ((Comparator<ScreenStats>) (a, b) -> Long.compare(b.failed * a.plays, a.failed * b.plays)).thenComparing(screen -> screen.name);
+    private static final Comparator<ScreenStats> MOST_SHOWN_SCREEN =
+            Comparator.comparingLong((ScreenStats screen) -> screen.shownMs).reversed().thenComparing(screen -> screen.name);
+    private static final Comparator<CampaignStats> MOST_SHOWN_CAMPAIGN =
+            Comparator.comparingLong((CampaignStats campaign) -> campaign.shownMs).reversed().thenComparing(campaign -> campaign.name);
+    private static final Comparator<ScreenStats> LEAST_RELIABLE =
+            ((Comparator<ScreenStats>) (a, b) -> Long.compare(b.failed * a.plays, a.failed * b.plays)).thenComparing(screen -> screen.name);
 
     private int lines;
     private int unreadable;
@@ -93,7 +96,8 @@ final class Summary {
                 campaign.name, campaign.plays, formatDuration(campaign.shownMs), formatPercent(campaign.shownMs, totalShownMs), campaign.screens.size()));
 
         out.format("\nLeast reliable screens\n");
-        byScreen.stream().filter(screen -> screen.plays >= 100).sorted(LEAST_RELIABLE).limit(10).forEach(screen -> out.format("  %-12s %,7d of %,d failed, %s\n",
+        var worst = byScreen.stream().filter(screen -> screen.plays >= 100).sorted(LEAST_RELIABLE);
+        worst.limit(10).forEach(screen -> out.format("  %-12s %,7d of %,d failed, %s\n",
                 screen.name, screen.failed, screen.plays, formatPercent(screen.failed, screen.plays)));
         return out.toString();
     }

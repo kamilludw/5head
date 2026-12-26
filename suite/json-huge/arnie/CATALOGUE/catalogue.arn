@@ -1,0 +1,197 @@
+## Everything that the owner sells.
+TURN IT ON WHAT'S IN THIS CATALOGUE
+    OWNER: string
+    GENERATED_AT: int
+    NETWORKS: [NETWORK]
+
+## A network of sites, with whom to talk to about them.
+TURN IT ON WHAT'S IN THIS NETWORK
+    ID: int
+    NAME: string
+    EMAIL: string
+    PHONE: string?
+    SITES: [SITE]
+
+## A place with panels; LAT and LON are in millionths of a degree.
+TURN IT ON WHAT'S IN THIS SITE
+    REFERENCE: string
+    STREET: string
+    ZIP: string?
+    CITY: string
+    COUNTRY: string
+    VENUE: string
+    LAT: int
+    LON: int
+    NOTES: string?
+    PANELS: [PANEL]
+
+## A panel. HOURS begin with Monday.
+TURN IT ON WHAT'S IN THIS PANEL
+    CODE: string
+    LABEL: string?
+    WIDTH: int
+    HEIGHT: int
+    HAS_AUDIO: bool
+    INSTALLED: string?
+    HOURS: [OPENING]
+    RATES: [RATE]
+    WEEKLY: int
+    BLOCKED: [int]
+    TAGS: [string]
+    PHOTOS: [PHOTO]
+
+## The opening and the closing hour of a day.
+TURN IT ON WHAT'S IN THIS OPENING
+    OPENS: int
+    CLOSES: int
+
+## A price for a part of the day.
+TURN IT ON WHAT'S IN THIS RATE
+    DAYPART: DAYPART
+    CPM: int
+    MIN_SPEND: int?
+
+## A part of the day.
+TURN IT ON WHAT THE HELL ARE YOU DAYPART
+    MORNING
+    DAY
+    EVENING
+    NIGHT
+
+## A picture of a panel, with its size in pixels.
+TURN IT ON WHAT'S IN THIS PHOTO
+    URL: string
+    WIDTH: int
+    HEIGHT: int
+
+## Reads a catalogue. Traps if anything is not as it should be.
+TURN IT ON LEARN IT WELL READ_CATALOGUE(SOURCE: string) CATALOGUE
+    STAY HERE D = JSON.PARSE(SOURCE)
+    WHAT IF THIS IS A DREAM D == NO CHANCE
+        trap("the catalogue is JSON")
+    LIQUID METAL NETWORKS: [NETWORK] = []
+    REPEAT N in LIST_IN(D, 0, "networks")
+        NETWORKS = list.append(NETWORKS, READ_NETWORK(D, N))
+    TAKE IT BACK CATALOGUE(OWNER = TEXT_IN(D, 0, "owner"), GENERATED_AT = INT_IN(D, 0, "generatedAt"), NETWORKS = NETWORKS)
+
+LEARN IT WELL READ_NETWORK(D: JSON.DOCUMENT, OWNER: int) NETWORK
+    LIQUID METAL SITES: [SITE] = []
+    REPEAT N in LIST_IN(D, OWNER, "sites")
+        SITES = list.append(SITES, READ_SITE(D, N))
+    STAY HERE CONTACT = JSON.MEMBER(D, OWNER, "contact")
+    TAKE IT BACK NETWORK(
+        ID = INT_IN(D, OWNER, "id"),
+        NAME = TEXT_IN(D, OWNER, "name"),
+        EMAIL = TEXT_IN(D, CONTACT, "email"),
+        PHONE = OPTIONAL_TEXT_IN(D, CONTACT, "phone"),
+        SITES = SITES
+    )
+
+LEARN IT WELL READ_SITE(D: JSON.DOCUMENT, OWNER: int) SITE
+    LIQUID METAL PANELS: [PANEL] = []
+    REPEAT N in LIST_IN(D, OWNER, "panels")
+        PANELS = list.append(PANELS, READ_PANEL(D, N))
+    STAY HERE ADDRESS = JSON.MEMBER(D, OWNER, "address")
+    STAY HERE LAT, LON = PAIR_AT(D, JSON.MEMBER(D, OWNER, "position"))
+    TAKE IT BACK SITE(
+        REFERENCE = TEXT_IN(D, OWNER, "ref"),
+        STREET = TEXT_IN(D, ADDRESS, "street"),
+        ZIP = OPTIONAL_TEXT_IN(D, ADDRESS, "zip"),
+        CITY = TEXT_IN(D, ADDRESS, "city"),
+        COUNTRY = TEXT_IN(D, ADDRESS, "country"),
+        VENUE = TEXT_IN(D, OWNER, "venue"),
+        LAT = LAT,
+        LON = LON,
+        NOTES = OPTIONAL_TEXT_IN(D, OWNER, "notes"),
+        PANELS = PANELS
+    )
+
+LEARN IT WELL READ_PANEL(D: JSON.DOCUMENT, OWNER: int) PANEL
+    LIQUID METAL HOURS: [OPENING] = []
+    REPEAT N in LIST_IN(D, OWNER, "hours")
+        STAY HERE OPENS, CLOSES = PAIR_AT(D, N)
+        HOURS = list.append(HOURS, OPENING(OPENS = OPENS, CLOSES = CLOSES))
+    LIQUID METAL RATES: [RATE] = []
+    REPEAT N in LIST_IN(D, OWNER, "rates")
+        RATES = list.append(RATES, READ_RATE(D, N))
+    LIQUID METAL BLOCKED: [int] = []
+    REPEAT N in LIST_IN(D, OWNER, "blocked")
+        BLOCKED = list.append(BLOCKED, INT_AT(D, N))
+    LIQUID METAL TAGS: [string] = []
+    REPEAT N in LIST_IN(D, OWNER, "tags")
+        TAGS = list.append(TAGS, TEXT_AT(D, N))
+    LIQUID METAL PHOTOS: [PHOTO] = []
+    WHAT IF THIS IS A DREAM JSON.MEMBER(D, OWNER, "photos") >= 0
+        REPEAT N in LIST_IN(D, OWNER, "photos")
+            PHOTOS = list.append(PHOTOS, PHOTO(URL = TEXT_IN(D, N, "url"), WIDTH = INT_IN(D, N, "width"), HEIGHT = INT_IN(D, N, "height")))
+    STAY HERE WIDTH, HEIGHT = PAIR_AT(D, JSON.MEMBER(D, OWNER, "size"))
+    STAY HERE HAS_AUDIO = JSON.BOOLEAN(D, JSON.MEMBER(D, OWNER, "audio"))
+    WHAT IF THIS IS A DREAM HAS_AUDIO == NO CHANCE
+        trap("audio is true or false")
+    TAKE IT BACK PANEL(
+        CODE = TEXT_IN(D, OWNER, "code"),
+        LABEL = OPTIONAL_TEXT_IN(D, OWNER, "label"),
+        WIDTH = WIDTH,
+        HEIGHT = HEIGHT,
+        HAS_AUDIO = HAS_AUDIO,
+        INSTALLED = OPTIONAL_TEXT_IN(D, OWNER, "installed"),
+        HOURS = HOURS,
+        RATES = RATES,
+        WEEKLY = INT_IN(D, OWNER, "weekly"),
+        BLOCKED = BLOCKED,
+        TAGS = TAGS,
+        PHOTOS = PHOTOS
+    )
+
+LEARN IT WELL READ_RATE(D: JSON.DOCUMENT, OWNER: int) RATE
+    LIQUID METAL MIN_SPEND: int? = NO CHANCE
+    WHAT IF THIS IS A DREAM JSON.MEMBER(D, OWNER, "minSpend") >= 0
+        MIN_SPEND = INT_IN(D, OWNER, "minSpend")
+    TAKE IT BACK RATE(DAYPART = DAYPART_OF(TEXT_IN(D, OWNER, "daypart")), CPM = INT_IN(D, OWNER, "cpm"), MIN_SPEND = MIN_SPEND)
+
+LEARN IT WELL DAYPART_OF(NAME: string) DAYPART
+    WHAT IF THIS IS A DREAM NAME == "morning"
+        TAKE IT BACK DAYPART.MORNING
+    WHAT IF THIS IS A DREAM NAME == "day"
+        TAKE IT BACK DAYPART.DAY
+    WHAT IF THIS IS A DREAM NAME == "evening"
+        TAKE IT BACK DAYPART.EVENING
+    WHAT IF THIS IS A DREAM NAME == "night"
+        TAKE IT BACK DAYPART.NIGHT
+    trap("unknown part of the day: {NAME}")
+
+LEARN IT WELL LIST_IN(D: JSON.DOCUMENT, OWNER: int, NAME: string) [int]
+    STAY HERE ALL, IS_LIST = JSON.ITEMS(D, JSON.MEMBER(D, OWNER, NAME))
+    WHAT IF THIS IS A DREAM !IS_LIST
+        trap("{NAME} is a list")
+    TAKE IT BACK ALL
+
+LEARN IT WELL PAIR_AT(D: JSON.DOCUMENT, TOKEN: int) (int, int)
+    STAY HERE BOTH, IS_LIST = JSON.ITEMS(D, TOKEN)
+    WHAT IF THIS IS A DREAM !IS_LIST || list.length(BOTH) != 2
+        trap("a pair is a list of two")
+    TAKE IT BACK INT_AT(D, BOTH[0]), INT_AT(D, BOTH[1])
+
+LEARN IT WELL TEXT_IN(D: JSON.DOCUMENT, OWNER: int, NAME: string) string
+    TAKE IT BACK TEXT_AT(D, JSON.MEMBER(D, OWNER, NAME))
+
+LEARN IT WELL TEXT_AT(D: JSON.DOCUMENT, TOKEN: int) string
+    STAY HERE CONTENT = JSON.TEXT(D, TOKEN)
+    WHAT IF THIS IS A DREAM CONTENT == NO CHANCE
+        trap("a string is missing")
+    TAKE IT BACK CONTENT
+
+LEARN IT WELL OPTIONAL_TEXT_IN(D: JSON.DOCUMENT, OWNER: int, NAME: string) string?
+    STAY HERE TOKEN = JSON.MEMBER(D, OWNER, NAME)
+    WHAT IF THIS IS A DREAM TOKEN < 0
+        TAKE IT BACK NO CHANCE
+    TAKE IT BACK TEXT_AT(D, TOKEN)
+
+LEARN IT WELL INT_IN(D: JSON.DOCUMENT, OWNER: int, NAME: string) int
+    TAKE IT BACK INT_AT(D, JSON.MEMBER(D, OWNER, NAME))
+
+LEARN IT WELL INT_AT(D: JSON.DOCUMENT, TOKEN: int) int
+    STAY HERE N = JSON.INTEGER(D, TOKEN)
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        trap("an integer is missing")
+    TAKE IT BACK N
