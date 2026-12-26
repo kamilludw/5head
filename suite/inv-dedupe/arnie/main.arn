@@ -1,0 +1,313 @@
+I HAVE DETAILED FILES CHARACTERS
+
+I HAVE DETAILED FILES LIB
+
+JUDGMENT DAY IS INEVITABLE SCREENS = 20000
+
+JUDGMENT DAY IS INEVITABLE ENTRIES_PER_ITERATION = 20000
+
+JUDGMENT DAY IS INEVITABLE COLUMNS = 16000
+
+# The id of an entry is its place in the feed, counted from 1.
+WHAT'S IN THIS ENTRY
+    NAME: string
+    LAT: float
+    LON: float
+
+WHAT'S IN THIS SPOT
+    LAT: float
+    LON: float
+    COS_LAT: float
+
+# An entry made ready for comparison.
+WHAT'S IN THIS LISTING
+    ID: int
+    NAME: string
+    TRIGRAMS: [int]
+    SPOT: SPOT
+
+# The places of the listings in one cell of the grid.
+WHAT'S IN THIS CELL
+    MEMBERS: [int]
+
+# PARENTS is a union-find: every member's parent. The root of a cluster is its earliest member.
+WHAT'S IN THIS LINKS
+    PARENTS: [int]
+    COMPARED: int
+    MATCHED: int
+    TOTAL_SIMILARITY: float
+
+IT'S SHOWTIME
+    STAY HERE FEED = MAKE_FEED()
+    LIB.RUN((I: int) int => ITERATION(FEED, I))
+
+LEARN IT WELL ITERATION(FEED: [ENTRY], I: int) int
+    LIQUID METAL STATE = LIB.DRAW(LIB.SEEDED(I))
+    STAY HERE FIRST = LIB.BELOW(STATE, list.length(FEED) - ENTRIES_PER_ITERATION)
+    STATE = LIB.DRAW(STATE)
+    STAY HERE THRESHOLD = 0.55 + LIB.FRACTION(STATE) * 0.25
+    # A character stands at the place of its digit in base 37.
+    STAY HERE ALPHABET = string.split(" abcdefghijklmnopqrstuvwxyz0123456789", "")
+    LIQUID METAL LISTINGS: [LISTING] = []
+    REPEAT PLACE, E in FEED[FIRST..FIRST + ENTRIES_PER_ITERATION]
+        LISTINGS = list.append(LISTINGS, MAKE_LISTING(FIRST + PLACE + 1, E, ALPHABET))
+    STAY HERE FOUND = LINK(LISTINGS, THRESHOLD)
+    STAY HERE HASH = LIB.ADD(LIB.ADD(LIB.START(), FOUND.COMPARED), FOUND.MATCHED)
+    TAKE IT BACK ADD_CLUSTERS(LIB.ADD_FLOAT(HASH, FOUND.TOTAL_SIMILARITY), LISTINGS, FOUND.PARENTS)
+
+LEARN IT WELL MAKE_LISTING(ID: int, E: ENTRY, ALPHABET: [string]) LISTING
+    STAY HERE NAME = NORMALISE(E.NAME, ALPHABET)
+    TAKE IT BACK LISTING(
+        ID = ID,
+        NAME = NAME,
+        TRIGRAMS = TRIGRAMS_OF(NAME),
+        SPOT = SPOT(LAT = E.LAT, LON = E.LON, COS_LAT = LIB.COS(E.LAT * 0.017453292519943295))
+    )
+
+LEARN IT WELL NORMALISE(NAME: string, ALPHABET: [string]) string
+    LIQUID METAL FOLDED: [string] = []
+    REPEAT POINT in string.codePoints(NAME)
+        FOLDED = list.append(FOLDED, ALPHABET[DIGIT_OF(POINT)])
+    LIQUID METAL WORDS: [string] = []
+    REPEAT WORD in string.fields(string.join(FOLDED, ""))
+        WHAT IF THIS IS A DREAM WORD != "the" && WORD != "screen" && WORD != "digital"
+            WORDS = list.append(WORDS, SPELL_OUT(WORD))
+    TAKE IT BACK string.join(WORDS, " ")
+
+# In base 37: letters without case and accents from 1, digits from 27, and 0 for all that counts as a space.
+LEARN IT WELL DIGIT_OF(POINT: int) int
+    STAY HERE LOWER = LOWER_CASE(POINT)
+    WHAT IF THIS IS A DREAM LOWER >= 97 && LOWER <= 122
+        TAKE IT BACK LOWER - 96
+    WHAT IF THIS IS A DREAM LOWER >= 48 && LOWER <= 57
+        TAKE IT BACK LOWER - 48 + 27
+    # á à ä å
+    WHAT IF THIS IS A DREAM LOWER == 225 || LOWER == 224 || LOWER == 228 || LOWER == 229
+        TAKE IT BACK 1
+    # é è ë
+    WHAT IF THIS IS A DREAM LOWER == 233 || LOWER == 232 || LOWER == 235
+        TAKE IT BACK 5
+    # ó ö ø
+    WHAT IF THIS IS A DREAM LOWER == 243 || LOWER == 246 || LOWER == 248
+        TAKE IT BACK 15
+    # ú ü
+    WHAT IF THIS IS A DREAM LOWER == 250 || LOWER == 252
+        TAKE IT BACK 21
+    TAKE IT BACK 0
+
+LEARN IT WELL SPELL_OUT(WORD: string) string
+    WHAT IF THIS IS A DREAM WORD == "st" || WORD == "str"
+        TAKE IT BACK "street"
+    WHAT IF THIS IS A DREAM WORD == "stn"
+        TAKE IT BACK "station"
+    WHAT IF THIS IS A DREAM WORD == "mkt"
+        TAKE IT BACK "market"
+    WHAT IF THIS IS A DREAM WORD == "brg"
+        TAKE IT BACK "bridge"
+    WHAT IF THIS IS A DREAM WORD == "cstl"
+        TAKE IT BACK "castle"
+    TAKE IT BACK WORD
+
+# Sorted, without repeats.
+LEARN IT WELL TRIGRAMS_OF(NAME: string) [int]
+    STAY HERE DIGITS = string.codePoints(" {NAME} ").map((POINT: int) int => DIGIT_OF(POINT))
+    LIQUID METAL TRIGRAMS: [int] = []
+    LIQUID METAL AT = 2
+    REPEAT AT < list.length(DIGITS)
+        TRIGRAMS = list.append(TRIGRAMS, (DIGITS[AT - 2] * 37 + DIGITS[AT - 1]) * 37 + DIGITS[AT])
+        AT += 1
+    LIQUID METAL DISTINCT: [int] = []
+    LIQUID METAL LAST = -1
+    REPEAT TRIGRAM in TRIGRAMS.sortby((TRIGRAM: int) int => TRIGRAM)
+        WHAT IF THIS IS A DREAM TRIGRAM != LAST
+            DISTINCT = list.append(DISTINCT, TRIGRAM)
+        LAST = TRIGRAM
+    TAKE IT BACK DISTINCT
+
+LEARN IT WELL LINK(LISTINGS: [LISTING], THRESHOLD: float) LINKS
+    LIQUID METAL PARENTS: [int] = []
+    LIQUID METAL COMPARED = 0
+    LIQUID METAL MATCHED = 0
+    LIQUID METAL TOTAL_SIMILARITY = 0.0
+    LIQUID METAL CELLS: {string: CELL} = {}
+    REPEAT N, L in LISTINGS
+        PARENTS = list.append(PARENTS, N)
+        STAY HERE ROW = LIB.WHOLE(float.floor((L.SPOT.LAT - 36.0) / 0.0025))
+        STAY HERE COLUMN = LIB.WHOLE(float.floor((L.SPOT.LON + 10.0) / 0.0025))
+        LIQUID METAL STEP = 0
+        REPEAT STEP < 9
+            STAY HERE EARLIER = MEMBERS_OF(CELLS[CELL_KEY(ROW - 1 + STEP / 3, COLUMN - 1 + STEP % 3)])
+            STEP += 1
+            REPEAT PLACE in EARLIER
+                WHAT IF THIS IS A DREAM !IS_NEAR(L.SPOT, LISTINGS[PLACE].SPOT)
+                    GO ON
+                COMPARED += 1
+                STAY HERE SCORE = SIMILARITY(L.TRIGRAMS, LISTINGS[PLACE].TRIGRAMS)
+                WHAT IF THIS IS A DREAM SCORE < THRESHOLD
+                    GO ON
+                MATCHED += 1
+                TOTAL_SIMILARITY += SCORE
+                LIQUID METAL FIRST_ROOT = N
+                LIQUID METAL LAST_ROOT = 0
+                REPEAT MEMBER in [N, PLACE]
+                    LIQUID METAL ROOT = MEMBER
+                    REPEAT PARENTS[ROOT] != ROOT
+                        PARENTS = list.put(PARENTS, ROOT, PARENTS[PARENTS[ROOT]])
+                        ROOT = PARENTS[ROOT]
+                    FIRST_ROOT = SMALLER(FIRST_ROOT, ROOT)
+                    LAST_ROOT = LARGER(LAST_ROOT, ROOT)
+                PARENTS = list.put(PARENTS, LAST_ROOT, FIRST_ROOT)
+        STAY HERE KEY = CELL_KEY(ROW, COLUMN)
+        CELLS = map.put(CELLS, KEY, CELL(MEMBERS = list.append(MEMBERS_OF(CELLS[KEY]), N)))
+    TAKE IT BACK LINKS(PARENTS = PARENTS, COMPARED = COMPARED, MATCHED = MATCHED, TOTAL_SIMILARITY = TOTAL_SIMILARITY)
+
+LEARN IT WELL CELL_KEY(ROW: int, COLUMN: int) string
+    TAKE IT BACK string.fromInt(ROW * COLUMNS + COLUMN)
+
+LEARN IT WELL MEMBERS_OF(FOUND: CELL?) [int]
+    WHAT IF THIS IS A DREAM FOUND == NO CHANCE
+        TAKE IT BACK []
+    TAKE IT BACK FOUND.MEMBERS
+
+# No more than 100 metres apart.
+LEARN IT WELL IS_NEAR(LATER: SPOT, EARLIER: SPOT) bool
+    STAY HERE DY = (LATER.LAT - EARLIER.LAT) * 111195.0
+    STAY HERE DX = (LATER.LON - EARLIER.LON) * 111195.0 * LATER.COS_LAT
+    TAKE IT BACK DX * DX + DY * DY <= 100.0 * 100.0
+
+# Shared over all, of two sorted lists.
+LEARN IT WELL SIMILARITY(A: [int], B: [int]) float
+    LIQUID METAL SHARED = 0
+    LIQUID METAL I = 0
+    LIQUID METAL J = 0
+    REPEAT I < list.length(A) && J < list.length(B)
+        STAY HERE LEFT = A[I]
+        STAY HERE RIGHT = B[J]
+        WHAT IF THIS IS A DREAM LEFT <= RIGHT
+            I += 1
+        WHAT IF THIS IS A DREAM RIGHT <= LEFT
+            J += 1
+        WHAT IF THIS IS A DREAM LEFT == RIGHT
+            SHARED += 1
+    TAKE IT BACK float.fromInt(SHARED) / float.fromInt(list.length(A) + list.length(B) - SHARED)
+
+LEARN IT WELL ADD_CLUSTERS(HASH: int, LISTINGS: [LISTING], LINKED: [int]) int
+    LIQUID METAL PARENTS = LINKED
+    LIQUID METAL SIZES: [int] = []
+    LIQUID METAL SURVIVORS: [int] = []
+    REPEAT PLACE, _ in LISTINGS
+        SIZES = list.append(SIZES, 0)
+        SURVIVORS = list.append(SURVIVORS, PLACE)
+    REPEAT PLACE, L in LISTINGS
+        LIQUID METAL ROOT = PLACE
+        REPEAT PARENTS[ROOT] != ROOT
+            PARENTS = list.put(PARENTS, ROOT, PARENTS[PARENTS[ROOT]])
+            ROOT = PARENTS[ROOT]
+        SIZES = list.put(SIZES, ROOT, SIZES[ROOT] + 1)
+        WHAT IF THIS IS A DREAM string.length(L.NAME) > string.length(LISTINGS[SURVIVORS[ROOT]].NAME)
+            SURVIVORS = list.put(SURVIVORS, ROOT, PLACE)
+    LIQUID METAL NEXT = HASH
+    REPEAT ROOT, SIZE in SIZES
+        WHAT IF THIS IS A DREAM SIZE < 2
+            GO ON
+        STAY HERE SURVIVOR = LISTINGS[SURVIVORS[ROOT]]
+        NEXT = LIB.ADD(LIB.ADD(LIB.ADD(NEXT, LISTINGS[ROOT].ID), SIZE), SURVIVOR.ID)
+        NEXT = LIB.ADD_STRING(NEXT, SURVIVOR.NAME)
+    TAKE IT BACK NEXT
+
+LEARN IT WELL MAKE_FEED() [ENTRY]
+    LIQUID METAL FEED: [ENTRY] = []
+    LIQUID METAL STATE = LIB.SEEDED(55)
+    REPEAT S in LIB.MAKE_POOL(SCREENS, 4)
+        FEED = list.append(FEED, ENTRY(NAME = "{S.NAME}, {S.CITY} {S.VENUE}", LAT = S.LAT, LON = S.LON))
+        STATE = LIB.DRAW(STATE)
+        LIQUID METAL COPIES = 0
+        WHAT IF THIS IS A DREAM LIB.BELOW(STATE, 3) == 0
+            STATE = LIB.DRAW(STATE)
+            COPIES = 1 + LIB.BELOW(STATE, 3)
+        REPEAT COPIES > 0
+            STAY HERE NAME, NEXT = MESSY_NAME(S, STATE)
+            STAY HERE NORTH = LIB.DRAW(NEXT)
+            STATE = LIB.DRAW(NORTH)
+            FEED = list.append(FEED, ENTRY(
+                    NAME = NAME,
+                    LAT = S.LAT + (LIB.FRACTION(NORTH) - 0.5) * 0.0012,
+                    LON = S.LON + (LIB.FRACTION(STATE) - 0.5) * 0.0012
+            ))
+            COPIES -= 1
+    LIQUID METAL N = list.length(FEED) - 1
+    REPEAT N > 0
+        STATE = LIB.DRAW(STATE)
+        STAY HERE OTHER = LIB.BELOW(STATE, N + 1)
+        STAY HERE MOVED = FEED[N]
+        FEED = list.put(FEED, N, FEED[OTHER])
+        FEED = list.put(FEED, OTHER, MOVED)
+        N -= 1
+    TAKE IT BACK FEED
+
+LEARN IT WELL MESSY_NAME(S: LIB.SCREEN, SEED: int) (string, int)
+    STAY HERE LONG_FORMS = ["Street", "Street", "Station", "Market", "Bridge", "Castle"]
+    STAY HERE SHORT_FORMS = ["St.", "Str", "Stn", "Mkt", "Brg", "Cstl"]
+    STAY HERE PLAIN = ["a", "o", "e", "u"]
+    STAY HERE ACCENTED = ["å", "ø", "é", "ü"]
+
+    LIQUID METAL STATE = LIB.DRAW(SEED)
+    STAY HERE FORM = LIB.BELOW(STATE, 6)
+    LIQUID METAL NAME = S.NAME
+    STAY HERE AROUND = string.cut(NAME, LONG_FORMS[FORM])
+    WHAT IF THIS IS A DREAM list.length(AROUND) == 2
+        NAME = string.join(AROUND, SHORT_FORMS[FORM])
+    STATE = LIB.DRAW(STATE)
+    NAME = LAY_OUT(LIB.BELOW(STATE, 3), NAME, S)
+    STATE = LIB.DRAW(STATE)
+    STAY HERE ACCENT = LIB.BELOW(STATE, 8)
+    WHAT IF THIS IS A DREAM ACCENT < 4
+        NAME = string.replace(NAME, PLAIN[ACCENT], ACCENTED[ACCENT])
+
+    LIQUID METAL POINTS = string.codePoints(NAME)
+    STATE = LIB.DRAW(STATE)
+    STAY HERE LETTER_CASE = LIB.BELOW(STATE, 4)
+    WHAT IF THIS IS A DREAM LETTER_CASE == 0
+        POINTS = POINTS.map((POINT: int) int => UPPER_CASE(POINT))
+    WHAT IF THIS IS A DREAM LETTER_CASE == 1
+        POINTS = POINTS.map((POINT: int) int => LOWER_CASE(POINT))
+    STATE = LIB.DRAW(STATE)
+    STAY HERE TYPO = LIB.BELOW(STATE, 4)
+    STATE = LIB.DRAW(STATE)
+    STAY HERE AT = LIB.BELOW(STATE, list.length(POINTS) - 1)
+    WHAT IF THIS IS A DREAM TYPO == 0
+        STAY HERE MOVED = POINTS[AT]
+        POINTS = list.put(POINTS, AT, POINTS[AT + 1])
+        POINTS = list.put(POINTS, AT + 1, MOVED)
+    STAY HERE START = CHARACTERS.FROM_POINTS(POINTS[0..AT])
+    WHAT IF THIS IS A DREAM TYPO == 1
+        TAKE IT BACK string.concat(START, CHARACTERS.FROM_POINTS(POINTS[AT + 1..list.length(POINTS)])), STATE
+    TAKE IT BACK string.concat(START, CHARACTERS.FROM_POINTS(POINTS[AT..list.length(POINTS)])), STATE
+
+LEARN IT WELL LAY_OUT(LAYOUT: int, NAME: string, S: LIB.SCREEN) string
+    WHAT IF THIS IS A DREAM LAYOUT == 0
+        TAKE IT BACK "{S.VENUE} {NAME} ({S.CITY})"
+    WHAT IF THIS IS A DREAM LAYOUT == 1
+        TAKE IT BACK "{NAME}, {S.CITY} - {S.VENUE}"
+    TAKE IT BACK "The {S.VENUE} screen, {NAME}, {S.CITY}"
+
+# ASCII and Latin-1, which is all that the feed has. The two cases are 32 apart in both.
+LEARN IT WELL LOWER_CASE(POINT: int) int
+    WHAT IF THIS IS A DREAM POINT >= 65 && POINT <= 90 || POINT >= 192 && POINT <= 222 && POINT != 215
+        TAKE IT BACK POINT + 32
+    TAKE IT BACK POINT
+
+LEARN IT WELL UPPER_CASE(POINT: int) int
+    WHAT IF THIS IS A DREAM POINT >= 97 && POINT <= 122 || POINT >= 224 && POINT <= 254 && POINT != 247
+        TAKE IT BACK POINT - 32
+    TAKE IT BACK POINT
+
+LEARN IT WELL SMALLER(A: int, B: int) int
+    WHAT IF THIS IS A DREAM A < B
+        TAKE IT BACK A
+    TAKE IT BACK B
+
+LEARN IT WELL LARGER(A: int, B: int) int
+    WHAT IF THIS IS A DREAM A > B
+        TAKE IT BACK A
+    TAKE IT BACK B

@@ -1,0 +1,20 @@
+{
+  "reflection": [
+    { "type": "Decision", "allDeclaredConstructors": true, "allDeclaredFields": true, "allDeclaredMethods": true },
+    { "type": "Decision$Show", "allDeclaredConstructors": true, "allDeclaredFields": true, "allDeclaredMethods": true },
+    { "type": "Feeds$RawFixtures", "allDeclaredConstructors": true, "allDeclaredFields": true, "allDeclaredMethods": true },
+    { "type": "Feeds$RawLevel", "allDeclaredConstructors": true, "allDeclaredFields": true, "allDeclaredMethods": true },
+    { "type": "Feeds$RawMatch", "allDeclaredConstructors": true, "allDeclaredFields": true, "allDeclaredMethods": true },
+    { "type": "Feeds$RawObservation", "allDeclaredConstructors": true, "allDeclaredFields": true, "allDeclaredMethods": true },
+    { "type": "Feeds$RawPrice", "allDeclaredConstructors": true, "allDeclaredFields": true, "allDeclaredMethods": true },
+    { "type": "Feeds$RawPrices", "allDeclaredConstructors": true, "allDeclaredFields": true, "allDeclaredMethods": true },
+    { "type": "Feeds$RawStock", "allDeclaredConstructors": true, "allDeclaredFields": true, "allDeclaredMethods": true },
+    { "type": "Feeds$RawStore", "allDeclaredConstructors": true, "allDeclaredFields": true, "allDeclaredMethods": true },
+    { "type": "Feeds$RawWeather", "allDeclaredConstructors": true, "allDeclaredFields": true, "allDeclaredMethods": true },
+    { "type": "Feeds$Score", "allDeclaredConstructors": true, "allDeclaredFields": true, "allDeclaredMethods": true },
+    { "type": "Feeds$Sky", "allDeclaredConstructors": true, "allDeclaredFields": true, "allDeclaredMethods": true },
+    { "type": "Feeds$Status", "allDeclaredConstructors": true, "allDeclaredFields": true, "allDeclaredMethods": true },
+    { "type": "Main$Document", "allDeclaredConstructors": true, "allDeclaredFields": true, "allDeclaredMethods": true },
+    { "type": "Main$FeedState", "allDeclaredConstructors": true, "allDeclaredFields": true, "allDeclaredMethods": true }
+  ]
+}

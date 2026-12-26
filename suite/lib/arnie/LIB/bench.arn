@@ -11,10 +11,12 @@ TURN IT ON DO IT LEARN IT WELL RUN(ITERATION: (int) => int) void
         TIMES = list.append(TIMES, string.fromInt(NOW() - BEFORE))
         CHECKSUM = ADD(CHECKSUM, RESULT)
         I += 1
-    TALK TO THE HAND "\{\"checksum\":\"{HEXADECIMAL(CHECKSUM)}\",\"iterationsMs\":[{string.join(TIMES, ",")}]\}"
+    REPORT(CHECKSUM, TIMES)
     TAKE IT BACK
 
-DO IT LEARN IT WELL ROUNDS() int
+## The number of rounds asked for. RUN has no room for state that goes from round to round. A program that needs that
+## has a loop of its own, with this, NOW and REPORT.
+TURN IT ON DO IT LEARN IT WELL ROUNDS() int
     STAY HERE ARGUMENT, FAULT = ioArgument(0)
     WHAT IF THIS IS A DREAM FAULT != NO CHANCE
         TAKE IT BACK 10
@@ -23,11 +25,17 @@ DO IT LEARN IT WELL ROUNDS() int
         trap("not a number of rounds: {ARGUMENT}")
     TAKE IT BACK COUNT
 
-DO IT LEARN IT WELL NOW() int
+## Milliseconds.
+TURN IT ON DO IT LEARN IT WELL NOW() int
     STAY HERE TIME = time.monotonic()
     WHAT IF THIS IS A DREAM TIME == NO CHANCE
         trap("no clock")
     TAKE IT BACK TIME
+
+## Prints the result as one JSON line.
+TURN IT ON DO IT LEARN IT WELL REPORT(CHECKSUM: int, TIMES: [string]) void
+    TALK TO THE HAND "\{\"checksum\":\"{HEXADECIMAL(CHECKSUM)}\",\"iterationsMs\":[{string.join(TIMES, ",")}]\}"
+    TAKE IT BACK
 
 LEARN IT WELL HEXADECIMAL(N: int) string
     STAY HERE DIGITS = string.fromIntBase(4294967296 + N, 16)

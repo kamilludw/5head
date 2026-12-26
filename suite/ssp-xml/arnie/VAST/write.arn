@@ -1,0 +1,97 @@
+## The document for an ad; without one, an empty response.
+TURN IT ON LEARN IT WELL WRITE_DOCUMENT(CONTENT: AD?, WAY: XML.STYLE) string
+    LIQUID METAL LINES = [WITH(XML.MARKUP.OPENING("VAST"), "version", "4.2")]
+    WHAT IF THIS IS A DREAM CONTENT != NO CHANCE
+        REPEAT ONE in AD_LINES(CONTENT)
+            LINES = list.append(LINES, ONE)
+    TAKE IT BACK XML.WRITTEN(list.append(LINES, PLAIN(XML.MARKUP.CLOSING)), WAY)
+
+LEARN IT WELL PLAIN(MARKUP: XML.MARKUP) XML.LINE
+    TAKE IT BACK XML.LINE(MARKUP = MARKUP, ATTRIBUTES = [])
+
+LEARN IT WELL WITH(MARKUP: XML.MARKUP, NAME: string, VALUE: string) XML.LINE
+    TAKE IT BACK XML.LINE(MARKUP = MARKUP, ATTRIBUTES = [XML.ATTRIBUTE(NAME = NAME, VALUE = VALUE)])
+
+LEARN IT WELL AD_LINES(CONTENT: AD) [XML.LINE]
+    LIQUID METAL LINES = [
+        PLAIN(XML.MARKUP.RAW("<!-- <Ad> \"{CONTENT.ID}\" -->")),
+        WITH(XML.MARKUP.OPENING("Ad"), "id", CONTENT.ID)
+    ]
+    LIQUID METAL IS_INLINE = NEGATIVE
+    HOW DO I LOOK CONTENT.BODY
+        WRAPPER(_, MAY_FOLLOW)
+            LIQUID METAL ANSWER = "false"
+            WHAT IF THIS IS A DREAM MAY_FOLLOW
+                ANSWER = "true"
+            LINES = list.append(LINES, WITH(XML.MARKUP.OPENING("Wrapper"), "followAdditionalWrappers", ANSWER))
+        INLINE(_, _, _)
+            IS_INLINE = AFFIRMATIVE
+            LINES = list.append(LINES, PLAIN(XML.MARKUP.OPENING("InLine")))
+    LINES = list.append(LINES, PLAIN(XML.MARKUP.ELEMENT("AdSystem", CONTENT.SYSTEM)))
+    REPEAT URL in CONTENT.ERRORS
+        LINES = list.append(LINES, PLAIN(XML.MARKUP.LINK("Error", URL)))
+    REPEAT URL in CONTENT.IMPRESSIONS
+        LINES = list.append(LINES, PLAIN(XML.MARKUP.LINK("Impression", URL)))
+    HOW DO I LOOK CONTENT.BODY
+        WRAPPER(NEXT, _)
+            LINES = list.append(LINES, PLAIN(XML.MARKUP.LINK("VASTAdTagURI", NEXT)))
+        INLINE(TITLE, ADVERTISER, PRICE)
+            LINES = list.append(LINES, PLAIN(XML.MARKUP.ELEMENT("AdTitle", TITLE)))
+            LINES = list.append(LINES, PLAIN(XML.MARKUP.ELEMENT("Advertiser", ADVERTISER)))
+            STAY HERE AMOUNT = "{PRICE / 100}.{TWO_DIGITS(PRICE % 100)}"
+            LINES = list.append(LINES, WITH(XML.MARKUP.ELEMENT("Pricing", AMOUNT), "model", "CPM"))
+    REPEAT ONE in LINEAR_LINES(CONTENT.LINEAR, IS_INLINE)
+        LINES = list.append(LINES, ONE)
+    WHAT IF THIS IS A DREAM IS_INLINE
+        REPEAT ONE in EXTENSION_LINES()
+            LINES = list.append(LINES, ONE)
+    TAKE IT BACK list.append(list.append(LINES, PLAIN(XML.MARKUP.CLOSING)), PLAIN(XML.MARKUP.CLOSING))
+
+LEARN IT WELL TWO_DIGITS(N: int) string
+    TAKE IT BACK "{N / 10}{N % 10}"
+
+LEARN IT WELL LINEAR_LINES(CONTENT: LINEAR, IS_INLINE: bool) [XML.LINE]
+    LIQUID METAL LINES: [XML.LINE] = []
+    REPEAT NAME in ["Creatives", "Creative", "Linear"]
+        LINES = list.append(LINES, PLAIN(XML.MARKUP.OPENING(NAME)))
+    WHAT IF THIS IS A DREAM IS_INLINE
+        STAY HERE SECONDS = CONTENT.SECONDS
+        STAY HERE LENGTH = "{TWO_DIGITS(SECONDS / 3600)}:{TWO_DIGITS(SECONDS / 60 % 60)}:{TWO_DIGITS(SECONDS % 60)}"
+        LINES = list.append(LINES, PLAIN(XML.MARKUP.ELEMENT("Duration", LENGTH)))
+    LINES = list.append(LINES, PLAIN(XML.MARKUP.OPENING("TrackingEvents")))
+    REPEAT ONE in CONTENT.TRACKINGS
+        LINES = list.append(LINES, WITH(XML.MARKUP.LINK("Tracking", ONE.URL), "event", ONE.EVENT))
+    LINES = list.append(LINES, PLAIN(XML.MARKUP.CLOSING))
+    WHAT IF THIS IS A DREAM IS_INLINE
+        LINES = list.append(LINES, PLAIN(XML.MARKUP.OPENING("VideoClicks")))
+        LINES = list.append(LINES, PLAIN(XML.MARKUP.LINK("ClickThrough", CONTENT.CLICK_THROUGH)))
+        LINES = list.append(LINES, PLAIN(XML.MARKUP.CLOSING))
+        LINES = list.append(LINES, PLAIN(XML.MARKUP.OPENING("MediaFiles")))
+        REPEAT FILE in CONTENT.FILES
+            LINES = list.append(LINES, MEDIA_LINE(FILE))
+        LINES = list.append(LINES, PLAIN(XML.MARKUP.CLOSING))
+    LIQUID METAL STILL_OPEN = 3
+    REPEAT STILL_OPEN > 0
+        STILL_OPEN -= 1
+        LINES = list.append(LINES, PLAIN(XML.MARKUP.CLOSING))
+    TAKE IT BACK LINES
+
+LEARN IT WELL MEDIA_LINE(FILE: MEDIA) XML.LINE
+    LIQUID METAL DELIVERY = "progressive"
+    WHAT IF THIS IS A DREAM FILE.IS_STREAMING
+        DELIVERY = "streaming"
+    TAKE IT BACK XML.LINE(MARKUP = XML.MARKUP.LINK("MediaFile", FILE.URL), ATTRIBUTES = [
+            XML.ATTRIBUTE(NAME = "delivery", VALUE = DELIVERY),
+            XML.ATTRIBUTE(NAME = "type", VALUE = FILE.KIND),
+            XML.ATTRIBUTE(NAME = "width", VALUE = string.fromInt(FILE.WIDTH)),
+            XML.ATTRIBUTE(NAME = "height", VALUE = string.fromInt(FILE.HEIGHT)),
+            XML.ATTRIBUTE(NAME = "bitrate", VALUE = string.fromInt(FILE.BITRATE))
+    ])
+
+LEARN IT WELL EXTENSION_LINES() [XML.LINE]
+    TAKE IT BACK [
+        PLAIN(XML.MARKUP.OPENING("Extensions")),
+        PLAIN(XML.MARKUP.RAW("<Extension type='notes'><!-- none of this is known --><Note priority='low' text='a > b'/>")),
+        PLAIN(XML.MARKUP.RAW("<Rules><Rule>1 &lt; 2</Rule><Rule/></Rules></Extension>")),
+        PLAIN(XML.MARKUP.CLOSING)
+    ]

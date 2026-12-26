@@ -1,0 +1,202 @@
+I HAVE DETAILED FILES LIB
+
+JUDGMENT DAY IS INEVITABLE CAPACITY = 400000
+
+JUDGMENT DAY IS INEVITABLE KEYS = 1000000
+
+JUDGMENT DAY IS INEVITABLE SETUP_PUTS = 600000
+
+JUDGMENT DAY IS INEVITABLE BATCHES = 10
+
+JUDGMENT DAY IS INEVITABLE BATCH_SIZE = 10000
+
+JUDGMENT DAY IS INEVITABLE SWEEP_LIMIT = 5000
+
+# Twice the capacity or more, and a power of two.
+JUDGMENT DAY IS INEVITABLE TABLE_SIZE = 1048576
+
+WHAT'S IN THIS PROFILE
+    SEGMENTS: [int]
+    BID_CENTS: int
+    SEEN_AT: int
+
+WHAT'S IN THIS ENTRY
+    KEY: int
+    VALUE: PROFILE
+    EXPIRES_AT: int
+
+IT'S SHOWTIME
+    RUN_ROUNDS(LIB.ROUNDS())
+
+# Lists change in place only in the function that owns them, so the cache lives here, from the setup, which is round -1,
+# to the last round. An entry is known by its slot in ENTRIES. NEWER and OLDER link the slots into a ring in order of
+# last use, in which slot 0, which is no entry, comes before the oldest and after the newest. TABLE is a hash table with
+# linear probing from key to slot, 0 where it is empty. NEWER also links the slots that are free to be used again.
+DO IT LEARN IT WELL RUN_ROUNDS(COUNT: int) void
+    LIQUID METAL ENTRIES = [ENTRY(KEY = -1, VALUE = PROFILE(SEGMENTS = [], BID_CENTS = 0, SEEN_AT = 0), EXPIRES_AT = 0)]
+    LIQUID METAL NEWER = [0]
+    LIQUID METAL OLDER = [0]
+    LIQUID METAL TABLE: [int] = []
+    REPEAT list.length(TABLE) < TABLE_SIZE
+        TABLE = list.append(TABLE, 0)
+    LIQUID METAL FREE = 0
+    LIQUID METAL SIZE = 0
+    LIQUID METAL HITS = 0
+    LIQUID METAL MISSES = 0
+    LIQUID METAL EXPIRED = 0
+    LIQUID METAL EVICTED = 0
+    LIQUID METAL TIME = 0
+
+    LIQUID METAL CHECKSUM = LIB.START()
+    LIQUID METAL TIMES: [string] = []
+    LIQUID METAL ROUND = -1
+    REPEAT ROUND < COUNT
+        STAY HERE STARTED = LIB.NOW()
+        LIQUID METAL HASH = LIB.START()
+        LIQUID METAL STATE = LIB.SEEDED(ROUND + 100)
+        LIQUID METAL STEPS = BATCHES * (BATCH_SIZE + 1)
+        WHAT IF THIS IS A DREAM ROUND < 0
+            STATE = LIB.SEEDED(1)
+            STEPS = SETUP_PUTS
+        LIQUID METAL STEP = 0
+        REPEAT STEP < STEPS
+            STEP += 1
+            # What this step removes, the slot it uses, and whether it puts a new profile there.
+            LIQUID METAL REMOVED: [int] = []
+            LIQUID METAL USED = 0
+            LIQUID METAL IS_PUT = NEGATIVE
+            LIQUID METAL KEY = -1
+            WHAT IF THIS IS A DREAM ROUND >= 0 && STEP % (BATCH_SIZE + 1) == 0
+                REMOVED = EXPIRED_SLOTS(ENTRIES, NEWER, TIME)
+                EXPIRED += list.length(REMOVED)
+            I GUESS NOT
+                TIME += 1
+                STATE = LIB.DRAW(STATE)
+                KEY = LIB.WHOLE(LIB.FRACTION(STATE) * LIB.FRACTION(STATE) * float.fromInt(KEYS))
+                STAY HERE FOUND = TABLE[PLACE_OF(TABLE, ENTRIES, KEY)]
+                LIQUID METAL KIND = 14
+                WHAT IF THIS IS A DREAM ROUND >= 0
+                    STATE = LIB.DRAW(STATE)
+                    KIND = LIB.BELOW(STATE, 20)
+                WHAT IF THIS IS A DREAM KIND < 14
+                    WHAT IF THIS IS A DREAM FOUND != 0 && ENTRIES[FOUND].EXPIRES_AT > TIME
+                        HITS += 1
+                        USED = FOUND
+                        HASH = ADD_PROFILE(HASH, ENTRIES[FOUND].VALUE)
+                    I GUESS NOT
+                        MISSES += 1
+                        IS_PUT = AFFIRMATIVE
+                        WHAT IF THIS IS A DREAM FOUND != 0
+                            EXPIRED += 1
+                            REMOVED = [FOUND]
+                WHAT IF THIS IS A DREAM KIND >= 14 && KIND < 19
+                    IS_PUT = AFFIRMATIVE
+                    USED = FOUND
+                WHAT IF THIS IS A DREAM KIND == 19 && FOUND != 0
+                    REMOVED = [FOUND]
+                # The oldest makes room for a new entry.
+                WHAT IF THIS IS A DREAM IS_PUT && FOUND == 0 && SIZE == CAPACITY
+                    EVICTED += 1
+                    REMOVED = [NEWER[0]]
+
+            REPEAT SLOT in REMOVED
+                OLDER = list.put(OLDER, NEWER[SLOT], OLDER[SLOT])
+                NEWER = list.put(NEWER, OLDER[SLOT], NEWER[SLOT])
+                NEWER = list.put(NEWER, SLOT, FREE)
+                FREE = SLOT
+                SIZE -= 1
+                # Whatever a search would no longer reach past the gap moves into it.
+                LIQUID METAL GAP = PLACE_OF(TABLE, ENTRIES, ENTRIES[SLOT].KEY)
+                LIQUID METAL AT = int.bitAnd(GAP + 1, TABLE_SIZE - 1)
+                REPEAT TABLE[AT] != 0
+                    STAY HERE HOME = HOME_OF(ENTRIES[TABLE[AT]].KEY)
+                    WHAT IF THIS IS A DREAM int.bitAnd(AT - HOME, TABLE_SIZE - 1) >= int.bitAnd(AT - GAP, TABLE_SIZE - 1)
+                        TABLE = list.put(TABLE, GAP, TABLE[AT])
+                        GAP = AT
+                    AT = int.bitAnd(AT + 1, TABLE_SIZE - 1)
+                TABLE = list.put(TABLE, GAP, 0)
+
+            WHAT IF THIS IS A DREAM IS_PUT
+                STAY HERE VALUE, DRAWN = DRAW_PROFILE(STATE, TIME)
+                STATE = LIB.DRAW(DRAWN)
+                STAY HERE ADDED = ENTRY(KEY = KEY, VALUE = VALUE, EXPIRES_AT = TIME + 50000 + LIB.BELOW(STATE, 1000000))
+                WHAT IF THIS IS A DREAM USED != 0
+                    ENTRIES = list.put(ENTRIES, USED, ADDED)
+                I GUESS NOT
+                    SIZE += 1
+                    WHAT IF THIS IS A DREAM FREE != 0
+                        USED = FREE
+                        FREE = NEWER[USED]
+                        ENTRIES = list.put(ENTRIES, USED, ADDED)
+                        NEWER = list.put(NEWER, USED, USED)
+                        OLDER = list.put(OLDER, USED, USED)
+                    I GUESS NOT
+                        USED = list.length(ENTRIES)
+                        ENTRIES = list.append(ENTRIES, ADDED)
+                        NEWER = list.append(NEWER, USED)
+                        OLDER = list.append(OLDER, USED)
+                    TABLE = list.put(TABLE, PLACE_OF(TABLE, ENTRIES, KEY), USED)
+
+            # What was used becomes the newest.
+            WHAT IF THIS IS A DREAM USED != 0
+                OLDER = list.put(OLDER, NEWER[USED], OLDER[USED])
+                NEWER = list.put(NEWER, OLDER[USED], NEWER[USED])
+                STAY HERE NEWEST = OLDER[0]
+                NEWER = list.put(NEWER, NEWEST, USED)
+                OLDER = list.put(OLDER, USED, NEWEST)
+                NEWER = list.put(NEWER, USED, 0)
+                OLDER = list.put(OLDER, 0, USED)
+
+        REPEAT N in [SIZE, HITS, MISSES, EXPIRED, EVICTED]
+            HASH = LIB.ADD(HASH, N)
+        LIQUID METAL SLOT = OLDER[0]
+        LIQUID METAL LISTED = 0
+        REPEAT SLOT != 0 && LISTED < 1000
+            HASH = LIB.ADD(HASH, ENTRIES[SLOT].KEY)
+            SLOT = OLDER[SLOT]
+            LISTED += 1
+        WHAT IF THIS IS A DREAM ROUND >= 0
+            TIMES = list.append(TIMES, string.fromInt(LIB.NOW() - STARTED))
+            CHECKSUM = LIB.ADD(CHECKSUM, HASH)
+        ROUND += 1
+    LIB.REPORT(CHECKSUM, TIMES)
+    TAKE IT BACK
+
+# The slots that have expired among the oldest entries.
+LEARN IT WELL EXPIRED_SLOTS(ENTRIES: [ENTRY], NEWER: [int], TIME: int) [int]
+    LIQUID METAL FOUND: [int] = []
+    LIQUID METAL SLOT = NEWER[0]
+    LIQUID METAL SEEN = 0
+    REPEAT SLOT != 0 && SEEN < SWEEP_LIMIT
+        WHAT IF THIS IS A DREAM ENTRIES[SLOT].EXPIRES_AT <= TIME
+            FOUND = list.append(FOUND, SLOT)
+        SLOT = NEWER[SLOT]
+        SEEN += 1
+    TAKE IT BACK FOUND
+
+# Where the search for a key starts.
+LEARN IT WELL HOME_OF(KEY: int) int
+    TAKE IT BACK int.bitAnd(KEY * 2654435761, 4294967295) / 4096
+
+# The place of a key in the table, or the empty one where it would go.
+LEARN IT WELL PLACE_OF(TABLE: [int], ENTRIES: [ENTRY], KEY: int) int
+    LIQUID METAL AT = HOME_OF(KEY)
+    REPEAT TABLE[AT] != 0 && ENTRIES[TABLE[AT]].KEY != KEY
+        AT = int.bitAnd(AT + 1, TABLE_SIZE - 1)
+    TAKE IT BACK AT
+
+LEARN IT WELL DRAW_PROFILE(SEED: int, TIME: int) (PROFILE, int)
+    LIQUID METAL STATE = LIB.DRAW(SEED)
+    STAY HERE COUNT = LIB.BELOW(STATE, 4) + 2
+    LIQUID METAL SEGMENTS: [int] = []
+    REPEAT list.length(SEGMENTS) < COUNT
+        STATE = LIB.DRAW(STATE)
+        SEGMENTS = list.append(SEGMENTS, LIB.BELOW(STATE, 5000))
+    STATE = LIB.DRAW(STATE)
+    TAKE IT BACK PROFILE(SEGMENTS = SEGMENTS, BID_CENTS = LIB.BELOW(STATE, 2000), SEEN_AT = TIME), STATE
+
+LEARN IT WELL ADD_PROFILE(HASH: int, P: PROFILE) int
+    LIQUID METAL NEXT = LIB.ADD(LIB.ADD(HASH, P.BID_CENTS), P.SEEN_AT)
+    REPEAT SEGMENT in P.SEGMENTS
+        NEXT = LIB.ADD(NEXT, SEGMENT)
+    TAKE IT BACK NEXT

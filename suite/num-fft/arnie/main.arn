@@ -1,0 +1,146 @@
+I HAVE DETAILED FILES LIB
+
+JUDGMENT DAY IS INEVITABLE SIGNAL = 65536
+
+JUDGMENT DAY IS INEVITABLE MATRIX = 256
+
+JUDGMENT DAY IS INEVITABLE BLOCK = 64
+
+# COS and SIN of 2 pi K / SIGNAL for the first half of the circle.
+WHAT'S IN THIS TWIDDLES
+    COSINES: [float]
+    SINES: [float]
+
+IT'S SHOWTIME
+    STAY HERE FACTORS = MAKE_TWIDDLES()
+    LIB.RUN((I: int) int => ITERATION(FACTORS, I))
+
+LEARN IT WELL ITERATION(FACTORS: TWIDDLES, I: int) int
+    LIQUID METAL HASH = LIB.START()
+    LIQUID METAL STATE = LIB.SEEDED(I)
+    LIQUID METAL N = 0
+    REPEAT N < 3
+        STAY HERE NOISY, NEXT = NOISE(STATE, SIGNAL)
+        STATE = LIB.DRAW(NEXT)
+        HASH = ADD_ALL(HASH, LOW_PASS(FACTORS, NOISY, 1 + LIB.BELOW(STATE, SIGNAL / 2 - 1)))
+        N += 1
+    STAY HERE A, AFTER_A = NOISE(STATE, MATRIX * MATRIX)
+    STAY HERE B, _ = NOISE(AFTER_A, MATRIX * MATRIX)
+    TAKE IT BACK ADD_ALL(HASH, PRODUCT(A, B))
+
+LEARN IT WELL ADD_ALL(HASH: int, VALUES: [float]) int
+    LIQUID METAL NEXT = HASH
+    REPEAT X in VALUES
+        NEXT = LIB.ADD_FLOAT(NEXT, X)
+    TAKE IT BACK NEXT
+
+LEARN IT WELL MAKE_TWIDDLES() TWIDDLES
+    LIQUID METAL COSINES: [float] = []
+    LIQUID METAL SINES: [float] = []
+    LIQUID METAL K = 0
+    REPEAT K < SIGNAL / 2
+        STAY HERE ANGLE = 6.283185307179586 * float.fromInt(K) / float.fromInt(SIGNAL)
+        COSINES = list.append(COSINES, LIB.COS(ANGLE))
+        SINES = list.append(SINES, LIB.SIN(ANGLE))
+        K += 1
+    TAKE IT BACK TWIDDLES(COSINES = COSINES, SINES = SINES)
+
+LEARN IT WELL NOISE(SEED: int, LENGTH: int) ([float], int)
+    LIQUID METAL VALUES: [float] = []
+    LIQUID METAL STATE = SEED
+    REPEAT list.length(VALUES) < LENGTH
+        STATE = LIB.DRAW(STATE)
+        VALUES = list.append(VALUES, LIB.FRACTION(STATE) - 0.5)
+    TAKE IT BACK VALUES, STATE
+
+LEARN IT WELL ZEROS(LENGTH: int) [float]
+    LIQUID METAL VALUES: [float] = []
+    REPEAT list.length(VALUES) < LENGTH
+        VALUES = list.append(VALUES, 0.0)
+    TAKE IT BACK VALUES
+
+LEARN IT WELL LOW_PASS(FACTORS: TWIDDLES, NOISY: [float], CUTOFF: int) [float]
+    LIQUID METAL RE, IM = TRANSFORMED(FACTORS, NOISY, ZEROS(SIGNAL), -1.0)
+    LIQUID METAL K = CUTOFF + 1
+    REPEAT K < SIGNAL - CUTOFF
+        RE = list.put(RE, K, 0.0)
+        IM = list.put(IM, K, 0.0)
+        K += 1
+    STAY HERE FILTERED, _ = INVERSE(FACTORS, RE, IM)
+    TAKE IT BACK FILTERED
+
+LEARN IT WELL INVERSE(FACTORS: TWIDDLES, RE: [float], IM: [float]) ([float], [float])
+    STAY HERE SUMS_RE, SUMS_IM = TRANSFORMED(FACTORS, RE, IM, 1.0)
+    STAY HERE SIZE = float.fromInt(SIGNAL)
+    TAKE IT BACK SUMS_RE.map((X: float) float => X / SIZE), SUMS_IM.map((X: float) float => X / SIZE)
+
+LEARN IT WELL TRANSFORMED(FACTORS: TWIDDLES, FROM_RE: [float], FROM_IM: [float], SIGN: float) ([float], [float])
+    STAY HERE COSINES = FACTORS.COSINES
+    STAY HERE SINES = FACTORS.SINES
+    LIQUID METAL RE = BITS_REVERSED(FROM_RE)
+    LIQUID METAL IM = BITS_REVERSED(FROM_IM)
+    LIQUID METAL HALF = 1
+    REPEAT HALF < SIGNAL
+        STAY HERE STRIDE = SIGNAL / (2 * HALF)
+        LIQUID METAL START = 0
+        REPEAT START < SIGNAL
+            LIQUID METAL K = 0
+            REPEAT K < HALF
+                STAY HERE WR = COSINES[K * STRIDE]
+                STAY HERE WI = SIGN * SINES[K * STRIDE]
+                STAY HERE A = START + K
+                STAY HERE B = A + HALF
+                STAY HERE TR = WR * RE[B] - WI * IM[B]
+                STAY HERE TI = WR * IM[B] + WI * RE[B]
+                RE = list.put(RE, B, RE[A] - TR)
+                IM = list.put(IM, B, IM[A] - TI)
+                RE = list.put(RE, A, RE[A] + TR)
+                IM = list.put(IM, A, IM[A] + TI)
+                K += 1
+            START += 2 * HALF
+        HALF = HALF * 2
+    TAKE IT BACK RE, IM
+
+# Every value at the place with its bits in reverse order.
+LEARN IT WELL BITS_REVERSED(FROM: [float]) [float]
+    LIQUID METAL VALUES = FROM
+    LIQUID METAL J = 0
+    LIQUID METAL I = 1
+    REPEAT I < SIGNAL
+        LIQUID METAL BIT = SIGNAL / 2
+        REPEAT int.bitAnd(J, BIT) != 0
+            J -= BIT
+            BIT = BIT / 2
+        J += BIT
+        WHAT IF THIS IS A DREAM I < J
+            STAY HERE HELD = VALUES[I]
+            VALUES = list.put(VALUES, I, VALUES[J])
+            VALUES = list.put(VALUES, J, HELD)
+        I += 1
+    TAKE IT BACK VALUES
+
+# The matrix product, block by block.
+LEARN IT WELL PRODUCT(A: [float], B: [float]) [float]
+    LIQUID METAL C = ZEROS(MATRIX * MATRIX)
+    LIQUID METAL BLOCK_I = 0
+    REPEAT BLOCK_I < MATRIX
+        LIQUID METAL BLOCK_K = 0
+        REPEAT BLOCK_K < MATRIX
+            LIQUID METAL BLOCK_J = 0
+            REPEAT BLOCK_J < MATRIX
+                LIQUID METAL I = BLOCK_I
+                REPEAT I < BLOCK_I + BLOCK
+                    LIQUID METAL K = BLOCK_K
+                    REPEAT K < BLOCK_K + BLOCK
+                        STAY HERE FACTOR = A[I * MATRIX + K]
+                        LIQUID METAL J = BLOCK_J
+                        REPEAT J < BLOCK_J + BLOCK
+                            STAY HERE AT = I * MATRIX + J
+                            C = list.put(C, AT, C[AT] + FACTOR * B[K * MATRIX + J])
+                            J += 1
+                        K += 1
+                    I += 1
+                BLOCK_J += BLOCK
+            BLOCK_K += BLOCK
+        BLOCK_I += BLOCK
+    TAKE IT BACK C

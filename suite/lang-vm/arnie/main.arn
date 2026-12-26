@@ -1,0 +1,178 @@
+I HAVE DETAILED FILES LANGUAGE
+
+I HAVE DETAILED FILES LIB
+
+JUDGMENT DAY IS INEVITABLE GENERATED = 20
+
+JUDGMENT DAY IS INEVITABLE MEMORY_WORDS = 1024
+
+JUDGMENT DAY IS INEVITABLE STACK_WORDS = 4096
+
+JUDGMENT DAY IS INEVITABLE FRAME_WORDS = 1024
+
+IT'S SHOWTIME
+    STAY HERE PRIMES_PROGRAM = LANGUAGE.PRIMES()
+    STAY HERE FIB_PROGRAM = LANGUAGE.FIB()
+    LIB.RUN((I: int) int => ITERATION(PRIMES_PROGRAM, FIB_PROGRAM, I))
+
+LEARN IT WELL ITERATION(PRIMES_PROGRAM: [LANGUAGE.FUNCTION_NODE], FIB_PROGRAM: [LANGUAGE.FUNCTION_NODE], I: int) int
+    STAY HERE LIMIT = LIB.DRAW(LIB.SEEDED(I))
+    LIQUID METAL STATE = LIB.DRAW(LIMIT)
+    LIQUID METAL HASH = COMPILE_AND_RUN(LIB.START(), PRIMES_PROGRAM, [1000 + LIB.BELOW(LIMIT, 25), 50])
+    HASH = COMPILE_AND_RUN(HASH, FIB_PROGRAM, [20 + LIB.BELOW(STATE, 3)])
+    LIQUID METAL N = 0
+    REPEAT N < GENERATED
+        STAY HERE PROGRAM, NEXT = LANGUAGE.DRAW_PROGRAM(STATE)
+        STATE = LIB.DRAW(NEXT)
+        HASH = COMPILE_AND_RUN(HASH, PROGRAM, [LIB.BELOW(STATE, 1000000)])
+        N += 1
+    TAKE IT BACK HASH
+
+LEARN IT WELL COMPILE_AND_RUN(HASH: int, PROGRAM: [LANGUAGE.FUNCTION_NODE], ARGUMENTS: [int]) int
+    STAY HERE CODE = LANGUAGE.COMPILED(PROGRAM)
+    STAY HERE RESULT, STEPS = EXECUTE(CODE, ARGUMENTS)
+    LIQUID METAL NEXT = HASH
+    REPEAT WORD in CODE
+        NEXT = LIB.ADD(NEXT, WORD)
+    TAKE IT BACK LIB.ADD(LIB.ADD(LIB.ADD(NEXT, list.length(CODE)), RESULT), STEPS)
+
+# The result, and the number of instructions executed.
+LEARN IT WELL EXECUTE(CODE: [int], ARGUMENTS: [int]) (int, int)
+    STAY HERE OPCODES = LANGUAGE.ALL_OPCODES()
+    LIQUID METAL MEMORY = ZEROS(MEMORY_WORDS)
+    LIQUID METAL STACK = ZEROS(STACK_WORDS)
+    # Program counter and frame of every open call.
+    LIQUID METAL FRAMES = ZEROS(FRAME_WORDS)
+    LIQUID METAL TOP = 0
+    REPEAT ARGUMENT in ARGUMENTS
+        STACK = list.put(STACK, TOP, ARGUMENT)
+        TOP += 1
+    LIQUID METAL FRAME = 0
+    LIQUID METAL DEPTH = 0
+    LIQUID METAL PC = 0
+    LIQUID METAL STEPS = 0
+    REPEAT
+        STEPS += 1
+        STAY HERE CURRENT = OPCODES[CODE[PC]]
+        PC += 1
+        HOW DO I LOOK CURRENT
+            PUSH
+                STACK = list.put(STACK, TOP, CODE[PC])
+                TOP += 1
+                PC += 1
+            GET
+                STACK = list.put(STACK, TOP, STACK[FRAME + CODE[PC]])
+                TOP += 1
+                PC += 1
+            SET
+                TOP -= 1
+                STACK = list.put(STACK, FRAME + CODE[PC], STACK[TOP])
+                PC += 1
+            LOAD
+                STACK = list.put(STACK, TOP - 1, MEMORY[ADDRESS(STACK[TOP - 1])])
+            STORE
+                TOP -= 2
+                MEMORY = list.put(MEMORY, ADDRESS(STACK[TOP]), STACK[TOP + 1])
+            ADD
+                TOP -= 1
+                STACK = list.put(STACK, TOP - 1, WRAPPED(STACK[TOP - 1] + STACK[TOP]))
+            SUB
+                TOP -= 1
+                STACK = list.put(STACK, TOP - 1, WRAPPED(STACK[TOP - 1] - STACK[TOP]))
+            MUL
+                TOP -= 1
+                STACK = list.put(STACK, TOP - 1, WRAPPED(STACK[TOP - 1] * STACK[TOP]))
+            DIV
+                TOP -= 1
+                STACK = list.put(STACK, TOP - 1, QUOTIENT(STACK[TOP - 1], STACK[TOP]))
+            REM
+                TOP -= 1
+                STACK = list.put(STACK, TOP - 1, REMAINDER(STACK[TOP - 1], STACK[TOP]))
+            AND
+                TOP -= 1
+                STACK = list.put(STACK, TOP - 1, int.bitAnd(STACK[TOP - 1], STACK[TOP]))
+            OR
+                TOP -= 1
+                STACK = list.put(STACK, TOP - 1, int.bitOr(STACK[TOP - 1], STACK[TOP]))
+            XOR
+                TOP -= 1
+                STACK = list.put(STACK, TOP - 1, int.bitXor(STACK[TOP - 1], STACK[TOP]))
+            SHL
+                TOP -= 1
+                STACK = list.put(STACK, TOP - 1, WRAPPED(STACK[TOP - 1] * POWER_OF_TWO(STACK[TOP])))
+            SHR
+                TOP -= 1
+                STACK = list.put(STACK, TOP - 1, SHIFTED_RIGHT(STACK[TOP - 1], POWER_OF_TWO(STACK[TOP])))
+            LESS
+                TOP -= 1
+                STACK = list.put(STACK, TOP - 1, FROM_BOOL(STACK[TOP - 1] < STACK[TOP]))
+            EQUAL
+                TOP -= 1
+                STACK = list.put(STACK, TOP - 1, FROM_BOOL(STACK[TOP - 1] == STACK[TOP]))
+            NOT
+                STACK = list.put(STACK, TOP - 1, FROM_BOOL(STACK[TOP - 1] == 0))
+            JUMP
+                PC = CODE[PC]
+            JUMP_IF_ZERO
+                TOP -= 1
+                WHAT IF THIS IS A DREAM STACK[TOP] == 0
+                    PC = CODE[PC]
+                I GUESS NOT
+                    PC += 1
+            CALL
+                FRAMES = list.put(FRAMES, DEPTH, PC + 2)
+                FRAMES = list.put(FRAMES, DEPTH + 1, FRAME)
+                DEPTH += 2
+                FRAME = TOP - CODE[PC + 1]
+                PC = CODE[PC]
+            ENTER
+                STAY HERE FIRST_FREE = TOP + CODE[PC]
+                REPEAT TOP < FIRST_FREE
+                    STACK = list.put(STACK, TOP, 0)
+                    TOP += 1
+                PC += 1
+            RETURN
+                STAY HERE RESULT = STACK[TOP - 1]
+                WHAT IF THIS IS A DREAM DEPTH == 0
+                    TAKE IT BACK RESULT, STEPS
+                STACK = list.put(STACK, FRAME, RESULT)
+                TOP = FRAME + 1
+                DEPTH -= 2
+                PC = FRAMES[DEPTH]
+                FRAME = FRAMES[DEPTH + 1]
+
+LEARN IT WELL ZEROS(COUNT: int) [int]
+    LIQUID METAL ALL: [int] = []
+    REPEAT list.length(ALL) < COUNT
+        ALL = list.append(ALL, 0)
+    TAKE IT BACK ALL
+
+LEARN IT WELL ADDRESS(WORD: int) int
+    TAKE IT BACK int.bitAnd(WORD, MEMORY_WORDS - 1)
+
+# The low 32 bits, as a number with a sign.
+LEARN IT WELL WRAPPED(X: int) int
+    TAKE IT BACK int.bitAnd(X + 2147483648, 4294967295) - 2147483648
+
+LEARN IT WELL QUOTIENT(A: int, B: int) int
+    WHAT IF THIS IS A DREAM B == 0
+        TAKE IT BACK 0
+    TAKE IT BACK WRAPPED(A / B)
+
+LEARN IT WELL REMAINDER(A: int, B: int) int
+    WHAT IF THIS IS A DREAM B == 0
+        TAKE IT BACK 0
+    TAKE IT BACK A % B
+
+# The low five bits of a word say how far to shift.
+LEARN IT WELL POWER_OF_TWO(WORD: int) int
+    TAKE IT BACK int.rotateLeft(1, int.bitAnd(WORD, 31))
+
+# Division cuts towards zero, so this makes the division exact first.
+LEARN IT WELL SHIFTED_RIGHT(A: int, POWER: int) int
+    TAKE IT BACK (A - int.bitAnd(A, POWER - 1)) / POWER
+
+LEARN IT WELL FROM_BOOL(B: bool) int
+    WHAT IF THIS IS A DREAM B
+        TAKE IT BACK 1
+    TAKE IT BACK 0

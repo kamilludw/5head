@@ -1,0 +1,36 @@
+## A URL to call when something happens to the ad.
+TURN IT ON WHAT'S IN THIS TRACKING
+    EVENT: string
+    URL: string
+
+## A file of an ad.
+TURN IT ON WHAT'S IN THIS MEDIA
+    KIND: string
+    IS_STREAMING: bool
+    WIDTH: int
+    HEIGHT: int
+    BITRATE: int
+    URL: string
+
+## What is played. A wrapper's has trackings only.
+TURN IT ON WHAT'S IN THIS LINEAR
+    SECONDS: int
+    CLICK_THROUGH: string
+    TRACKINGS: [TRACKING]
+    FILES: [MEDIA]
+
+## What makes an ad a wrapper or an inline ad.
+TURN IT ON WHAT THE HELL ARE YOU BODY
+    # The URL of the next document, and whether more wrappers may follow.
+    WRAPPER(string, bool)
+    # Title, advertiser and price in cents.
+    INLINE(string, string, int)
+
+## The ad of a document.
+TURN IT ON WHAT'S IN THIS AD
+    ID: string
+    SYSTEM: string
+    ERRORS: [string]
+    IMPRESSIONS: [string]
+    LINEAR: LINEAR
+    BODY: BODY

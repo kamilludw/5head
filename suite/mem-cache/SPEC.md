@@ -2,7 +2,7 @@
 
 A read-through cache of audience profiles: least recently used goes first, and entries expire. The heap stays large while entries come and go, so garbage collectors have to trace and collect all the time.
 
-- Cache: at most 400,000 entries in a hash map from integer key to entry, plus a doubly linked list through the entries in order of last use. TypeScript and Go link objects; Rust keeps the entries in a vector, links them by index and reuses free slots. Haskell has an `IntMap` of entries and, in place of the list, a second one from the time of last use to the key.
+- Cache: at most 400,000 entries in a hash map from integer key to entry, plus a doubly linked list through the entries in order of last use. TypeScript and Go link objects; C# has a `Dictionary` of `LinkedList` nodes; a Java `LinkedHashMap` in access order is both in one; Rust keeps the entries in a vector, links them by index and reuses free slots. Haskell has an `IntMap` of entries and, in place of the list, a second one from the time of last use to the key. OCaml links the entries themselves. Arnie links slots by index in lists of integers, with a hash table by hand, because its own maps only have text keys.
 - A profile is `segments` (a list of 2 to 5 integers), `bidCents` and `seenAt`.
 - `get(key, now)`: a miss if the key is absent, or if the entry has `expiresAt <= now`, in which case it is removed and counted as expired. A hit makes it the newest.
 - `put(key, profile, expiresAt)`: replaces or inserts, and makes it the newest. If the cache is over capacity, the oldest entry goes and counts as evicted.

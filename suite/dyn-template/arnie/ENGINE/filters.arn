@@ -1,0 +1,106 @@
+I HAVE DETAILED FILES CHARACTERS
+
+LEARN IT WELL FILTERED(V: VALUE, FILTERS: [FILTER]) VALUE
+    LIQUID METAL RESULT = V
+    REPEAT F in FILTERS
+        RESULT = VALUE.TEXT(APPLIED(F, RESULT))
+    TAKE IT BACK RESULT
+
+LEARN IT WELL APPLIED(F: FILTER, V: VALUE) string
+    HOW DO I LOOK F
+        UPPER
+            TAKE IT BACK UPPER_CASE(TEXT_OF(V))
+        PAD(WIDTH)
+            TAKE IT BACK PADDED(TEXT_OF(V), WIDTH)
+        MONEY(CURRENCY)
+            STAY HERE CENTS = INT_OF(V)
+            WHAT IF THIS IS A DREAM CENTS == NO CHANCE
+                TAKE IT BACK ""
+            TAKE IT BACK FORMAT_MONEY(CENTS, CURRENCY)
+        DAY
+            STAY HERE AT = INT_OF(V)
+            WHAT IF THIS IS A DREAM AT == NO CHANCE
+                TAKE IT BACK ""
+            TAKE IT BACK FORMAT_DAY(AT / 86400)
+        TIME
+            STAY HERE AT = INT_OF(V)
+            WHAT IF THIS IS A DREAM AT == NO CHANCE
+                TAKE IT BACK ""
+            TAKE IT BACK "{TWO_DIGITS(AT / 3600 % 24)}:{TWO_DIGITS(AT / 60 % 60)}"
+        ISO
+            STAY HERE AT = INT_OF(V)
+            WHAT IF THIS IS A DREAM AT == NO CHANCE
+                TAKE IT BACK ""
+            STAY HERE YEAR, MONTH, DAY = CIVIL_DATE(AT / 86400)
+            TAKE IT BACK "{YEAR}-{TWO_DIGITS(MONTH)}-{TWO_DIGITS(DAY)}"
+
+LEARN IT WELL INT_OF(V: VALUE) int?
+    HOW DO I LOOK V
+        TEXT(_)
+            TAKE IT BACK NO CHANCE
+        INT(N)
+            TAKE IT BACK N
+        BOOL(_)
+            TAKE IT BACK NO CHANCE
+        LIST(_, _)
+            TAKE IT BACK NO CHANCE
+        OBJECT(_)
+            TAKE IT BACK NO CHANCE
+
+# Arnie has no case mapping of its own. This one knows the letters of Latin-1, which is all that the texts here need.
+LEARN IT WELL UPPER_CASE(CONTENT: string) string
+    LIQUID METAL POINTS: [int] = []
+    REPEAT POINT in string.codePoints(CONTENT)
+        WHAT IF THIS IS A DREAM POINT >= 97 && POINT <= 122 || POINT >= 224 && POINT <= 254 && POINT != 247
+            POINTS = list.append(POINTS, POINT - 32)
+        I GUESS NOT
+            POINTS = list.append(POINTS, POINT)
+    TAKE IT BACK CHARACTERS.FROM_POINTS(POINTS)
+
+LEARN IT WELL PADDED(CONTENT: string, WIDTH: int) string
+    LIQUID METAL RESULT = CONTENT
+    REPEAT string.length(RESULT) < WIDTH
+        RESULT = "0{RESULT}"
+    TAKE IT BACK RESULT
+
+LEARN IT WELL TWO_DIGITS(N: int) string
+    TAKE IT BACK PADDED(string.fromInt(N), 2)
+
+LEARN IT WELL FORMAT_MONEY(CENTS: int, CURRENCY: string) string
+    LIQUID METAL SIGN = ""
+    LIQUID METAL AMOUNT = CENTS
+    WHAT IF THIS IS A DREAM CENTS < 0
+        SIGN = "-"
+        AMOUNT = -CENTS
+    LIQUID METAL SYMBOL = "{CURRENCY} "
+    WHAT IF THIS IS A DREAM CURRENCY == "EUR"
+        SYMBOL = "€"
+    WHAT IF THIS IS A DREAM CURRENCY == "GBP"
+        SYMBOL = "£"
+    LIQUID METAL WHOLE = AMOUNT / 100
+    LIQUID METAL THOUSANDS = ""
+    REPEAT WHOLE >= 1000
+        THOUSANDS = ",{PADDED(string.fromInt(WHOLE % 1000), 3)}{THOUSANDS}"
+        WHOLE = WHOLE / 1000
+    TAKE IT BACK "{SIGN}{SYMBOL}{WHOLE}{THOUSANDS}.{TWO_DIGITS(AMOUNT % 100)}"
+
+LEARN IT WELL FORMAT_DAY(DAYS: int) string
+    STAY HERE WEEKDAYS = ["Thu", "Fri", "Sat", "Sun", "Mon", "Tue", "Wed"]
+    STAY HERE MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+    STAY HERE _, MONTH, DAY = CIVIL_DATE(DAYS)
+    TAKE IT BACK "{WEEKDAYS[DAYS % 7]} {DAY} {MONTHS[MONTH - 1]}"
+
+# Days since 1970 to a Gregorian year, month and day, counting years from 1 March so that the leap day comes last.
+LEARN IT WELL CIVIL_DATE(DAYS: int) (int, int, int)
+    STAY HERE SHIFTED = DAYS + 719468
+    STAY HERE ERA = SHIFTED / 146097
+    STAY HERE DAY_OF_ERA = SHIFTED % 146097
+    STAY HERE LEAP_DAYS = DAY_OF_ERA / 1460 - DAY_OF_ERA / 36524 + DAY_OF_ERA / 146096
+    STAY HERE YEAR_OF_ERA = (DAY_OF_ERA - LEAP_DAYS) / 365
+    STAY HERE DAY_OF_YEAR = DAY_OF_ERA - (365 * YEAR_OF_ERA + YEAR_OF_ERA / 4 - YEAR_OF_ERA / 100)
+    STAY HERE M = (5 * DAY_OF_YEAR + 2) / 153
+    STAY HERE DAY = DAY_OF_YEAR - (153 * M + 2) / 5 + 1
+    STAY HERE YEAR = ERA * 400 + YEAR_OF_ERA
+    WHAT IF THIS IS A DREAM M < 10
+        TAKE IT BACK YEAR, M + 3, DAY
+    TAKE IT BACK YEAR + 1, M - 9, DAY

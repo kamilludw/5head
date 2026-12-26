@@ -1,0 +1,113 @@
+## Later data is further in: it hides the names of earlier data. The last object of each is what its names refer to.
+TURN IT ON LEARN IT WELL RENDER(T: TEMPLATE, LAYERS: [DATA]) string
+    LIQUID METAL SCOPES: [SCOPE] = []
+    REPEAT D in LAYERS
+        SCOPES = list.append(SCOPES, SCOPE(DATA = D, VALUE = VALUE.OBJECT(list.length(D.OBJECTS) - 1)))
+    TAKE IT BACK RENDER_NODES(T, 0, list.length(T.NODES), SCOPES)
+
+LEARN IT WELL RENDER_NODES(T: TEMPLATE, START: int, END: int, SCOPES: [SCOPE]) string
+    LIQUID METAL PARTS: [string] = []
+    LIQUID METAL N = START
+    REPEAT N < END
+        HOW DO I LOOK T.NODES[N]
+            TEXT(CONTENT)
+                PARTS = list.append(PARTS, CONTENT)
+                N += 1
+            OUTPUT(PLACE)
+                STAY HERE FOUND = LOOK_UP(T.EXPRESSIONS[PLACE].PATH, SCOPES)
+                WHAT IF THIS IS A DREAM FOUND != NO CHANCE
+                    PARTS = list.append(PARTS, ESCAPED(TEXT_OF(FILTERED(FOUND.VALUE, T.EXPRESSIONS[PLACE].FILTERS))))
+                N += 1
+            EACH(PLACE, BODY_END)
+                REPEAT ITEM in ITEMS_OF(LOOK_UP(T.EXPRESSIONS[PLACE].PATH, SCOPES))
+                    PARTS = list.append(PARTS, RENDER_NODES(T, N + 1, BODY_END, list.append(SCOPES, ITEM)))
+                N = BODY_END
+            IF(PLACE, OTHERWISE, IF_END)
+                STAY HERE FOUND = LOOK_UP(T.EXPRESSIONS[PLACE].PATH, SCOPES)
+                LIQUID METAL IS_CHOSEN = NEGATIVE
+                WHAT IF THIS IS A DREAM FOUND != NO CHANCE
+                    IS_CHOSEN = IS_TRUE(FOUND.VALUE)
+                WHAT IF THIS IS A DREAM IS_CHOSEN
+                    PARTS = list.append(PARTS, RENDER_NODES(T, N + 1, OTHERWISE, SCOPES))
+                I GUESS NOT
+                    PARTS = list.append(PARTS, RENDER_NODES(T, OTHERWISE, IF_END, SCOPES))
+                N = IF_END
+    TAKE IT BACK string.join(PARTS, "")
+
+LEARN IT WELL ITEMS_OF(FOUND: SCOPE?) [SCOPE]
+    WHAT IF THIS IS A DREAM FOUND == NO CHANCE
+        TAKE IT BACK []
+    HOW DO I LOOK FOUND.VALUE
+        TEXT(_)
+            TAKE IT BACK []
+        INT(_)
+            TAKE IT BACK []
+        BOOL(_)
+            TAKE IT BACK []
+        LIST(START, END)
+            LIQUID METAL ITEMS: [SCOPE] = []
+            REPEAT ITEM in FOUND.DATA.VALUES[START..END]
+                ITEMS = list.append(ITEMS, SCOPE(DATA = FOUND.DATA, VALUE = ITEM))
+            TAKE IT BACK ITEMS
+        OBJECT(_)
+            TAKE IT BACK []
+
+LEARN IT WELL LOOK_UP(PATH: [string], SCOPES: [SCOPE]) SCOPE?
+    LIQUID METAL FOUND = RESOLVE(PATH[0], SCOPES)
+    LIQUID METAL N = 1
+    REPEAT N < list.length(PATH)
+        WHAT IF THIS IS A DREAM FOUND == NO CHANCE
+            TAKE IT BACK NO CHANCE
+        FOUND = MEMBER_OF(FOUND, PATH[N])
+        N += 1
+    TAKE IT BACK FOUND
+
+LEARN IT WELL RESOLVE(NAME: string, SCOPES: [SCOPE]) SCOPE?
+    LIQUID METAL N = list.length(SCOPES) - 1
+    WHAT IF THIS IS A DREAM NAME == "this"
+        TAKE IT BACK SCOPES[N]
+    REPEAT N >= 0
+        STAY HERE FOUND = MEMBER_OF(SCOPES[N], NAME)
+        WHAT IF THIS IS A DREAM FOUND != NO CHANCE
+            TAKE IT BACK FOUND
+        N -= 1
+    TAKE IT BACK NO CHANCE
+
+LEARN IT WELL ESCAPED(CONTENT: string) string
+    STAY HERE SOURCE = bytes.encode(CONTENT)
+    LIQUID METAL PARTS: [string] = []
+    LIQUID METAL COPIED = 0
+    LIQUID METAL AT = 0
+    REPEAT AT < bytes.length(SOURCE)
+        STAY HERE ENTITY = ENTITY_FOR(bytes.at(SOURCE, AT))
+        WHAT IF THIS IS A DREAM ENTITY != ""
+            PARTS = list.append(PARTS, CUT_OUT(SOURCE, COPIED, AT))
+            PARTS = list.append(PARTS, ENTITY)
+            COPIED = AT + 1
+        AT += 1
+    WHAT IF THIS IS A DREAM COPIED == 0
+        TAKE IT BACK CONTENT
+    PARTS = list.append(PARTS, CUT_OUT(SOURCE, COPIED, AT))
+    TAKE IT BACK string.join(PARTS, "")
+
+# Empty for a byte that stays as it is.
+LEARN IT WELL ENTITY_FOR(CHARACTER: int) string
+    WHAT IF THIS IS A DREAM CHARACTER > 62
+        TAKE IT BACK ""
+    WHAT IF THIS IS A DREAM CHARACTER == 38
+        TAKE IT BACK "&amp;"
+    WHAT IF THIS IS A DREAM CHARACTER == 60
+        TAKE IT BACK "&lt;"
+    WHAT IF THIS IS A DREAM CHARACTER == 62
+        TAKE IT BACK "&gt;"
+    WHAT IF THIS IS A DREAM CHARACTER == 34
+        TAKE IT BACK "&quot;"
+    WHAT IF THIS IS A DREAM CHARACTER == 39
+        TAKE IT BACK "&#39;"
+    TAKE IT BACK ""
+
+LEARN IT WELL CUT_OUT(SOURCE: bytes, START: int, END: int) string
+    STAY HERE PIECE = string.decode(bytes.slice(SOURCE, START, END))
+    WHAT IF THIS IS A DREAM PIECE == NO CHANCE
+        trap("texts are cut at ASCII characters")
+    TAKE IT BACK PIECE

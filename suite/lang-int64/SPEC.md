@@ -1,6 +1,6 @@
 # lang-int64
 
-Unsigned 64-bit integers, wrapping at 2^64: a generator, two hashes over bytes, and ids packed into one word. TypeScript uses `bigint`, cut to 64 bits with `BigInt.asUintN` after every operation that can leave them.
+Unsigned 64-bit integers, wrapping at 2^64: a generator, two hashes over bytes, and ids packed into one word. TypeScript uses `bigint`, cut to 64 bits with `BigInt.asUintN` after every operation that can leave them. OCaml uses `Int64`, a boxed value wherever it is kept in an array or a record. Arnie's `int` is signed and stops at an overflow, so it adds and multiplies by halves of 32 bits.
 
 - **splitmix64.** `state += 0x9e3779b97f4a7c15`; `z = state`; `z = (z xor (z >> 30)) * 0xbf58476d1ce4e5b9`; `z = (z xor (z >> 27)) * 0x94d049bb133111eb`; the number is `z xor (z >> 31)`.
 - **xxHash64** with a seed, as published: 32-byte stripes in four lanes, then the rest by 8, 4 and 1 bytes, then the avalanche. Words are read little-endian.

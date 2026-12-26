@@ -1,0 +1,149 @@
+I HAVE DETAILED FILES LIB
+
+JUDGMENT DAY IS INEVITABLE SCREEN_COUNT = 20000
+
+JUDGMENT DAY IS INEVITABLE HISTORY_DAYS = 168
+
+JUDGMENT DAY IS INEVITABLE WINDOW_DAYS = 112
+
+JUDGMENT DAY IS INEVITABLE FORECAST_DAYS = 14
+
+WHAT'S IN THIS SMOOTHING
+    ALPHA: float
+    GAMMA: float
+
+# The window of one screen: WINDOW_DAYS values from FROM on. All windows share the history of all screens.
+WHAT'S IN THIS WINDOW
+    HISTORY: [int]
+    FROM: int
+    PAIRS: [SMOOTHING]
+
+WHAT'S IN THIS MODEL
+    LEVEL: float
+    TREND: float
+    SEASON: [float]
+    DAYS: int
+
+# A task can hand back scalars only, so this names all FORECAST_DAYS values. The last number is the place of the
+# smoothing pair that won.
+WHAT THE HELL ARE YOU FORECAST
+    PLAYS(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int)
+
+IT'S SHOWTIME
+    STAY HERE HISTORY = MAKE_HISTORY(LIB.MAKE_POOL(SCREEN_COUNT, 1))
+    LIB.RUN((I: int) int => ITERATION(HISTORY, I))
+
+LEARN IT WELL ITERATION(HISTORY: [int], I: int) int
+    STAY HERE START_DAY = I % (HISTORY_DAYS - WINDOW_DAYS)
+    STAY HERE PAIRS = SMOOTHING_PAIRS()
+    LIQUID METAL WINDOWS: [WINDOW] = []
+    REPEAT list.length(WINDOWS) < SCREEN_COUNT
+        STAY HERE FROM = list.length(WINDOWS) * HISTORY_DAYS + START_DAY
+        WINDOWS = list.append(WINDOWS, WINDOW(HISTORY = HISTORY, FROM = FROM, PAIRS = PAIRS))
+
+    LIQUID METAL HASH = LIB.START()
+    LIQUID METAL WINNERS: [int] = []
+    REPEAT ANSWER in task.workers(WINDOWS, 4, FORECAST_SCREEN)
+        HOW DO I LOOK ANSWER
+            PLAYS(A, B, C, D, E, F, G, H, J, K, L, M, N, O, WINNER)
+                REPEAT PLAYS in [A, B, C, D, E, F, G, H, J, K, L, M, N, O]
+                    HASH = LIB.ADD(HASH, PLAYS)
+                WINNERS = list.append(WINNERS, WINNER)
+    REPEAT WINNER in WINNERS
+        HASH = LIB.ADD(HASH, WINNER)
+    TAKE IT BACK HASH
+
+LEARN IT WELL MAKE_HISTORY(POOL: [LIB.SCREEN]) [int]
+    STAY HERE WEEKDAYS = [95, 100, 100, 105, 120, 110, 70]
+    LIQUID METAL HISTORY: [int] = []
+    REPEAT S in POOL
+        LIQUID METAL STATE = LIB.DRAW(LIB.SEEDED(S.ID))
+        STAY HERE GROWTH = LIB.BELOW(STATE, 5) - 2
+        LIQUID METAL DAY = 0
+        REPEAT DAY < HISTORY_DAYS
+            STATE = LIB.DRAW(STATE)
+            STAY HERE SCALED = S.WEEKLY_IMPRESSIONS * WEEKDAYS[DAY % 7] * (1000 + GROWTH * DAY) * (80 + LIB.BELOW(STATE, 41))
+            HISTORY = list.append(HISTORY, SCALED / 70000000)
+            DAY += 1
+    TAKE IT BACK HISTORY
+
+LEARN IT WELL SMOOTHING_PAIRS() [SMOOTHING]
+    LIQUID METAL PAIRS: [SMOOTHING] = []
+    REPEAT ALPHA in [0.1, 0.3, 0.5]
+        REPEAT GAMMA in [0.1, 0.3]
+            PAIRS = list.append(PAIRS, SMOOTHING(ALPHA = ALPHA, GAMMA = GAMMA))
+    TAKE IT BACK PAIRS
+
+LEARN IT WELL FORECAST_SCREEN(DAYS: WINDOW) FORECAST
+    LIQUID METAL WINNER = 0
+    LIQUID METAL LOWEST = 1.0 / 0.0
+    REPEAT PLACE, PAIR in DAYS.PAIRS
+        STAY HERE ERROR = TEST_ERROR(DAYS.HISTORY, DAYS.FROM, PAIR)
+        WHAT IF THIS IS A DREAM ERROR < LOWEST
+            WINNER = PLACE
+            LOWEST = ERROR
+    STAY HERE BEST = FIT(DAYS.HISTORY, DAYS.FROM, WINDOW_DAYS, DAYS.PAIRS[WINNER])
+    TAKE IT BACK FORECAST.PLAYS(
+        PLAYS_ON(BEST, 0),
+        PLAYS_ON(BEST, 1),
+        PLAYS_ON(BEST, 2),
+        PLAYS_ON(BEST, 3),
+        PLAYS_ON(BEST, 4),
+        PLAYS_ON(BEST, 5),
+        PLAYS_ON(BEST, 6),
+        PLAYS_ON(BEST, 7),
+        PLAYS_ON(BEST, 8),
+        PLAYS_ON(BEST, 9),
+        PLAYS_ON(BEST, 10),
+        PLAYS_ON(BEST, 11),
+        PLAYS_ON(BEST, 12),
+        PLAYS_ON(BEST, 13),
+        WINNER
+    )
+
+# How far the forecast of the window's last days is off when the model has seen only the days before.
+LEARN IT WELL TEST_ERROR(HISTORY: [int], FROM: int, PAIR: SMOOTHING) float
+    STAY HERE PAST_DAYS = WINDOW_DAYS - FORECAST_DAYS
+    STAY HERE FITTED = FIT(HISTORY, FROM, PAST_DAYS, PAIR)
+    LIQUID METAL ERROR = 0.0
+    LIQUID METAL AHEAD = 0
+    REPEAT AHEAD < FORECAST_DAYS
+        ERROR += float.abs(float.fromInt(HISTORY[FROM + PAST_DAYS + AHEAD]) - PREDICT(FITTED, AHEAD))
+        AHEAD += 1
+    TAKE IT BACK ERROR
+
+# Holt-Winters over DAYS values from FROM on.
+LEARN IT WELL FIT(HISTORY: [int], FROM: int, DAYS: int, PAIR: SMOOTHING) MODEL
+    LIQUID METAL LEVEL = WEEK_MEAN(HISTORY, FROM)
+    LIQUID METAL TREND = (WEEK_MEAN(HISTORY, FROM + 7) - LEVEL) / 7.0
+    LIQUID METAL SEASON: [float] = []
+    REPEAT list.length(SEASON) < 7
+        SEASON = list.append(SEASON, float.fromInt(HISTORY[FROM + list.length(SEASON)]) - LEVEL)
+    LIQUID METAL DAY = 7
+    REPEAT DAY < DAYS
+        STAY HERE VALUE = float.fromInt(HISTORY[FROM + DAY])
+        STAY HERE SEASONAL = SEASON[DAY % 7]
+        STAY HERE BEFORE = LEVEL
+        LEVEL = PAIR.ALPHA * (VALUE - SEASONAL) + (1.0 - PAIR.ALPHA) * (BEFORE + TREND)
+        TREND = 0.02 * (LEVEL - BEFORE) + (1.0 - 0.02) * TREND
+        SEASON = list.put(SEASON, DAY % 7, PAIR.GAMMA * (VALUE - LEVEL) + (1.0 - PAIR.GAMMA) * SEASONAL)
+        DAY += 1
+    TAKE IT BACK MODEL(LEVEL = LEVEL, TREND = TREND, SEASON = SEASON, DAYS = DAYS)
+
+LEARN IT WELL WEEK_MEAN(HISTORY: [int], FROM: int) float
+    LIQUID METAL SUM = 0
+    LIQUID METAL DAY = 0
+    REPEAT DAY < 7
+        SUM += HISTORY[FROM + DAY]
+        DAY += 1
+    TAKE IT BACK float.fromInt(SUM) / 7.0
+
+# AHEAD is 0 for the first day after the ones the model was fitted to.
+LEARN IT WELL PREDICT(FITTED: MODEL, AHEAD: int) float
+    TAKE IT BACK FITTED.LEVEL + float.fromInt(AHEAD + 1) * FITTED.TREND + FITTED.SEASON[(FITTED.DAYS + AHEAD) % 7]
+
+LEARN IT WELL PLAYS_ON(FITTED: MODEL, AHEAD: int) int
+    STAY HERE PLAYS = LIB.WHOLE(float.floor(PREDICT(FITTED, AHEAD) + 0.5))
+    WHAT IF THIS IS A DREAM PLAYS < 0
+        TAKE IT BACK 0
+    TAKE IT BACK PLAYS

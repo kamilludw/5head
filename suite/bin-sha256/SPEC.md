@@ -1,7 +1,8 @@
 # bin-sha256
 
 SHA-256 (FIPS 180-4) and HMAC-SHA-256 (RFC 2104) by hand: 32-bit integer arithmetic over byte arrays. No crypto library, no hardware instructions. Words are put together from bytes with shifts; a rotation is what the language offers (`rotate_right`, `bits.RotateLeft32`, two shifts in TypeScript).
-In Haskell it is `rotateR`, and the state of a hasher is immutable: only the message schedule is a mutable vector in `ST`.
+In Haskell it is `rotateR`, and the state of a hasher is immutable: only the message schedule is a mutable vector in `ST`. Arnie only has a 64-bit `int.rotateLeft`, so a word goes into both halves first; its schedule is a list of integers.
+C# has `BitOperations.RotateRight` and Java `Integer.rotateRight`; a hasher there makes the message schedule once, as an array of its own.
 
 - Setup: `data`, 1,048,576 bytes, each the top 8 bits of `next()` from `Rng(1)`.
 - A hasher takes a message in pieces. Whole blocks of 64 bytes are compressed where they lie; only what does not fill a block is copied into the hasher. At the end come the byte 0x80, zeros and the length in bits.

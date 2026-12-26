@@ -1,0 +1,322 @@
+I HAVE DETAILED FILES LIB
+
+JUDGMENT DAY IS INEVITABLE RANDOM_FORMULAS = 8
+JUDGMENT DAY IS INEVITABLE RANDOM_VARIABLES = 110
+JUDGMENT DAY IS INEVITABLE RANDOM_CLAUSES = 468
+JUDGMENT DAY IS INEVITABLE COLOURINGS = 10
+JUDGMENT DAY IS INEVITABLE SCREENS = 120
+JUDGMENT DAY IS INEVITABLE CREATIVES = 3
+JUDGMENT DAY IS INEVITABLE PAIRS_IN_SIGHT = 276
+JUDGMENT DAY IS INEVITABLE PIGEONS = 8
+JUDGMENT DAY IS INEVITABLE HOLES = 7
+JUDGMENT DAY IS INEVITABLE DECISION_LIMIT = 20000
+
+# What the solver knows of a literal.
+JUDGMENT DAY IS INEVITABLE OPEN = 0
+JUDGMENT DAY IS INEVITABLE HOLDS = 1
+JUDGMENT DAY IS INEVITABLE FAILS = -1
+
+# The literal 2 * V says that variable V is true, 2 * V + 1 that it is false.
+WHAT'S IN THIS CLAUSE
+    LITERALS: [int]
+
+WHAT'S IN THIS FORMULA
+    VARIABLES: int
+    CLAUSES: [CLAUSE]
+
+WHAT THE HELL ARE YOU OUTCOME
+    SATISFIED
+    CONTRADICTED
+    GAVE_UP
+
+WHAT'S IN THIS SOLUTION
+    OUTCOME: OUTCOME
+    DECISIONS: int
+    PROPAGATED: int
+    CONFLICTS: int
+    VALUES: [int]
+
+# The clauses that have a literal in one of their first two places.
+WHAT'S IN THIS WATCHERS
+    CLAUSES: [int]
+
+# MARK is the length of the trail before the decision, IS_TURNED whether the other value has failed already.
+WHAT'S IN THIS DECISION
+    MARK: int
+    IS_TURNED: bool
+
+IT'S SHOWTIME
+    LIB.RUN((I: int) int => ITERATION(I))
+
+LEARN IT WELL ITERATION(I: int) int
+    LIQUID METAL HASH = LIB.START()
+    LIQUID METAL STATE = LIB.SEEDED(I)
+    LIQUID METAL N = 0
+    REPEAT N < RANDOM_FORMULAS + COLOURINGS
+        STAY HERE DRAWN, NEXT = DRAW_FORMULA(STATE, N < RANDOM_FORMULAS)
+        STATE = NEXT
+        HASH = ADD_SOLUTION(HASH, DRAWN)
+        N += 1
+    TAKE IT BACK ADD_SOLUTION(HASH, DRAW_PIGEONHOLE(STATE))
+
+LEARN IT WELL DRAW_FORMULA(SEED: int, IS_RANDOM: bool) (FORMULA, int)
+    WHAT IF THIS IS A DREAM IS_RANDOM
+        TAKE IT BACK DRAW_RANDOM(SEED)
+    TAKE IT BACK DRAW_COLOURING(SEED)
+
+LEARN IT WELL DRAW_RANDOM(SEED: int) (FORMULA, int)
+    LIQUID METAL STATE = SEED
+    LIQUID METAL CLAUSES: [CLAUSE] = []
+    REPEAT list.length(CLAUSES) < RANDOM_CLAUSES
+        LIQUID METAL LITERALS: [int] = []
+        REPEAT list.length(LITERALS) < 3
+            STATE = LIB.DRAW(STATE)
+            STAY HERE VARIABLE = LIB.BELOW(STATE, RANDOM_VARIABLES)
+            WHAT IF THIS IS A DREAM MENTIONS(LITERALS, VARIABLE)
+                GO ON
+            STATE = LIB.DRAW(STATE)
+            LITERALS = list.append(LITERALS, 2 * VARIABLE + LIB.BELOW(STATE, 2))
+        CLAUSES = list.append(CLAUSES, CLAUSE(LITERALS = LITERALS))
+    TAKE IT BACK FORMULA(VARIABLES = RANDOM_VARIABLES, CLAUSES = CLAUSES), STATE
+
+LEARN IT WELL MENTIONS(LITERALS: [int], VARIABLE: int) bool
+    REPEAT LITERAL in LITERALS
+        WHAT IF THIS IS A DREAM LITERAL / 2 == VARIABLE
+            TAKE IT BACK AFFIRMATIVE
+    TAKE IT BACK NEGATIVE
+
+# Screens in sight of each other must not show the same creative. Variable CREATIVES * S + C: screen S shows creative C.
+LEARN IT WELL DRAW_COLOURING(SEED: int) (FORMULA, int)
+    LIQUID METAL STATE = SEED
+    LIQUID METAL CLAUSES = [CLAUSE(LITERALS = [0])]
+    LIQUID METAL SCREEN = 0
+    REPEAT SCREEN < SCREENS
+        STAY HERE FIRST = 2 * CREATIVES * SCREEN
+        CLAUSES = list.append(CLAUSES, CLAUSE(LITERALS = [FIRST, FIRST + 2, FIRST + 4]))
+        SCREEN += 1
+    LIQUID METAL PAIR = 0
+    REPEAT PAIR < PAIRS_IN_SIGHT
+        STATE = LIB.DRAW(STATE)
+        STAY HERE A = LIB.BELOW(STATE, SCREENS)
+        STATE = LIB.DRAW(STATE)
+        STAY HERE B = (A + 1 + LIB.BELOW(STATE, SCREENS - 1)) % SCREENS
+        LIQUID METAL C = 0
+        REPEAT C < CREATIVES
+            CLAUSES = list.append(CLAUSES, NOT_BOTH(CREATIVES * A + C, CREATIVES * B + C))
+            C += 1
+        PAIR += 1
+    TAKE IT BACK FORMULA(VARIABLES = SCREENS * CREATIVES, CLAUSES = CLAUSES), STATE
+
+LEARN IT WELL NOT_BOTH(A: int, B: int) CLAUSE
+    TAKE IT BACK CLAUSE(LITERALS = [2 * A + 1, 2 * B + 1])
+
+# One creative more than there are slots; no two may share one.
+LEARN IT WELL DRAW_PIGEONHOLE(SEED: int) FORMULA
+    LIQUID METAL VARIABLES: [int] = []
+    REPEAT list.length(VARIABLES) < PIGEONS * HOLES
+        VARIABLES = list.append(VARIABLES, list.length(VARIABLES))
+    LIQUID METAL STATE = SEED
+    LIQUID METAL K = PIGEONS * HOLES - 1
+    REPEAT K >= 1
+        STATE = LIB.DRAW(STATE)
+        STAY HERE OTHER = LIB.BELOW(STATE, K + 1)
+        STAY HERE MOVED = VARIABLES[K]
+        VARIABLES = list.put(VARIABLES, K, VARIABLES[OTHER])
+        VARIABLES = list.put(VARIABLES, OTHER, MOVED)
+        K -= 1
+
+    LIQUID METAL CLAUSES: [CLAUSE] = []
+    REPEAT list.length(CLAUSES) < PIGEONS
+        LIQUID METAL LITERALS: [int] = []
+        REPEAT list.length(LITERALS) < HOLES
+            LITERALS = list.append(LITERALS, 2 * VARIABLES[HOLES * list.length(CLAUSES) + list.length(LITERALS)])
+        CLAUSES = list.append(CLAUSES, CLAUSE(LITERALS = LITERALS))
+    LIQUID METAL HOLE = 0
+    REPEAT HOLE < HOLES
+        LIQUID METAL A = 0
+        REPEAT A < PIGEONS
+            LIQUID METAL B = A + 1
+            REPEAT B < PIGEONS
+                CLAUSES = list.append(CLAUSES, NOT_BOTH(VARIABLES[HOLES * A + HOLE], VARIABLES[HOLES * B + HOLE]))
+                B += 1
+            A += 1
+        HOLE += 1
+    TAKE IT BACK FORMULA(VARIABLES = PIGEONS * HOLES, CLAUSES = CLAUSES)
+
+LEARN IT WELL ADD_SOLUTION(HASH: int, F: FORMULA) int
+    STAY HERE S = SOLVE(F)
+    HOW DO I LOOK S.OUTCOME
+        SATISFIED
+            LIQUID METAL NEXT = LIB.ADD(ADD_COUNTS(LIB.ADD(HASH, 0), S), SATISFIED_CLAUSES(F, S.VALUES))
+            LIQUID METAL V = 0
+            REPEAT V < F.VARIABLES
+                WHAT IF THIS IS A DREAM S.VALUES[2 * V] == HOLDS
+                    NEXT = LIB.ADD(NEXT, 1)
+                I GUESS NOT
+                    NEXT = LIB.ADD(NEXT, 0)
+                V += 1
+            TAKE IT BACK NEXT
+        CONTRADICTED
+            TAKE IT BACK ADD_COUNTS(LIB.ADD(HASH, 1), S)
+        GAVE_UP
+            TAKE IT BACK ADD_COUNTS(LIB.ADD(HASH, 2), S)
+
+LEARN IT WELL ADD_COUNTS(HASH: int, S: SOLUTION) int
+    TAKE IT BACK LIB.ADD(LIB.ADD(LIB.ADD(HASH, S.DECISIONS), S.PROPAGATED), S.CONFLICTS)
+
+LEARN IT WELL SATISFIED_CLAUSES(F: FORMULA, VALUES: [int]) int
+    LIQUID METAL COUNT = 0
+    REPEAT C in F.CLAUSES
+        REPEAT LITERAL in C.LITERALS
+            WHAT IF THIS IS A DREAM VALUES[LITERAL] == HOLDS
+                COUNT += 1
+                ABORT MISSION
+    TAKE IT BACK COUNT
+
+# DPLL with two watched literals, all in one function, because lists change in place only there. The literals of clause C
+# stand in LITERALS from STARTS[C] to STARTS[C + 1].
+LEARN IT WELL SOLVE(F: FORMULA) SOLUTION
+    LIQUID METAL LITERALS: [int] = []
+    LIQUID METAL STARTS = [0]
+    LIQUID METAL WATCHES: [WATCHERS] = []
+    REPEAT list.length(WATCHES) < 2 * F.VARIABLES
+        WATCHES = list.append(WATCHES, WATCHERS(CLAUSES = []))
+    REPEAT C, DRAWN in F.CLAUSES
+        REPEAT PLACE, LITERAL in DRAWN.LITERALS
+            LITERALS = list.append(LITERALS, LITERAL)
+            WHAT IF THIS IS A DREAM PLACE < 2 && list.length(DRAWN.LITERALS) > 1
+                WATCHES = list.put(WATCHES, LITERAL, WATCHERS(CLAUSES = list.append(WATCHES[LITERAL].CLAUSES, C)))
+        STARTS = list.append(STARTS, list.length(LITERALS))
+    STAY HERE PREFERENCES = PREFERRED_LITERALS(F)
+
+    LIQUID METAL VALUES = FILLED(2 * F.VARIABLES, OPEN)
+    # The literals set, in order. The first PROPAGATED_TO have been propagated.
+    LIQUID METAL TRAIL = FILLED(F.VARIABLES, 0)
+    LIQUID METAL SET_COUNT = 0
+    LIQUID METAL PROPAGATED_TO = 0
+    # Lists cannot shrink in place, so only the first DEPTH decisions count.
+    LIQUID METAL PENDING: [DECISION] = []
+    LIQUID METAL DEPTH = 0
+    LIQUID METAL DECISIONS = 0
+    LIQUID METAL PROPAGATED = 0
+    LIQUID METAL CONFLICTS = 0
+    REPEAT C in F.CLAUSES
+        WHAT IF THIS IS A DREAM list.length(C.LITERALS) > 1 || VALUES[C.LITERALS[0]] == HOLDS
+            GO ON
+        STAY HERE ONLY = C.LITERALS[0]
+        WHAT IF THIS IS A DREAM VALUES[ONLY] == FAILS
+            TAKE IT BACK SOLUTION(OUTCOME = OUTCOME.CONTRADICTED, DECISIONS = 0, PROPAGATED = 0, CONFLICTS = 0, VALUES = VALUES)
+        VALUES = list.put(VALUES, ONLY, HOLDS)
+        VALUES = list.put(VALUES, NEGATED(ONLY), FAILS)
+        TRAIL = list.put(TRAIL, SET_COUNT, ONLY)
+        SET_COUNT += 1
+
+    REPEAT
+        LIQUID METAL IS_CONFLICT = NEGATIVE
+        REPEAT !IS_CONFLICT && PROPAGATED_TO < SET_COUNT
+            STAY HERE FALSE_LITERAL = NEGATED(TRAIL[PROPAGATED_TO])
+            PROPAGATED_TO += 1
+            LIQUID METAL KEPT: [int] = []
+            # Nothing joins this list on the way: a clause only moves to a literal that is not false.
+            REPEAT C in WATCHES[FALSE_LITERAL].CLAUSES
+                WHAT IF THIS IS A DREAM IS_CONFLICT
+                    KEPT = list.append(KEPT, C)
+                    GO ON
+                STAY HERE START = STARTS[C]
+                WHAT IF THIS IS A DREAM LITERALS[START] == FALSE_LITERAL
+                    LITERALS = list.put(LITERALS, START, LITERALS[START + 1])
+                    LITERALS = list.put(LITERALS, START + 1, FALSE_LITERAL)
+                STAY HERE FIRST = LITERALS[START]
+                WHAT IF THIS IS A DREAM VALUES[FIRST] == HOLDS
+                    KEPT = list.append(KEPT, C)
+                    GO ON
+                STAY HERE END = STARTS[C + 1]
+                LIQUID METAL K = START + 2
+                REPEAT K < END && VALUES[LITERALS[K]] == FAILS
+                    K += 1
+                WHAT IF THIS IS A DREAM K < END
+                    STAY HERE LITERAL = LITERALS[K]
+                    LITERALS = list.put(LITERALS, START + 1, LITERAL)
+                    LITERALS = list.put(LITERALS, K, FALSE_LITERAL)
+                    WATCHES = list.put(WATCHES, LITERAL, WATCHERS(CLAUSES = list.append(WATCHES[LITERAL].CLAUSES, C)))
+                    GO ON
+                KEPT = list.append(KEPT, C)
+                WHAT IF THIS IS A DREAM VALUES[FIRST] == FAILS
+                    IS_CONFLICT = AFFIRMATIVE
+                    GO ON
+                PROPAGATED += 1
+                VALUES = list.put(VALUES, FIRST, HOLDS)
+                VALUES = list.put(VALUES, NEGATED(FIRST), FAILS)
+                TRAIL = list.put(TRAIL, SET_COUNT, FIRST)
+                SET_COUNT += 1
+            WATCHES = list.put(WATCHES, FALSE_LITERAL, WATCHERS(CLAUSES = KEPT))
+
+        LIQUID METAL NEXT = 0
+        WHAT IF THIS IS A DREAM IS_CONFLICT
+            CONFLICTS += 1
+            # Back to the last decision with a value left to try.
+            LIQUID METAL IS_TURNED = AFFIRMATIVE
+            REPEAT IS_TURNED
+                WHAT IF THIS IS A DREAM DEPTH == 0
+                    TAKE IT BACK SOLUTION(OUTCOME = OUTCOME.CONTRADICTED, DECISIONS = DECISIONS, PROPAGATED = PROPAGATED, CONFLICTS = CONFLICTS, VALUES = VALUES)
+                DEPTH -= 1
+                STAY HERE LAST = PENDING[DEPTH]
+                NEXT = NEGATED(TRAIL[LAST.MARK])
+                REPEAT SET_COUNT > LAST.MARK
+                    SET_COUNT -= 1
+                    VALUES = list.put(VALUES, TRAIL[SET_COUNT], OPEN)
+                    VALUES = list.put(VALUES, NEGATED(TRAIL[SET_COUNT]), OPEN)
+                PROPAGATED_TO = LAST.MARK
+                IS_TURNED = LAST.IS_TURNED
+        I GUESS NOT
+            STAY HERE FOUND = FIRST_OPEN(PREFERENCES, VALUES)
+            WHAT IF THIS IS A DREAM FOUND == NO CHANCE
+                TAKE IT BACK SOLUTION(OUTCOME = OUTCOME.SATISFIED, DECISIONS = DECISIONS, PROPAGATED = PROPAGATED, CONFLICTS = CONFLICTS, VALUES = VALUES)
+            WHAT IF THIS IS A DREAM DECISIONS == DECISION_LIMIT
+                TAKE IT BACK SOLUTION(OUTCOME = OUTCOME.GAVE_UP, DECISIONS = DECISIONS, PROPAGATED = PROPAGATED, CONFLICTS = CONFLICTS, VALUES = VALUES)
+            DECISIONS += 1
+            NEXT = FOUND
+
+        STAY HERE NEW = DECISION(MARK = SET_COUNT, IS_TURNED = IS_CONFLICT)
+        WHAT IF THIS IS A DREAM DEPTH < list.length(PENDING)
+            PENDING = list.put(PENDING, DEPTH, NEW)
+        I GUESS NOT
+            PENDING = list.append(PENDING, NEW)
+        DEPTH += 1
+        VALUES = list.put(VALUES, NEXT, HOLDS)
+        VALUES = list.put(VALUES, NEGATED(NEXT), FAILS)
+        TRAIL = list.put(TRAIL, SET_COUNT, NEXT)
+        SET_COUNT += 1
+
+LEARN IT WELL NEGATED(LITERAL: int) int
+    TAKE IT BACK int.bitXor(LITERAL, 1)
+
+LEARN IT WELL FIRST_OPEN(PREFERENCES: [int], VALUES: [int]) int?
+    REPEAT LITERAL in PREFERENCES
+        WHAT IF THIS IS A DREAM VALUES[LITERAL] == OPEN
+            TAKE IT BACK LITERAL
+    TAKE IT BACK NO CHANCE
+
+# The literal to try first for each variable, in the order in which they are decided.
+LEARN IT WELL PREFERRED_LITERALS(F: FORMULA) [int]
+    LIQUID METAL TALLY = FILLED(2 * F.VARIABLES, 0)
+    REPEAT C in F.CLAUSES
+        STAY HERE WORTH = 64 / int.rotateLeft(1, list.length(C.LITERALS))
+        REPEAT LITERAL in C.LITERALS
+            TALLY = list.put(TALLY, LITERAL, TALLY[LITERAL] + WORTH)
+    STAY HERE POINTS = TALLY
+    LIQUID METAL PREFERRED: [int] = []
+    REPEAT list.length(PREFERRED) < F.VARIABLES
+        STAY HERE LITERAL = 2 * list.length(PREFERRED)
+        WHAT IF THIS IS A DREAM POINTS[LITERAL] >= POINTS[LITERAL + 1]
+            PREFERRED = list.append(PREFERRED, LITERAL)
+        I GUESS NOT
+            PREFERRED = list.append(PREFERRED, LITERAL + 1)
+    # Stable, so the lowest variable comes first among equals.
+    TAKE IT BACK PREFERRED.sortby((LITERAL: int) int => -(POINTS[LITERAL] + POINTS[NEGATED(LITERAL)]))
+
+LEARN IT WELL FILLED(COUNT: int, VALUE: int) [int]
+    LIQUID METAL VALUES: [int] = []
+    REPEAT list.length(VALUES) < COUNT
+        VALUES = list.append(VALUES, VALUE)
+    TAKE IT BACK VALUES

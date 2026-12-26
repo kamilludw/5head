@@ -13,3 +13,9 @@ Thousands of small tasks on one thread, with a semaphore, a bounded queue and fa
 What the languages bring: TypeScript has only promises, so the semaphore and the queue are written by hand on top of them, with waiters served first come, first served; a step awaits a resolved promise. Go uses goroutines, buffered channels for both and `sync.WaitGroup`; a step calls `runtime.Gosched`. Go would spread goroutines over all cores, so the program sets `GOMAXPROCS(1)`: one thread is what this project is about, and the other two have no more. Rust uses tokio's current-thread runtime with its `Semaphore`, `mpsc` and `yield_now`; its queue has a single receiver, which the collectors share behind an asynchronous mutex.
 
 Haskell uses the runtime's own threads through `async`, all on one core because the program isn't linked with `-threaded`. `QSem` is the semaphore; the queue is a `Chan` with a second `QSem` for its free places, closed with one end marker for each collector; a step calls `yield`. An STM queue would wake every waiting probe for each free place.
+
+OCaml uses Eio's fibres, all in one domain, with `Eio.Semaphore` and `Eio.Stream`. A stream can't be closed, so each collector gets one end marker; a step calls `Fiber.yield`.
+
+C# uses tasks with `SemaphoreSlim` and a bounded `Channel`; a step awaits `Task.Yield()`. A small `SynchronizationContext` with a queue resumes them all on the main thread instead of the thread pool. As in TypeScript, a task runs at once until it first has to wait.
+
+Java uses virtual threads with `Semaphore` and `ArrayBlockingQueue`, closed with one end marker for each collector; a step calls `Thread.yield()`. `jdk.virtualThreadScheduler.parallelism` is 1, and the rounds run in a virtual thread too, so there is one thread for everything.

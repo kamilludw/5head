@@ -1,0 +1,238 @@
+I HAVE DETAILED FILES ENGINE
+
+I HAVE DETAILED FILES LIB
+
+I HAVE DETAILED FILES TEMPLATES
+
+JUDGMENT DAY IS INEVITABLE CREATIVES = 4000
+JUDGMENT DAY IS INEVITABLE NOW = 1798000000
+
+# What the lists of a feed hold.
+WHAT THE HELL ARE YOU ITEM
+    DAY
+    DEPARTURE
+    STOP
+    COURSE
+    DISH
+    LABEL
+    OFFER
+    FIXTURE
+
+# A feed in the making: the last value made, and the state of the generator after it.
+WHAT'S IN THIS DRAFT
+    DATA: ENGINE.DATA
+    VALUE: ENGINE.VALUE
+    STATE: int
+
+IT'S SHOWTIME
+    STAY HERE POOL = LIB.MAKE_POOL(5000, 1)
+    LIB.RUN((I: int) int => ITERATION(POOL, I))
+
+LEARN IT WELL ITERATION(POOL: [LIB.SCREEN], I: int) int
+    LIQUID METAL PARSED: [ENGINE.TEMPLATE] = []
+    REPEAT SOURCE in TEMPLATES.ALL()
+        STAY HERE T, FAULT = ENGINE.PARSE(SOURCE)
+        WHAT IF THIS IS A DREAM FAULT != NO CHANCE
+            trap("the templates are valid")
+        PARSED = list.append(PARSED, T)
+    LIQUID METAL STATE = LIB.SEEDED(I)
+    LIQUID METAL FEEDS: {string: ENGINE.DATA} = {}
+    REPEAT COUNTRY in LIB.COUNTRIES()
+        STAY HERE FEED = MAKE_FEED(STATE)
+        FEEDS = map.put(FEEDS, COUNTRY, FEED.DATA)
+        STATE = FEED.STATE
+
+    LIQUID METAL HASH = LIB.START()
+    LIQUID METAL N = 0
+    REPEAT N < CREATIVES
+        STATE = LIB.DRAW(STATE)
+        STAY HERE SCREEN = POOL[LIB.BELOW(STATE, list.length(POOL))]
+        STAY HERE FEED = FEEDS[SCREEN.COUNTRY]
+        WHAT IF THIS IS A DREAM FEED == NO CHANCE
+            trap("every country has a feed")
+        STAY HERE HTML = bytes.encode(ENGINE.RENDER(PARSED[N % list.length(PARSED)], [FEED, SCREEN_DATA(SCREEN)]))
+        WHAT IF THIS IS A DREAM I % 8 == 7
+            HASH = LIB.ADD_BYTES(HASH, HTML)
+        I GUESS NOT
+            HASH = LIB.ADD(HASH, bytes.length(HTML))
+        N += 1
+    TAKE IT BACK HASH
+
+LEARN IT WELL SCREEN_DATA(S: LIB.SCREEN) ENGINE.DATA
+    LIQUID METAL ITEMS: [ENGINE.VALUE] = []
+    REPEAT TAG in S.TAGS
+        ITEMS = list.append(ITEMS, ENGINE.VALUE.TEXT(TAG))
+    STAY HERE START, TAGS = ENGINE.WITH_LIST(ENGINE.EMPTY(), ITEMS)
+    STAY HERE INNER, SCREEN = ENGINE.WITH_OBJECT(START, ["code", "name", "city", "venue", "width", "height", "portrait", "tags"], [
+            ENGINE.VALUE.TEXT(S.CODE),
+            ENGINE.VALUE.TEXT(S.NAME),
+            ENGINE.VALUE.TEXT(S.CITY),
+            ENGINE.VALUE.TEXT(S.VENUE),
+            ENGINE.VALUE.INT(S.WIDTH),
+            ENGINE.VALUE.INT(S.HEIGHT),
+            ENGINE.VALUE.BOOL(S.HEIGHT > S.WIDTH),
+            TAGS
+    ])
+    STAY HERE OUTER, _ = ENGINE.WITH_OBJECT(INNER, ["screen"], [SCREEN])
+    TAKE IT BACK OUTER
+
+# The next COUNT draws, each the state for the one after it.
+LEARN IT WELL DRAWS(STATE: int, COUNT: int) [int]
+    LIQUID METAL ALL = [LIB.DRAW(STATE)]
+    REPEAT list.length(ALL) < COUNT
+        ALL = list.append(ALL, LIB.DRAW(ALL[list.length(ALL) - 1]))
+    TAKE IT BACK ALL
+
+LEARN IT WELL PICK(DRAWN: int, FROM: [string]) ENGINE.VALUE
+    TAKE IT BACK ENGINE.VALUE.TEXT(FROM[LIB.BELOW(DRAWN, list.length(FROM))])
+
+LEARN IT WELL INT(N: int) ENGINE.VALUE
+    TAKE IT BACK ENGINE.VALUE.INT(N)
+
+LEARN IT WELL MAKE_FEED(SEED: int) DRAFT
+    STAY HERE BRANDS = ["Café \"Noir\"", "Ben & Søn's", "Fish <&> Chips", "Smørrebrød Hús", "Brød & Co", "L'Été"]
+    STAY HERE ALERTS = ["", "", "Wind > 90 km/h", "Black ice: don't drive", "Heat & smog"]
+    STAY HERE D = DRAWS(SEED, 5)
+    STAY HERE DAYS = MAKE_LIST(DRAFT(DATA = ENGINE.EMPTY(), VALUE = INT(0), STATE = D[4]), ITEM.DAY, 5, 5)
+    STAY HERE WEATHER = WITH_OBJECT(DAYS, DAYS.STATE, ["kind", "high", "alert", "days"], [
+            PICK(D[2], SKIES()),
+            INT(LIB.BELOW(D[3], 35) - 5),
+            PICK(D[4], ALERTS),
+            DAYS.VALUE
+    ])
+    STAY HERE DEPARTURES = MAKE_LIST(WEATHER, ITEM.DEPARTURE, 6, 6)
+    STAY HERE MENU = MAKE_LIST(DEPARTURES, ITEM.COURSE, 2, 1)
+    STAY HERE OFFERS = MAKE_LIST(MENU, ITEM.OFFER, 4, 5)
+    STAY HERE FIXTURES = MAKE_LIST(OFFERS, ITEM.FIXTURE, 6, 6)
+    TAKE IT BACK WITH_OBJECT(FIXTURES, FIXTURES.STATE, ["brand", "now", "weather", "departures", "menu", "offers", "fixtures"], [
+            PICK(D[0], BRANDS),
+            INT(NOW + LIB.BELOW(D[1], 86400)),
+            WEATHER.VALUE,
+            DEPARTURES.VALUE,
+            MENU.VALUE,
+            OFFERS.VALUE,
+            FIXTURES.VALUE
+    ])
+
+LEARN IT WELL SKIES() [string]
+    TAKE IT BACK ["sunny", "cloudy", "rain", "snow", "fog"]
+
+LEARN IT WELL WITH_OBJECT(D: DRAFT, STATE: int, NAMES: [string], MEMBERS: [ENGINE.VALUE]) DRAFT
+    STAY HERE DATA, VALUE = ENGINE.WITH_OBJECT(D.DATA, NAMES, MEMBERS)
+    TAKE IT BACK DRAFT(DATA = DATA, VALUE = VALUE, STATE = STATE)
+
+# LEAST to LEAST + EXTRA items.
+LEARN IT WELL MAKE_LIST(D: DRAFT, KIND: ITEM, LEAST: int, EXTRA: int) DRAFT
+    STAY HERE FIRST = LIB.DRAW(D.STATE)
+    STAY HERE COUNT = LEAST + LIB.BELOW(FIRST, EXTRA + 1)
+    LIQUID METAL LAST = DRAFT(DATA = D.DATA, VALUE = D.VALUE, STATE = FIRST)
+    LIQUID METAL ITEMS: [ENGINE.VALUE] = []
+    REPEAT list.length(ITEMS) < COUNT
+        LAST = MAKE_ITEM(LAST, KIND)
+        ITEMS = list.append(ITEMS, LAST.VALUE)
+    STAY HERE DATA, VALUE = ENGINE.WITH_LIST(LAST.DATA, ITEMS)
+    TAKE IT BACK DRAFT(DATA = DATA, VALUE = VALUE, STATE = LAST.STATE)
+
+LEARN IT WELL MAKE_ITEM(D: DRAFT, KIND: ITEM) DRAFT
+    HOW DO I LOOK KIND
+        DAY
+            TAKE IT BACK MAKE_DAY(D)
+        DEPARTURE
+            TAKE IT BACK MAKE_DEPARTURE(D)
+        STOP
+            STAY HERE STATE = LIB.DRAW(D.STATE)
+            TAKE IT BACK DRAFT(DATA = D.DATA, VALUE = PICK(STATE, PLACES()), STATE = STATE)
+        COURSE
+            TAKE IT BACK MAKE_COURSE(D)
+        DISH
+            TAKE IT BACK MAKE_DISH(D)
+        LABEL
+            STAY HERE STATE = LIB.DRAW(D.STATE)
+            TAKE IT BACK DRAFT(DATA = D.DATA, VALUE = PICK(STATE, ["vegan", "gluten-free", "new!", "< 500 kcal"]), STATE = STATE)
+        OFFER
+            TAKE IT BACK MAKE_OFFER(D)
+        FIXTURE
+            TAKE IT BACK MAKE_FIXTURE(D)
+
+LEARN IT WELL MAKE_DAY(LAST: DRAFT) DRAFT
+    STAY HERE D = DRAWS(LAST.STATE, 6)
+    TAKE IT BACK WITH_OBJECT(LAST, D[5], ["at", "kind", "high", "low", "rain"], [
+            INT(NOW + LIB.BELOW(D[0], 10) * 86400),
+            PICK(D[1], SKIES()),
+            INT(LIB.BELOW(D[2], 35) - 5),
+            INT(LIB.BELOW(D[3], 20) - 15),
+            INT(LIB.BELOW(D[4], 3) * LIB.BELOW(D[5], 20))
+    ])
+
+LEARN IT WELL PLACES() [string]
+    TAKE IT BACK ["Århus", "Köln", "Málaga", "Bath & Wells", "King's Lynn", "Tromsø", "Oslo S", "Paris-Est", "Gent"]
+
+LEARN IT WELL MAKE_DEPARTURE(LAST: DRAFT) DRAFT
+    STAY HERE D = DRAWS(LAST.STATE, 4)
+    STAY HERE LINE = "{["IC", "RE", "S"][LIB.BELOW(D[1], 3)]} {1 + LIB.BELOW(D[2], 99)}"
+    STAY HERE VIA = MAKE_LIST(DRAFT(DATA = LAST.DATA, VALUE = LAST.VALUE, STATE = D[3]), ITEM.STOP, 0, 3)
+    STAY HERE PLATFORM = LIB.DRAW(VIA.STATE)
+    LIQUID METAL STATE = LIB.DRAW(PLATFORM)
+    LIQUID METAL DELAY = 0
+    WHAT IF THIS IS A DREAM LIB.BELOW(STATE, 3) == 0
+        STATE = LIB.DRAW(STATE)
+        DELAY = LIB.BELOW(STATE, 40)
+    TAKE IT BACK WITH_OBJECT(VIA, STATE, ["at", "line", "to", "via", "platform", "delay"], [
+            INT(NOW + LIB.BELOW(D[0], 7200)),
+            ENGINE.VALUE.TEXT(LINE),
+            PICK(D[3], PLACES()),
+            VIA.VALUE,
+            INT(1 + LIB.BELOW(PLATFORM, 24)),
+            INT(DELAY)
+    ])
+
+LEARN IT WELL MAKE_COURSE(LAST: DRAFT) DRAFT
+    STAY HERE STATE = LIB.DRAW(LAST.STATE)
+    STAY HERE DISHES = MAKE_LIST(DRAFT(DATA = LAST.DATA, VALUE = LAST.VALUE, STATE = STATE), ITEM.DISH, 4, 4)
+    TAKE IT BACK WITH_OBJECT(DISHES, DISHES.STATE, ["title", "dishes"], [
+            PICK(STATE, ["Déjeuner", "Drinks", "Sweet & small"]),
+            DISHES.VALUE
+    ])
+
+LEARN IT WELL MAKE_DISH(LAST: DRAFT) DRAFT
+    STAY HERE DISHES = ["Flat white", "Mac & cheese", "Crème brûlée", "Shepherd's pie", "Soup \"du jour\"", "Rösti", "Bao <spicy>"]
+    STAY HERE D = DRAWS(LAST.STATE, 3)
+    STAY HERE LABELS = MAKE_LIST(DRAFT(DATA = LAST.DATA, VALUE = LAST.VALUE, STATE = D[2]), ITEM.LABEL, 0, 2)
+    TAKE IT BACK WITH_OBJECT(LABELS, LABELS.STATE, ["name", "price", "hot", "labels"], [
+            PICK(D[0], DISHES),
+            INT(250 + LIB.BELOW(D[1], 2500)),
+            ENGINE.VALUE.BOOL(LIB.BELOW(D[2], 4) == 0),
+            LABELS.VALUE
+    ])
+
+LEARN IT WELL MAKE_OFFER(LAST: DRAFT) DRAFT
+    STAY HERE PRODUCTS = ["Umbrella", "Earbuds \"Pro\"", "Rain coat", "Men's boots", "Sun cream 50+", "Thermos & cup"]
+    STAY HERE D = DRAWS(LAST.STATE, 6)
+    LIQUID METAL STATE = D[5]
+    LIQUID METAL LEFT = 0
+    WHAT IF THIS IS A DREAM LIB.BELOW(STATE, 3) == 0
+        STATE = LIB.DRAW(STATE)
+        LEFT = 1 + LIB.BELOW(STATE, 9)
+    STATE = LIB.DRAW(STATE)
+    TAKE IT BACK WITH_OBJECT(LAST, STATE, ["sku", "name", "price", "was", "left", "ends"], [
+            INT(LIB.BELOW(D[0], 1000000)),
+            PICK(D[1], PRODUCTS),
+            INT(99 + LIB.BELOW(D[2], 150000)),
+            INT(LIB.BELOW(D[3], 2) * (150000 + LIB.BELOW(D[4], 100000))),
+            INT(LEFT),
+            INT(NOW + LIB.BELOW(STATE, 1000000))
+    ])
+
+LEARN IT WELL MAKE_FIXTURE(LAST: DRAFT) DRAFT
+    STAY HERE TEAMS = ["Malmö FF", "Brighton & Hove", "Queen's Park", "Atlético", "Brøndby", "Köln", "Ajax", "Cork City"]
+    STAY HERE D = DRAWS(LAST.STATE, 8)
+    TAKE IT BACK WITH_OBJECT(LAST, D[7], ["home", "away", "at", "live", "goals", "against", "minute", "stake"], [
+            PICK(D[0], TEAMS),
+            PICK(D[1], TEAMS),
+            INT(NOW + LIB.BELOW(D[2], 86400)),
+            ENGINE.VALUE.BOOL(LIB.BELOW(D[3], 3) == 0),
+            INT(LIB.BELOW(D[4], 5)),
+            INT(LIB.BELOW(D[5], 5)),
+            INT(1 + LIB.BELOW(D[6], 90)),
+            INT(LIB.BELOW(D[7], 2000000))
+    ])

@@ -1,0 +1,251 @@
+I HAVE DETAILED FILES CHARACTERS
+
+I HAVE DETAILED FILES LIB
+
+JUDGMENT DAY IS INEVITABLE TEXT_COUNT = 5
+
+JUDGMENT DAY IS INEVITABLE LINES = 8000
+
+JUDGMENT DAY IS INEVITABLE CODE_WIDTH = 8
+
+JUDGMENT DAY IS INEVITABLE NAME_WIDTH = 32
+
+WHAT'S IN THIS VOCABULARY
+    NAME_WORDS: [string]
+    CITIES: [string]
+    REGIONS: [string]
+    ASCII_WORDS: [string]
+    LATIN_WORDS: [string]
+    EMOJI: [string]
+    TAGS: [string]
+
+# The ASCII characters in either case, by code point, and paddings by their length.
+WHAT'S IN THIS TABLES
+    UPPER: [string]
+    LOWER: [string]
+    ZEROS: [string]
+    SPACES: [string]
+
+WHAT'S IN THIS ROW
+    CITY: string
+    REGION: string
+    TEXT: string
+
+# What to replace in the messages, and how many characters of them to keep.
+WHAT'S IN THIS EDIT
+    WORD: string
+    REPLACEMENT: string
+    LIMIT: int
+
+IT'S SHOWTIME
+    STAY HERE WORDS = MAKE_VOCABULARY()
+    LIQUID METAL MADE: [string] = []
+    REPEAT list.length(MADE) < TEXT_COUNT
+        MADE = list.append(MADE, MAKE_TEXT(WORDS, list.length(MADE) + 1))
+    STAY HERE TEXTS = MADE
+    STAY HERE MESSAGE_WORDS = JOINED(WORDS.ASCII_WORDS, WORDS.LATIN_WORDS)
+    STAY HERE REPLACEMENTS = string.split("big très evening 🌙 x fjord", " ")
+    STAY HERE TABLE = MAKE_TABLES()
+    LIB.RUN((I: int) int => ITERATION(TEXTS, MESSAGE_WORDS, REPLACEMENTS, TABLE, I))
+
+LEARN IT WELL MAKE_VOCABULARY() VOCABULARY
+    TAKE IT BACK VOCABULARY(
+        NAME_WORDS = string.split("HARBOUR station mARKET café Straße été garden QUEEN north bRidge Ærø MILL señora church KÖNIG arcade über terminal EAST øst platform Tower lÅNG exit", " "),
+        CITIES = string.split("Barcor Dunel Fengar Holing Jorkir Lunmar Noros Pelquin Rossund Torul Verwick Yarzel", " "),
+        REGIONS = string.split("North East South West Central Coast Hills Islands", " "),
+        ASCII_WORDS = string.split("the screen shows new offers every morning and news at night before trains leave for city centre with fresh coffee near platform open until late weekend tickets from today only", " "),
+        LATIN_WORDS = string.split("café crème brûlée smørrebrød naïve garçon señor für grün größe dès à", " "),
+        EMOJI = string.split("🎉 🚆 ☕ 🎬 🍕 👍🏽", " "),
+        TAGS = string.split("24h indoor outdoor transit premium food night tourist corner roadside", " ")
+    )
+
+LEARN IT WELL JOINED(A: [string], B: [string]) [string]
+    LIQUID METAL BOTH = A
+    REPEAT WORD in B
+        BOTH = list.append(BOTH, WORD)
+    TAKE IT BACK BOTH
+
+LEARN IT WELL MAKE_TEXT(WORDS: VOCABULARY, SEED: int) string
+    LIQUID METAL STATE = LIB.SEEDED(SEED)
+    LIQUID METAL MADE: [string] = []
+    REPEAT list.length(MADE) < LINES
+        STAY HERE LINE, NEXT = MAKE_LINE(WORDS, list.length(MADE), STATE)
+        MADE = list.append(MADE, LINE)
+        STATE = NEXT
+    TAKE IT BACK string.join(MADE, "\n")
+
+LEARN IT WELL MAKE_LINE(WORDS: VOCABULARY, N: int, SEED: int) (string, int)
+    LIQUID METAL STATE = LIB.DRAW(SEED)
+    STAY HERE CODE = "SCR-{N * 7 + LIB.BELOW(STATE, 7)}"
+    STATE = LIB.DRAW(STATE)
+    STAY HERE NAME, AFTER_NAME = PICK_MANY(WORDS.NAME_WORDS, 2 + LIB.BELOW(STATE, 4), " ", STATE)
+    STAY HERE REGION_DRAW = LIB.DRAW(LIB.DRAW(AFTER_NAME))
+    STAY HERE PLACE = "{PICK(WORDS.CITIES, LIB.DRAW(AFTER_NAME))}, {PICK(WORDS.REGIONS, REGION_DRAW)}"
+    STAY HERE MESSAGE, AFTER_MESSAGE = MAKE_MESSAGE(WORDS, REGION_DRAW)
+    STATE = LIB.DRAW(AFTER_MESSAGE)
+    STAY HERE TAGS, AFTER_TAGS = PICK_MANY(WORDS.TAGS, LIB.BELOW(STATE, 6), ", ", STATE)
+    STATE = AFTER_TAGS
+    STAY HERE SPACES = ["", " ", "  "]
+    LIQUID METAL FIELDS: [string] = []
+    REPEAT FIELD in [CODE, NAME, PLACE, MESSAGE, TAGS]
+        STAY HERE BEFORE = LIB.DRAW(STATE)
+        STATE = LIB.DRAW(BEFORE)
+        FIELDS = list.append(FIELDS, "{PICK(SPACES, BEFORE)}{FIELD}{PICK(SPACES, STATE)}")
+    TAKE IT BACK string.join(FIELDS, ";"), STATE
+
+LEARN IT WELL MAKE_MESSAGE(WORDS: VOCABULARY, SEED: int) (string, int)
+    LIQUID METAL STATE = LIB.DRAW(SEED)
+    LIQUID METAL LEFT = 10 + LIB.BELOW(STATE, 12)
+    LIQUID METAL PARTS: [string] = []
+    REPEAT LEFT > 0
+        STAY HERE KIND = LIB.DRAW(STATE)
+        STAY HERE WORD = LIB.DRAW(KIND)
+        STATE = LIB.DRAW(WORD)
+        PARTS = list.append(PARTS, PICK(WORDS_OF_KIND(WORDS, LIB.BELOW(KIND, 12)), WORD))
+        WHAT IF THIS IS A DREAM LIB.BELOW(STATE, 6) == 0
+            PARTS = list.append(PARTS, "  ")
+        I GUESS NOT
+            PARTS = list.append(PARTS, " ")
+        LEFT -= 1
+    TAKE IT BACK string.trim(string.join(PARTS, "")), STATE
+
+LEARN IT WELL WORDS_OF_KIND(WORDS: VOCABULARY, KIND: int) [string]
+    WHAT IF THIS IS A DREAM KIND == 0
+        TAKE IT BACK WORDS.EMOJI
+    WHAT IF THIS IS A DREAM KIND <= 3
+        TAKE IT BACK WORDS.LATIN_WORDS
+    TAKE IT BACK WORDS.ASCII_WORDS
+
+LEARN IT WELL PICK(WORDS: [string], DRAWN: int) string
+    TAKE IT BACK WORDS[LIB.BELOW(DRAWN, list.length(WORDS))]
+
+LEARN IT WELL PICK_MANY(WORDS: [string], COUNT: int, SEPARATOR: string, SEED: int) (string, int)
+    LIQUID METAL STATE = SEED
+    LIQUID METAL PICKED: [string] = []
+    REPEAT list.length(PICKED) < COUNT
+        STATE = LIB.DRAW(STATE)
+        PICKED = list.append(PICKED, PICK(WORDS, STATE))
+    TAKE IT BACK string.join(PICKED, SEPARATOR), STATE
+
+LEARN IT WELL MAKE_TABLES() TABLES
+    LIQUID METAL UPPER: [string] = []
+    LIQUID METAL LOWER: [string] = []
+    REPEAT list.length(UPPER) < 128
+        STAY HERE CHARACTER = CHARACTERS.FROM_POINT(list.length(UPPER))
+        UPPER = list.append(UPPER, CHARACTERS.ASCII_UPPER(CHARACTER))
+        LOWER = list.append(LOWER, CHARACTERS.ASCII_LOWER(CHARACTER))
+    TAKE IT BACK TABLES(UPPER = UPPER, LOWER = LOWER, ZEROS = PADDINGS("0", CODE_WIDTH), SPACES = PADDINGS(" ", NAME_WIDTH))
+
+LEARN IT WELL PADDINGS(CHARACTER: string, LONGEST: int) [string]
+    LIQUID METAL MADE = [""]
+    REPEAT list.length(MADE) <= LONGEST
+        MADE = list.append(MADE, "{MADE[list.length(MADE) - 1]}{CHARACTER}")
+    TAKE IT BACK MADE
+
+LEARN IT WELL ITERATION(TEXTS: [string], MESSAGE_WORDS: [string], REPLACEMENTS: [string], TABLE: TABLES, I: int) int
+    STAY HERE TEXT_DRAW = LIB.DRAW(LIB.SEEDED(I))
+    STAY HERE WORD_DRAW = LIB.DRAW(TEXT_DRAW)
+    STAY HERE REPLACEMENT_DRAW = LIB.DRAW(WORD_DRAW)
+    STAY HERE TEXT = PICK(TEXTS, TEXT_DRAW)
+    STAY HERE WORD = PICK(MESSAGE_WORDS, WORD_DRAW)
+    STAY HERE CHANGE = EDIT(
+        WORD = WORD,
+        REPLACEMENT = PICK(REPLACEMENTS, REPLACEMENT_DRAW),
+        LIMIT = 30 + LIB.BELOW(LIB.DRAW(REPLACEMENT_DRAW), 60)
+    )
+    STAY HERE OUTPUT, MESSAGES_WITH_WORD = TIDY(TEXT, CHANGE, TABLE)
+
+    STAY HERE OCCURRENCES = list.length(string.split(TEXT, WORD)) - 1
+    STAY HERE HASH = LIB.ADD(LIB.ADD(LIB.START(), OCCURRENCES), MESSAGES_WITH_WORD)
+    STAY HERE ENCODED = bytes.encode(OUTPUT)
+    WHAT IF THIS IS A DREAM I % 8 == 7
+        TAKE IT BACK LIB.ADD_BYTES(HASH, ENCODED)
+    TAKE IT BACK LIB.ADD(HASH, bytes.length(ENCODED))
+
+# The tidy text, and how many messages contain the word.
+LEARN IT WELL TIDY(TEXT: string, CHANGE: EDIT, TABLE: TABLES) (string, int)
+    LIQUID METAL MESSAGES_WITH_WORD = 0
+    LIQUID METAL ROWS: [ROW] = []
+    LIQUID METAL KEYS: [string] = []
+    REPEAT LINE in string.split(TEXT, "\n")
+        STAY HERE FIELDS = SPLIT_TRIMMED(LINE, ";")
+        STAY HERE NUMBER = string.cut(FIELDS[0], "SCR-")[1]
+        STAY HERE CODE = "{PADDING(TABLE.ZEROS, NUMBER)}{NUMBER}"
+        STAY HERE NAME = TITLE_CASE(FIELDS[1], TABLE)
+        STAY HERE PLACE = string.cut(FIELDS[2], ",")
+        STAY HERE REGION = string.trim(PLACE[1])
+        STAY HERE FOUND = string.search(FIELDS[3], CHANGE.WORD)
+        WHAT IF THIS IS A DREAM FOUND != NO CHANCE
+            MESSAGES_WITH_WORD += 1
+        STAY HERE MESSAGE = TIDY_MESSAGE(FIELDS[3], CHANGE)
+        STAY HERE TAGS = string.join(SPLIT_TRIMMED(FIELDS[4], ","), "|")
+        ROWS = list.append(ROWS, ROW(CITY = PLACE[0], REGION = REGION, TEXT = "{CODE};{NAME}{PADDING(TABLE.SPACES, NAME)};{MESSAGE};{TAGS}"))
+        # A tab sorts before every letter, so this has the order of the three fields.
+        KEYS = list.append(KEYS, "{PLACE[0]}\t{REGION}\t{CODE}")
+
+    LIQUID METAL OUTPUT: [string] = []
+    LIQUID METAL CITY = ""
+    LIQUID METAL REGION = ""
+    REPEAT PLACE in LIB.SORTED_PLACES(KEYS)
+        STAY HERE NEXT = ROWS[PLACE]
+        WHAT IF THIS IS A DREAM NEXT.CITY != CITY || NEXT.REGION != REGION
+            CITY = NEXT.CITY
+            REGION = NEXT.REGION
+            OUTPUT = list.append(OUTPUT, "# {REGION}/{CITY}")
+        OUTPUT = list.append(OUTPUT, NEXT.TEXT)
+    TAKE IT BACK string.join(OUTPUT, "\n"), MESSAGES_WITH_WORD
+
+LEARN IT WELL SPLIT_TRIMMED(TEXT: string, SEPARATOR: string) [string]
+    LIQUID METAL FIELDS: [string] = []
+    REPEAT FIELD in string.split(TEXT, SEPARATOR)
+        FIELDS = list.append(FIELDS, string.trim(FIELD))
+    TAKE IT BACK FIELDS
+
+# What TEXT lacks to the length of the longest padding.
+LEARN IT WELL PADDING(PADDINGS_BY_LENGTH: [string], TEXT: string) string
+    STAY HERE MISSING = list.length(PADDINGS_BY_LENGTH) - 1 - string.length(TEXT)
+    WHAT IF THIS IS A DREAM MISSING <= 0
+        TAKE IT BACK ""
+    TAKE IT BACK PADDINGS_BY_LENGTH[MISSING]
+
+# Only ASCII letters change.
+LEARN IT WELL TITLE_CASE(TEXT: string, TABLE: TABLES) string
+    STAY HERE UPPER = TABLE.UPPER
+    STAY HERE LOWER = TABLE.LOWER
+    LIQUID METAL PARTS: [string] = []
+    LIQUID METAL STARTS_WORD = AFFIRMATIVE
+    REPEAT POINT in string.codePoints(TEXT)
+        WHAT IF THIS IS A DREAM POINT > 127
+            PARTS = list.append(PARTS, CHARACTERS.FROM_POINT(POINT))
+        I GUESS NOT
+            WHAT IF THIS IS A DREAM STARTS_WORD
+                PARTS = list.append(PARTS, UPPER[POINT])
+            I GUESS NOT
+                PARTS = list.append(PARTS, LOWER[POINT])
+        STARTS_WORD = POINT == 32
+    TAKE IT BACK string.join(PARTS, "")
+
+LEARN IT WELL TIDY_MESSAGE(MESSAGE: string, CHANGE: EDIT) string
+    STAY HERE WORDS = string.fields(string.replace(MESSAGE, CHANGE.WORD, CHANGE.REPLACEMENT))
+    LIQUID METAL BACKWARDS: [string] = []
+    LIQUID METAL LEFT = list.length(WORDS)
+    REPEAT LEFT > 0
+        LEFT -= 1
+        BACKWARDS = list.append(BACKWARDS, WORDS[LEFT])
+    TAKE IT BACK TRUNCATED(string.join(BACKWARDS, " "), CHANGE.LIMIT)
+
+LEARN IT WELL TRUNCATED(TEXT: string, LIMIT: int) string
+    STAY HERE ENCODED = bytes.encode(TEXT)
+    LIQUID METAL CHARACTERS_SEEN = 0
+    LIQUID METAL AT = 0
+    REPEAT AT < bytes.length(ENCODED)
+        # In UTF-8 every character has one byte that doesn't start with the bits 10.
+        WHAT IF THIS IS A DREAM int.bitAnd(bytes.at(ENCODED, AT), 192) != 128
+            CHARACTERS_SEEN += 1
+            WHAT IF THIS IS A DREAM CHARACTERS_SEEN > LIMIT
+                STAY HERE KEPT = string.decode(bytes.slice(ENCODED, 0, AT))
+                WHAT IF THIS IS A DREAM KEPT == NO CHANCE
+                    trap("a cut between two characters")
+                TAKE IT BACK "{KEPT}…"
+        AT += 1
+    TAKE IT BACK TEXT

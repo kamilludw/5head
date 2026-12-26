@@ -11,6 +11,9 @@ How the heat of the screens spreads through a wall: diffusion on a grid of doubl
   - TypeScript keeps 4 workers for the whole run; grids, conductivity and sums are in shared memory. They wait at a barrier of their own, made with `Atomics.wait` and `Atomics.notify`; the main thread only sends the plates and gets an answer when the sums are done. Starting the workers is part of setup.
   - Go starts 4 goroutines per phase and waits for them with a `sync.WaitGroup`.
   - Rust starts 4 scoped threads per phase, because safe Rust lends each thread its rows of the grid (`chunks_mut`) for one phase only, and they are other rows of other grids in the next. So Rust pays for 168 thread starts per iteration.
+  - OCaml keeps a `domainslib` pool of 4 domains for the whole run, the main one included, and gives it the four blocks of each phase.
+  - C# runs each phase with `Parallel.For` over the four blocks, in which the main thread takes part. Java keeps a pool of 4 threads for the whole run and gives it 4 tasks per phase.
+  - Arnie starts 4 threads per phase with `task.workers`, which calls a function per item and hands thread `t` every fourth item from `t` on, not a block. All threads read the same grid, but a call can only return scalars: a call works on 16 cells of a row and returns them by value, and the main thread joins the strips to the next grid. For the sums an item is a row.
 - Hash, on the main thread: the exact sum of every row, then the exact temperature of every 101st cell, from cell 0.
 
 ## Bun's own library

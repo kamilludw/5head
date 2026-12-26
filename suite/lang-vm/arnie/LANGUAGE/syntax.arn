@@ -1,0 +1,93 @@
+JUDGMENT DAY IS INEVITABLE PUSH = 0
+
+JUDGMENT DAY IS INEVITABLE GET = 1
+
+JUDGMENT DAY IS INEVITABLE SET = 2
+
+JUDGMENT DAY IS INEVITABLE LOAD = 3
+
+JUDGMENT DAY IS INEVITABLE STORE = 4
+
+JUDGMENT DAY IS INEVITABLE ADD = 5
+
+JUDGMENT DAY IS INEVITABLE SUB = 6
+
+JUDGMENT DAY IS INEVITABLE MUL = 7
+
+JUDGMENT DAY IS INEVITABLE XOR = 12
+
+JUDGMENT DAY IS INEVITABLE LESS = 15
+
+JUDGMENT DAY IS INEVITABLE EQUAL = 16
+
+JUDGMENT DAY IS INEVITABLE NOT = 17
+
+JUDGMENT DAY IS INEVITABLE JUMP = 18
+
+JUDGMENT DAY IS INEVITABLE JUMP_IF_ZERO = 19
+
+JUDGMENT DAY IS INEVITABLE CALL = 20
+
+JUDGMENT DAY IS INEVITABLE ENTER = 21
+
+JUDGMENT DAY IS INEVITABLE RETURN = 22
+
+## The instructions as the machine tells them apart.
+TURN IT ON WHAT THE HELL ARE YOU OPCODE
+    PUSH
+    GET
+    SET
+    LOAD
+    STORE
+    ADD
+    SUB
+    MUL
+    DIV
+    REM
+    AND
+    OR
+    XOR
+    SHL
+    SHR
+    LESS
+    EQUAL
+    NOT
+    JUMP
+    JUMP_IF_ZERO
+    CALL
+    ENTER
+    RETURN
+
+## In the order of their numbers in the bytecode.
+TURN IT ON LEARN IT WELL ALL_OPCODES() [OPCODE]
+    TAKE IT BACK [OPCODE.PUSH, OPCODE.GET, OPCODE.SET, OPCODE.LOAD, OPCODE.STORE, OPCODE.ADD, OPCODE.SUB, OPCODE.MUL, OPCODE.DIV, OPCODE.REM, OPCODE.AND, OPCODE.OR, OPCODE.XOR, OPCODE.SHL, OPCODE.SHR, OPCODE.LESS, OPCODE.EQUAL, OPCODE.NOT, OPCODE.JUMP, OPCODE.JUMP_IF_ZERO, OPCODE.CALL, OPCODE.ENTER, OPCODE.RETURN]
+
+## Types can't contain themselves, so a syntax tree is the list of its nodes, each followed by its parts.
+TURN IT ON WHAT THE HELL ARE YOU NODE
+    NUMBER(int)
+    VARIABLE(string)
+    # The index follows.
+    LOAD
+    NOT
+    # The function and the number of arguments, which follow.
+    CALL(string, int)
+    # The instruction, from ADD to EQUAL. The left and the right side follow.
+    BINARY(int)
+    # The value follows.
+    SET(string)
+    # The index and the value follow.
+    STORE
+    # The condition and two blocks follow.
+    IF
+    # The condition and a block follow.
+    WHILE
+    RETURN
+    # So many statements follow. A block is a statement as well.
+    BLOCK(int)
+
+## A program is a list of these and starts with the first.
+TURN IT ON WHAT'S IN THIS FUNCTION_NODE
+    NAME: string
+    PARAMETERS: [string]
+    # A block.
+    BODY: [NODE]

@@ -1,0 +1,193 @@
+I HAVE DETAILED FILES LIB
+
+JUDGMENT DAY IS INEVITABLE DEVICE_COUNT = 2000
+
+JUDGMENT DAY IS INEVITABLE CAMPAIGN_COUNT = 60
+
+JUDGMENT DAY IS INEVITABLE REQUEST_COUNT = 100000
+
+JUDGMENT DAY IS INEVITABLE HOUR = 3600
+
+JUDGMENT DAY IS INEVITABLE DAY = 86400
+
+JUDGMENT DAY IS INEVITABLE SWEEP_SECONDS = 7200
+
+JUDGMENT DAY IS INEVITABLE NOBODY = 4294967295
+
+WHAT'S IN THIS CAMPAIGN
+    KEY: string
+    PER_HOUR: int
+    PER_DAY: int
+
+# When one campaign was shown to one device, oldest first. The servings before FIRST have left the day.
+WHAT'S IN THIS HISTORY
+    TIMES: [int]
+    FIRST: int
+
+# From device to campaign to history. A map inside a map would be copied with every change, so each map has places in
+# the next list.
+WHAT'S IN THIS CAPS
+    DEVICES: {string: int}
+    CAMPAIGNS: [{string: int}]
+    HISTORIES: [HISTORY]
+
+IT'S SHOWTIME
+    STAY HERE DEVICES = DRAW_DEVICES()
+    LIB.RUN((I: int) int => ITERATION(DEVICES, I))
+
+LEARN IT WELL DRAW_DEVICES() [string]
+    LIQUID METAL DEVICES: [string] = []
+    LIQUID METAL STATE = LIB.SEEDED(31)
+    REPEAT list.length(DEVICES) < DEVICE_COUNT
+        STAY HERE HIGH = LIB.DRAW(STATE)
+        STATE = LIB.DRAW(HIGH)
+        DEVICES = list.append(DEVICES, "{EIGHT_DIGITS(HIGH)}{EIGHT_DIGITS(STATE)}")
+    TAKE IT BACK DEVICES
+
+LEARN IT WELL EIGHT_DIGITS(N: int) string
+    STAY HERE DIGITS = string.fromIntBase(4294967296 + N, 16)
+    WHAT IF THIS IS A DREAM DIGITS == NO CHANCE
+        trap("base 16 exists")
+    TAKE IT BACK string.cut(DIGITS, "1")[1]
+
+LEARN IT WELL DRAW_CAMPAIGNS(SEED: int) ([CAMPAIGN], int)
+    LIQUID METAL CAMPAIGNS: [CAMPAIGN] = []
+    LIQUID METAL STATE = SEED
+    REPEAT list.length(CAMPAIGNS) < CAMPAIGN_COUNT
+        STATE = LIB.DRAW(STATE)
+        STAY HERE PER_HOUR = 1 + LIB.BELOW(STATE, 3)
+        STATE = LIB.DRAW(STATE)
+        CAMPAIGNS = list.append(CAMPAIGNS, CAMPAIGN(
+                KEY = string.fromInt(list.length(CAMPAIGNS)),
+                PER_HOUR = PER_HOUR,
+                PER_DAY = PER_HOUR + LIB.BELOW(STATE, 6)
+        ))
+    TAKE IT BACK CAMPAIGNS, STATE
+
+# An index below N; low ones are more likely.
+LEARN IT WELL SKEWED(STATE: int, N: int) int
+    STAY HERE U = LIB.FRACTION(STATE)
+    TAKE IT BACK LIB.WHOLE(U * U * float.fromInt(N))
+
+LEARN IT WELL ITERATION(DEVICES: [string], I: int) int
+    STAY HERE CAMPAIGNS, DRAWN = DRAW_CAMPAIGNS(LIB.SEEDED(I))
+    LIQUID METAL STATE: int = DRAWN
+    LIQUID METAL HASH = LIB.START()
+
+    LIQUID METAL DEVICE_PLACES: {string: int} = {}
+    LIQUID METAL CAMPAIGN_PLACES: [{string: int}] = []
+    LIQUID METAL HISTORIES: [HISTORY] = []
+    LIQUID METAL SERVED: [int] = ZEROS(CAMPAIGN_COUNT)
+    LIQUID METAL REFUSED_BY_HOUR: [int] = ZEROS(CAMPAIGN_COUNT)
+    LIQUID METAL REFUSED_BY_DAY: [int] = ZEROS(CAMPAIGN_COUNT)
+
+    LIQUID METAL NOW = 0
+    LIQUID METAL NEXT_SWEEP = SWEEP_SECONDS
+    LIQUID METAL REQUEST = 0
+    REPEAT REQUEST < REQUEST_COUNT
+        REQUEST += 1
+        STATE = LIB.DRAW(STATE)
+        NOW += LIB.BELOW(STATE, 5)
+        STATE = LIB.DRAW(STATE)
+        STAY HERE DEVICE = DEVICES[SKEWED(STATE, DEVICE_COUNT)]
+        STATE = LIB.DRAW(STATE)
+        STAY HERE CANDIDATE_COUNT = 2 + LIB.BELOW(STATE, 5)
+        LIQUID METAL CANDIDATES: [int] = []
+        REPEAT list.length(CANDIDATES) < CANDIDATE_COUNT
+            STATE = LIB.DRAW(STATE)
+            CANDIDATES = list.append(CANDIDATES, SKEWED(STATE, CAMPAIGN_COUNT))
+
+        WHAT IF THIS IS A DREAM NOW >= NEXT_SWEEP
+            STAY HERE KEPT, DROPPED = SWEEP(CAPS(DEVICES = DEVICE_PLACES, CAMPAIGNS = CAMPAIGN_PLACES, HISTORIES = HISTORIES), NOW)
+            HASH = LIB.ADD(HASH, DROPPED)
+            HASH = LIB.ADD(HASH, map.length(KEPT.DEVICES))
+            HASH = LIB.ADD(HASH, list.length(KEPT.HISTORIES))
+            DEVICE_PLACES = KEPT.DEVICES
+            CAMPAIGN_PLACES = KEPT.CAMPAIGNS
+            HISTORIES = KEPT.HISTORIES
+            NEXT_SWEEP += SWEEP_SECONDS
+
+        LIQUID METAL ANSWER = NOBODY
+        REPEAT ID in CANDIDATES
+            STAY HERE WANTED = CAMPAIGNS[ID]
+            STAY HERE FOUND = FIND_HISTORY(DEVICE_PLACES, CAMPAIGN_PLACES, DEVICE, WANTED.KEY)
+            WHAT IF THIS IS A DREAM FOUND != NO CHANCE
+                STAY HERE FIRST = FIRST_AFTER(HISTORIES[FOUND], NOW - DAY)
+                HISTORIES = list.put(HISTORIES, FOUND, HISTORY(TIMES = HISTORIES[FOUND].TIMES, FIRST = FIRST))
+                WHAT IF THIS IS A DREAM list.length(HISTORIES[FOUND].TIMES) - FIRST >= WANTED.PER_DAY
+                    REFUSED_BY_DAY = list.put(REFUSED_BY_DAY, ID, REFUSED_BY_DAY[ID] + 1)
+                    GO ON
+                WHAT IF THIS IS A DREAM COUNT_AFTER(HISTORIES[FOUND], NOW - HOUR) >= WANTED.PER_HOUR
+                    REFUSED_BY_HOUR = list.put(REFUSED_BY_HOUR, ID, REFUSED_BY_HOUR[ID] + 1)
+                    GO ON
+            ANSWER = ID
+            SERVED = list.put(SERVED, ID, SERVED[ID] + 1)
+            WHAT IF THIS IS A DREAM FOUND != NO CHANCE
+                HISTORIES = list.put(HISTORIES, FOUND, HISTORY(
+                        TIMES = list.append(HISTORIES[FOUND].TIMES, NOW),
+                        FIRST = HISTORIES[FOUND].FIRST
+                ))
+                ABORT MISSION
+            WHAT IF THIS IS A DREAM DEVICE_PLACES[DEVICE] == NO CHANCE
+                DEVICE_PLACES = map.put(DEVICE_PLACES, DEVICE, list.length(CAMPAIGN_PLACES))
+                CAMPAIGN_PLACES = list.append(CAMPAIGN_PLACES, {})
+            STAY HERE PLACE = DEVICE_PLACES[DEVICE]
+            WHAT IF THIS IS A DREAM PLACE != NO CHANCE
+                CAMPAIGN_PLACES = list.put(CAMPAIGN_PLACES, PLACE, map.put(CAMPAIGN_PLACES[PLACE], WANTED.KEY, list.length(HISTORIES)))
+                HISTORIES = list.append(HISTORIES, HISTORY(TIMES = [NOW], FIRST = 0))
+            ABORT MISSION
+        HASH = LIB.ADD(HASH, ANSWER)
+
+    REPEAT ID, COUNT in SERVED
+        HASH = LIB.ADD(HASH, COUNT)
+        HASH = LIB.ADD(HASH, REFUSED_BY_HOUR[ID])
+        HASH = LIB.ADD(HASH, REFUSED_BY_DAY[ID])
+    TAKE IT BACK HASH
+
+LEARN IT WELL ZEROS(COUNT: int) [int]
+    LIQUID METAL NUMBERS: [int] = []
+    REPEAT list.length(NUMBERS) < COUNT
+        NUMBERS = list.append(NUMBERS, 0)
+    TAKE IT BACK NUMBERS
+
+LEARN IT WELL FIND_HISTORY(DEVICES: {string: int}, CAMPAIGNS: [{string: int}], DEVICE: string, KEY: string) int?
+    STAY HERE PLACE = DEVICES[DEVICE]
+    WHAT IF THIS IS A DREAM PLACE == NO CHANCE
+        TAKE IT BACK NO CHANCE
+    TAKE IT BACK CAMPAIGNS[PLACE][KEY]
+
+# The index of the first serving after TIME.
+LEARN IT WELL FIRST_AFTER(PAST: HISTORY, TIME: int) int
+    LIQUID METAL FIRST = PAST.FIRST
+    REPEAT FIRST < list.length(PAST.TIMES) && PAST.TIMES[FIRST] <= TIME
+        FIRST += 1
+    TAKE IT BACK FIRST
+
+# How many servings are after TIME, counted from the latest.
+LEARN IT WELL COUNT_AFTER(PAST: HISTORY, TIME: int) int
+    LIQUID METAL AT = list.length(PAST.TIMES)
+    REPEAT AT > PAST.FIRST && PAST.TIMES[AT - 1] > TIME
+        AT -= 1
+    TAKE IT BACK list.length(PAST.TIMES) - AT
+
+# Leaves out what is older than a day, and says how many servings that were.
+LEARN IT WELL SWEEP(OLD: CAPS, NOW: int) (CAPS, int)
+    LIQUID METAL DEVICES: {string: int} = {}
+    LIQUID METAL CAMPAIGNS: [{string: int}] = []
+    LIQUID METAL HISTORIES: [HISTORY] = []
+    LIQUID METAL DROPPED = 0
+    REPEAT DEVICE, PLACE in OLD.DEVICES
+        LIQUID METAL KEPT: {string: int} = {}
+        REPEAT KEY, HISTORY_PLACE in OLD.CAMPAIGNS[PLACE]
+            STAY HERE PAST = OLD.HISTORIES[HISTORY_PLACE]
+            STAY HERE FIRST = FIRST_AFTER(PAST, NOW - DAY)
+            DROPPED += FIRST - PAST.FIRST
+            WHAT IF THIS IS A DREAM FIRST == list.length(PAST.TIMES)
+                GO ON
+            KEPT = map.put(KEPT, KEY, list.length(HISTORIES))
+            HISTORIES = list.append(HISTORIES, HISTORY(TIMES = PAST.TIMES[FIRST..list.length(PAST.TIMES)], FIRST = 0))
+        WHAT IF THIS IS A DREAM map.length(KEPT) == 0
+            GO ON
+        DEVICES = map.put(DEVICES, DEVICE, list.length(CAMPAIGNS))
+        CAMPAIGNS = list.append(CAMPAIGNS, KEPT)
+    TAKE IT BACK CAPS(DEVICES = DEVICES, CAMPAIGNS = CAMPAIGNS, HISTORIES = HISTORIES), DROPPED

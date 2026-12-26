@@ -1,0 +1,82 @@
+## A list is the values from the first number up to the second, an object the one with that number.
+TURN IT ON WHAT THE HELL ARE YOU VALUE
+    TEXT(string)
+    INT(int)
+    BOOL(bool)
+    LIST(int, int)
+    OBJECT(int)
+
+## Nested lists and maps. An object has the places of its members.
+TURN IT ON WHAT'S IN THIS DATA
+    VALUES: [VALUE]
+    OBJECTS: [{string: int}]
+
+## A value, with the data that it is part of.
+TURN IT ON WHAT'S IN THIS SCOPE
+    DATA: DATA
+    VALUE: VALUE
+
+## No data yet.
+TURN IT ON LEARN IT WELL EMPTY() DATA
+    TAKE IT BACK DATA(VALUES = [], OBJECTS = [])
+
+## Adds a list, whose items must be part of the data already.
+TURN IT ON LEARN IT WELL WITH_LIST(D: DATA, ITEMS: [VALUE]) (DATA, VALUE)
+    STAY HERE START = list.length(D.VALUES)
+    LIQUID METAL VALUES = D.VALUES
+    REPEAT ITEM in ITEMS
+        VALUES = list.append(VALUES, ITEM)
+    TAKE IT BACK DATA(VALUES = VALUES, OBJECTS = D.OBJECTS), VALUE.LIST(START, list.length(VALUES))
+
+## Adds an object, whose members must be part of the data already. There is a name for each member.
+TURN IT ON LEARN IT WELL WITH_OBJECT(D: DATA, NAMES: [string], MEMBERS: [VALUE]) (DATA, VALUE)
+    LIQUID METAL VALUES = D.VALUES
+    LIQUID METAL PLACES: {string: int} = {}
+    REPEAT N, MEMBER in MEMBERS
+        PLACES = map.put(PLACES, NAMES[N], list.length(VALUES))
+        VALUES = list.append(VALUES, MEMBER)
+    TAKE IT BACK DATA(VALUES = VALUES, OBJECTS = list.append(D.OBJECTS, PLACES)), VALUE.OBJECT(list.length(D.OBJECTS))
+
+LEARN IT WELL MEMBER_OF(S: SCOPE, NAME: string) SCOPE?
+    HOW DO I LOOK S.VALUE
+        TEXT(_)
+            TAKE IT BACK NO CHANCE
+        INT(_)
+            TAKE IT BACK NO CHANCE
+        BOOL(_)
+            TAKE IT BACK NO CHANCE
+        LIST(_, _)
+            TAKE IT BACK NO CHANCE
+        OBJECT(N)
+            STAY HERE PLACE = S.DATA.OBJECTS[N][NAME]
+            WHAT IF THIS IS A DREAM PLACE == NO CHANCE
+                TAKE IT BACK NO CHANCE
+            TAKE IT BACK SCOPE(DATA = S.DATA, VALUE = S.DATA.VALUES[PLACE])
+
+LEARN IT WELL IS_TRUE(V: VALUE) bool
+    HOW DO I LOOK V
+        TEXT(CONTENT)
+            TAKE IT BACK CONTENT != ""
+        INT(N)
+            TAKE IT BACK N != 0
+        BOOL(B)
+            TAKE IT BACK B
+        LIST(START, END)
+            TAKE IT BACK START < END
+        OBJECT(_)
+            TAKE IT BACK AFFIRMATIVE
+
+LEARN IT WELL TEXT_OF(V: VALUE) string
+    HOW DO I LOOK V
+        TEXT(CONTENT)
+            TAKE IT BACK CONTENT
+        INT(N)
+            TAKE IT BACK string.fromInt(N)
+        BOOL(B)
+            WHAT IF THIS IS A DREAM B
+                TAKE IT BACK "true"
+            TAKE IT BACK "false"
+        LIST(_, _)
+            TAKE IT BACK ""
+        OBJECT(_)
+            TAKE IT BACK ""

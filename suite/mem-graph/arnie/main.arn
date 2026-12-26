@@ -1,0 +1,177 @@
+I HAVE DETAILED FILES LIB
+
+JUDGMENT DAY IS INEVITABLE PLACES = 300000
+
+JUDGMENT DAY IS INEVITABLE REWIRES = 40000
+
+JUDGMENT DAY IS INEVITABLE REPLACEMENTS = 4000
+
+JUDGMENT DAY IS INEVITABLE SEARCHES = 60
+
+JUDGMENT DAY IS INEVITABLE SEARCH_LIMIT = 1500
+
+JUDGMENT DAY IS INEVITABLE WALK_STEPS = 50000
+
+# NEIGHBOURS are places in the list of nodes. SEEN_BY is the number of the last search that reached this node.
+WHAT'S IN THIS NODE
+    ID: int
+    SCORE: int
+    NEIGHBOURS: [int]
+    SEEN_BY: int
+
+WHAT'S IN THIS HUB
+    ID: int
+    TOTAL: int
+
+IT'S SHOWTIME
+    RUN_ROUNDS(LIB.ROUNDS())
+
+# A list changes in place only in the function that owns it, so the graph lives here from the setup to the last round.
+DO IT LEARN IT WELL RUN_ROUNDS(COUNT: int) void
+    LIQUID METAL NODES: [NODE] = []
+    LIQUID METAL LINKS = 0
+    LIQUID METAL NEXT_ID = 0
+    LIQUID METAL SEARCH = 0
+    LIQUID METAL STATE = LIB.SEEDED(1)
+    REPEAT NEXT_ID < PLACES
+        STATE = LIB.DRAW(STATE)
+        NODES = list.append(NODES, NODE(ID = NEXT_ID, SCORE = LIB.BELOW(STATE, 1000), NEIGHBOURS = [], SEEN_BY = 0))
+        NEXT_ID += 1
+    LIQUID METAL LINKED = 0
+    REPEAT LINKED < 4 * PLACES
+        STATE = LIB.DRAW(STATE)
+        STAY HERE A = LINKED / 4
+        STAY HERE B = LIB.BELOW(STATE, PLACES)
+        WHAT IF THIS IS A DREAM CAN_LINK(NODES, A, B)
+            NODES = list.put(NODES, A, WITH_NEIGHBOUR(NODES[A], B))
+            NODES = list.put(NODES, B, WITH_NEIGHBOUR(NODES[B], A))
+            LINKS += 1
+        LINKED += 1
+
+    LIQUID METAL CHECKSUM = LIB.START()
+    LIQUID METAL TIMES: [string] = []
+    REPEAT list.length(TIMES) < COUNT
+        STAY HERE STARTED = LIB.NOW()
+        LIQUID METAL HASH = LIB.START()
+        STATE = LIB.SEEDED(list.length(TIMES) + 10)
+
+        LIQUID METAL REWIRED = 0
+        REPEAT REWIRED < REWIRES
+            REWIRED += 1
+            STATE = LIB.DRAW(STATE)
+            STAY HERE A = LIB.BELOW(STATE, PLACES)
+            STAY HERE DEGREE = list.length(NODES[A].NEIGHBOURS)
+            WHAT IF THIS IS A DREAM DEGREE == 0
+                GO ON
+            STATE = LIB.DRAW(STATE)
+            STAY HERE B = NODES[A].NEIGHBOURS[LIB.BELOW(STATE, DEGREE)]
+            STATE = LIB.DRAW(STATE)
+            STAY HERE C = LIB.BELOW(STATE, PLACES)
+            NODES = list.put(NODES, A, WITHOUT_NEIGHBOUR(NODES[A], B))
+            NODES = list.put(NODES, B, WITHOUT_NEIGHBOUR(NODES[B], A))
+            LINKS -= 1
+            WHAT IF THIS IS A DREAM CAN_LINK(NODES, A, C)
+                NODES = list.put(NODES, A, WITH_NEIGHBOUR(NODES[A], C))
+                NODES = list.put(NODES, C, WITH_NEIGHBOUR(NODES[C], A))
+                LINKS += 1
+
+        LIQUID METAL REPLACED = 0
+        REPEAT REPLACED < REPLACEMENTS
+            REPLACED += 1
+            STATE = LIB.DRAW(STATE)
+            STAY HERE A = LIB.BELOW(STATE, PLACES)
+            REPEAT B in NODES[A].NEIGHBOURS
+                NODES = list.put(NODES, B, WITHOUT_NEIGHBOUR(NODES[B], A))
+                LINKS -= 1
+            STATE = LIB.DRAW(STATE)
+            NODES = list.put(NODES, A, NODE(ID = NEXT_ID, SCORE = LIB.BELOW(STATE, 1000), NEIGHBOURS = [], SEEN_BY = 0))
+            NEXT_ID += 1
+            LIQUID METAL TRIED = 0
+            REPEAT TRIED < 8
+                TRIED += 1
+                STATE = LIB.DRAW(STATE)
+                STAY HERE B = LIB.BELOW(STATE, PLACES)
+                WHAT IF THIS IS A DREAM CAN_LINK(NODES, A, B)
+                    NODES = list.put(NODES, A, WITH_NEIGHBOUR(NODES[A], B))
+                    NODES = list.put(NODES, B, WITH_NEIGHBOUR(NODES[B], A))
+                    LINKS += 1
+
+        STAY HERE LAST_SEARCH = SEARCH + SEARCHES
+        REPEAT SEARCH < LAST_SEARCH
+            SEARCH += 1
+            STATE = LIB.DRAW(STATE)
+            STAY HERE START = LIB.BELOW(STATE, PLACES)
+            # Breadth first.
+            NODES = list.put(NODES, START, SEEN(NODES[START], SEARCH))
+            LIQUID METAL FOUND = [START]
+            LIQUID METAL AT = 0
+            REPEAT AT < list.length(FOUND) && list.length(FOUND) < SEARCH_LIMIT
+                REPEAT NEIGHBOUR in NODES[FOUND[AT]].NEIGHBOURS
+                    WHAT IF THIS IS A DREAM NODES[NEIGHBOUR].SEEN_BY == SEARCH
+                        GO ON
+                    NODES = list.put(NODES, NEIGHBOUR, SEEN(NODES[NEIGHBOUR], SEARCH))
+                    FOUND = list.append(FOUND, NEIGHBOUR)
+                    WHAT IF THIS IS A DREAM list.length(FOUND) == SEARCH_LIMIT
+                        ABORT MISSION
+                AT += 1
+            STAY HERE BEST = FIND_HUB(NODES, FOUND)
+            HASH = LIB.ADD(LIB.ADD(HASH, list.length(FOUND)), NODES[FOUND[list.length(FOUND) - 1]].ID)
+            HASH = LIB.ADD(LIB.ADD(HASH, BEST.ID), BEST.TOTAL)
+
+        HASH = LIB.ADD(LIB.ADD(ADD_WALK(HASH, NODES, STATE), LINKS), NEXT_ID)
+        TIMES = list.append(TIMES, string.fromInt(LIB.NOW() - STARTED))
+        CHECKSUM = LIB.ADD(CHECKSUM, HASH)
+    LIB.REPORT(CHECKSUM, TIMES)
+    TAKE IT BACK
+
+LEARN IT WELL CAN_LINK(NODES: [NODE], A: int, B: int) bool
+    WHAT IF THIS IS A DREAM A == B
+        TAKE IT BACK NEGATIVE
+    REPEAT NEIGHBOUR in NODES[A].NEIGHBOURS
+        WHAT IF THIS IS A DREAM NEIGHBOUR == B
+            TAKE IT BACK NEGATIVE
+    TAKE IT BACK AFFIRMATIVE
+
+LEARN IT WELL WITH_NEIGHBOUR(N: NODE, PLACE: int) NODE
+    TAKE IT BACK NODE(ID = N.ID, SCORE = N.SCORE, NEIGHBOURS = list.append(N.NEIGHBOURS, PLACE), SEEN_BY = N.SEEN_BY)
+
+# The last neighbour moves into the gap.
+LEARN IT WELL WITHOUT_NEIGHBOUR(N: NODE, PLACE: int) NODE
+    LIQUID METAL AT = 0
+    REPEAT N.NEIGHBOURS[AT] != PLACE
+        AT += 1
+    STAY HERE LAST = list.length(N.NEIGHBOURS) - 1
+    LIQUID METAL LEFT = N.NEIGHBOURS[0..LAST]
+    WHAT IF THIS IS A DREAM AT < LAST
+        LEFT = list.put(LEFT, AT, N.NEIGHBOURS[LAST])
+    TAKE IT BACK NODE(ID = N.ID, SCORE = N.SCORE, NEIGHBOURS = LEFT, SEEN_BY = N.SEEN_BY)
+
+LEARN IT WELL SEEN(N: NODE, SEARCH: int) NODE
+    TAKE IT BACK NODE(ID = N.ID, SCORE = N.SCORE, NEIGHBOURS = N.NEIGHBOURS, SEEN_BY = SEARCH)
+
+# The node whose neighbours have the highest total score, the one with the lowest id on a tie.
+LEARN IT WELL FIND_HUB(NODES: [NODE], FOUND: [int]) HUB
+    LIQUID METAL BEST = HUB(ID = 0, TOTAL = -1)
+    REPEAT PLACE in FOUND
+        LIQUID METAL TOTAL = 0
+        REPEAT NEIGHBOUR in NODES[PLACE].NEIGHBOURS
+            TOTAL += NODES[NEIGHBOUR].SCORE
+        WHAT IF THIS IS A DREAM TOTAL > BEST.TOTAL || TOTAL == BEST.TOTAL && NODES[PLACE].ID < BEST.ID
+            BEST = HUB(ID = NODES[PLACE].ID, TOTAL = TOTAL)
+    TAKE IT BACK BEST
+
+LEARN IT WELL ADD_WALK(FIRST_HASH: int, NODES: [NODE], SEED: int) int
+    LIQUID METAL HASH = FIRST_HASH
+    LIQUID METAL STATE = LIB.DRAW(SEED)
+    LIQUID METAL PLACE = LIB.BELOW(STATE, PLACES)
+    LIQUID METAL STEP = 0
+    REPEAT STEP < WALK_STEPS
+        STATE = LIB.DRAW(STATE)
+        STAY HERE NEIGHBOURS = NODES[PLACE].NEIGHBOURS
+        WHAT IF THIS IS A DREAM list.length(NEIGHBOURS) == 0
+            PLACE = LIB.BELOW(STATE, PLACES)
+        I GUESS NOT
+            PLACE = NEIGHBOURS[LIB.BELOW(STATE, list.length(NEIGHBOURS))]
+        HASH = LIB.ADD(HASH, NODES[PLACE].ID)
+        STEP += 1
+    TAKE IT BACK HASH

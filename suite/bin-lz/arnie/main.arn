@@ -1,0 +1,203 @@
+I HAVE DETAILED FILES LIB
+
+JUDGMENT DAY IS INEVITABLE LOG_SIZE = 5242880
+
+JUDGMENT DAY IS INEVITABLE BLOCKS = 16
+
+JUDGMENT DAY IS INEVITABLE BLOCK_SIZE = 262144
+
+JUDGMENT DAY IS INEVITABLE TABLE_SIZE = 16384
+
+JUDGMENT DAY IS INEVITABLE MIN_MATCH = 4
+
+JUDGMENT DAY IS INEVITABLE MAX_OFFSET = 65535
+
+# The format wants the end of a block free of matches.
+JUDGMENT DAY IS INEVITABLE LAST_MATCH_START = 12
+
+JUDGMENT DAY IS INEVITABLE LAST_LITERALS = 5
+
+IT'S SHOWTIME
+    STAY HERE LOG = MAKE_LOG()
+    LIB.RUN((I: int) int => ITERATION(LOG, I))
+
+LEARN IT WELL ITERATION(LOG: bytes, I: int) int
+    STAY HERE START = LIB.BELOW(LIB.DRAW(LIB.SEEDED(I)), LOG_SIZE - BLOCKS * BLOCK_SIZE + 1)
+    LIQUID METAL HASH = LIB.START()
+    LIQUID METAL N = 0
+    REPEAT N < BLOCKS
+        STAY HERE BLOCK = bytes.slice(LOG, START + N * BLOCK_SIZE, START + (N + 1) * BLOCK_SIZE)
+        STAY HERE PACKED = COMPRESSED(BLOCK)
+        WHAT IF THIS IS A DREAM DECOMPRESSED(PACKED) != BLOCK
+            trap("block {N} did not survive")
+        WHAT IF THIS IS A DREAM I % 8 == 7
+            HASH = LIB.ADD_BYTES(HASH, PACKED)
+        I GUESS NOT
+            HASH = LIB.ADD(HASH, bytes.length(PACKED))
+        N += 1
+    TAKE IT BACK HASH
+
+# --- Compressing
+
+LEARN IT WELL COMPRESSED(INPUT: bytes) bytes
+    STAY HERE SIZE = bytes.length(INPUT)
+    LIQUID METAL TABLE: [int] = []
+    REPEAT list.length(TABLE) < TABLE_SIZE
+        TABLE = list.append(TABLE, -1)
+    LIQUID METAL OUT: [int] = []
+    LIQUID METAL LITERALS = 0
+    LIQUID METAL AT = 0
+    REPEAT LITERALS < SIZE
+        LIQUID METAL OFFSET = 0
+        REPEAT OFFSET == 0 && AT + LAST_MATCH_START <= SIZE
+            STAY HERE WORD = READ_WORD(INPUT, AT)
+            STAY HERE SLOT = SLOT_OF(WORD)
+            STAY HERE CANDIDATE = TABLE[SLOT]
+            TABLE = list.put(TABLE, SLOT, AT)
+            WHAT IF THIS IS A DREAM CANDIDATE >= 0 && AT - CANDIDATE <= MAX_OFFSET && READ_WORD(INPUT, CANDIDATE) == WORD
+                OFFSET = AT - CANDIDATE
+            I GUESS NOT
+                AT += 1
+
+        # Without another match, the last sequence takes the rest as literals.
+        LIQUID METAL LITERALS_END = SIZE
+        LIQUID METAL EXTRA = 0
+        WHAT IF THIS IS A DREAM OFFSET > 0
+            LITERALS_END = AT
+            EXTRA = MATCH_END(INPUT, AT, OFFSET) - AT - MIN_MATCH
+        STAY HERE COUNT = LITERALS_END - LITERALS
+        OUT = list.append(OUT, SMALLER(COUNT, 15) * 16 + SMALLER(EXTRA, 15))
+        REPEAT VALUE in REST_OF_LENGTH(COUNT)
+            OUT = list.append(OUT, VALUE)
+        REPEAT LITERALS < LITERALS_END
+            OUT = list.append(OUT, bytes.at(INPUT, LITERALS))
+            LITERALS += 1
+        WHAT IF THIS IS A DREAM OFFSET > 0
+            OUT = list.append(OUT, OFFSET % 256)
+            OUT = list.append(OUT, OFFSET / 256)
+            REPEAT VALUE in REST_OF_LENGTH(EXTRA)
+                OUT = list.append(OUT, VALUE)
+            AT += MIN_MATCH + EXTRA
+            LITERALS = AT
+    TAKE IT BACK LIB.FROM_VALUES(OUT)
+
+# The product may exceed an int, so WORD is multiplied in halves.
+LEARN IT WELL SLOT_OF(WORD: int) int
+    STAY HERE HIGH = int.bitAnd(WORD / 65536 * 2654435761, 65535) * 65536
+    TAKE IT BACK int.bitAnd(HIGH + WORD % 65536 * 2654435761, 4294967295) / 262144
+
+LEARN IT WELL READ_WORD(INPUT: bytes, AT: int) int
+    TAKE IT BACK bytes.at(INPUT, AT) + bytes.at(INPUT, AT + 1) * 256 + bytes.at(INPUT, AT + 2) * 65536 + bytes.at(INPUT, AT + 3) * 16777216
+
+LEARN IT WELL MATCH_END(INPUT: bytes, AT: int, OFFSET: int) int
+    STAY HERE LIMIT = bytes.length(INPUT) - LAST_LITERALS
+    LIQUID METAL END = AT + MIN_MATCH
+    REPEAT END < LIMIT && bytes.at(INPUT, END) == bytes.at(INPUT, END - OFFSET)
+        END += 1
+    TAKE IT BACK END
+
+# What follows for a length that does not fit in four bits of the token.
+LEARN IT WELL REST_OF_LENGTH(LENGTH: int) [int]
+    LIQUID METAL VALUES: [int] = []
+    WHAT IF THIS IS A DREAM LENGTH < 15
+        TAKE IT BACK VALUES
+    LIQUID METAL REST = LENGTH - 15
+    REPEAT REST >= 255
+        VALUES = list.append(VALUES, 255)
+        REST -= 255
+    TAKE IT BACK list.append(VALUES, REST)
+
+LEARN IT WELL SMALLER(A: int, B: int) int
+    WHAT IF THIS IS A DREAM A < B
+        TAKE IT BACK A
+    TAKE IT BACK B
+
+# --- Decompressing
+
+LEARN IT WELL DECOMPRESSED(PACKED: bytes) bytes
+    LIQUID METAL OUT: [int] = []
+    LIQUID METAL AT = 0
+    REPEAT
+        STAY HERE TOKEN = bytes.at(PACKED, AT)
+        STAY HERE LITERALS, LITERALS_START = READ_LENGTH(PACKED, AT + 1, TOKEN / 16)
+        AT = LITERALS_START
+        REPEAT AT < LITERALS_START + LITERALS
+            OUT = list.append(OUT, bytes.at(PACKED, AT))
+            AT += 1
+        WHAT IF THIS IS A DREAM AT == bytes.length(PACKED)
+            TAKE IT BACK LIB.FROM_VALUES(OUT)
+        STAY HERE OFFSET = bytes.at(PACKED, AT) + bytes.at(PACKED, AT + 1) * 256
+        STAY HERE EXTRA, NEXT = READ_LENGTH(PACKED, AT + 2, TOKEN % 16)
+        AT = NEXT
+        STAY HERE END = list.length(OUT) + MIN_MATCH + EXTRA
+        REPEAT list.length(OUT) < END
+            OUT = list.append(OUT, OUT[list.length(OUT) - OFFSET])
+
+# A length that starts with four bits of the token, and the place behind it.
+LEARN IT WELL READ_LENGTH(PACKED: bytes, FROM: int, NIBBLE: int) (int, int)
+    WHAT IF THIS IS A DREAM NIBBLE < 15
+        TAKE IT BACK NIBBLE, FROM
+    LIQUID METAL AT = FROM
+    LIQUID METAL LENGTH = NIBBLE
+    REPEAT bytes.at(PACKED, AT) == 255
+        LENGTH += 255
+        AT += 1
+    TAKE IT BACK LENGTH + bytes.at(PACKED, AT), AT + 1
+
+# --- The log
+
+LEARN IT WELL MAKE_LOG() bytes
+    LIQUID METAL PARTS: [string] = []
+    LIQUID METAL SIZE = 0
+    LIQUID METAL TIME = 0
+    LIQUID METAL STATE = LIB.SEEDED(1)
+    REPEAT SIZE < LOG_SIZE
+        STATE = LIB.DRAW(STATE)
+        TIME += LIB.BELOW(STATE, 400)
+        STAY HERE EVENT, NEXT = MAKE_EVENT(STATE)
+        STATE = NEXT
+        STAY HERE LINE = "{TIME_TEXT(TIME)} {EVENT}\n"
+        PARTS = list.append(PARTS, LINE)
+        SIZE += string.length(LINE)
+    TAKE IT BACK bytes.slice(bytes.encode(string.join(PARTS, "")), 0, LOG_SIZE)
+
+LEARN IT WELL TIME_TEXT(MS: int) string
+    STAY HERE SECONDS = MS / 1000
+    STAY HERE HOURS = SECONDS / 3600
+    STAY HERE CLOCK = "{PADDED(HOURS % 24, 100)}:{PADDED(SECONDS / 60 % 60, 100)}:{PADDED(SECONDS % 60, 100)}"
+    TAKE IT BACK "2026-10-{PADDED(5 + HOURS / 24, 100)}T{CLOCK}.{PADDED(MS % 1000, 1000)}Z"
+
+LEARN IT WELL MAKE_EVENT(SEED: int) (string, int)
+    LIQUID METAL STATE = LIB.DRAW(SEED)
+    STAY HERE KIND = LIB.BELOW(STATE, 10)
+    STATE = LIB.DRAW(STATE)
+    STAY HERE SCREEN = "SCR-{PADDED(1 + LIB.BELOW(STATE, 3000), 1000000)}"
+    STATE = LIB.DRAW(STATE)
+    WHAT IF THIS IS A DREAM KIND < 7
+        STAY HERE CAMPAIGN = "cmp-{PADDED(1 + LIB.BELOW(STATE, 80), 1000)}"
+        WHAT IF THIS IS A DREAM KIND == 6
+            TAKE IT BACK "WARN player {SCREEN} skipped {CAMPAIGN}: creative is not in the cache", STATE
+        STATE = LIB.DRAW(STATE)
+        STAY HERE THOUSANDS = LIB.BELOW(STATE, 8)
+        STATE = LIB.DRAW(STATE)
+        STAY HERE SHOWN = 7800 + THOUSANDS * 1000 + LIB.BELOW(STATE, 400)
+        STATE = LIB.DRAW(STATE)
+        TAKE IT BACK "INFO player {SCREEN} played {CAMPAIGN} for {SHOWN} ms, loaded in {20 + LIB.BELOW(STATE, 300)} ms", STATE
+    WHAT IF THIS IS A DREAM KIND == 7
+        STAY HERE LOST = LIB.BELOW(STATE, 90000)
+        STATE = LIB.DRAW(STATE)
+        TAKE IT BACK "ERROR network {SCREEN} lost its connection for {LOST} ms, retry {1 + LIB.BELOW(STATE, 5)}", STATE
+    STAY HERE FILES = 1 + LIB.BELOW(STATE, 40)
+    STAY HERE SIZE = LIB.DRAW(STATE)
+    STAY HERE ETAG = LIB.DRAW(SIZE)
+    TAKE IT BACK "INFO sync {SCREEN} fetched {FILES} files, {SIZE} bytes, etag {HEXADECIMAL(ETAG)}", ETAG
+
+# N with zeros in front, as many digits as LIMIT has zeros.
+LEARN IT WELL PADDED(N: int, LIMIT: int) string
+    TAKE IT BACK string.cut(string.fromInt(LIMIT + N), "1")[1]
+
+LEARN IT WELL HEXADECIMAL(WORD: int) string
+    STAY HERE DIGITS = string.fromIntBase(4294967296 + WORD, 16)
+    WHAT IF THIS IS A DREAM DIGITS == NO CHANCE
+        trap("base 16 exists")
+    TAKE IT BACK string.cut(DIGITS, "1")[1]

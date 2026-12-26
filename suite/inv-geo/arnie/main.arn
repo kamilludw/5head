@@ -1,0 +1,263 @@
+I HAVE DETAILED FILES LIB
+
+JUDGMENT DAY IS INEVITABLE POOL_SIZE = 100000
+
+JUDGMENT DAY IS INEVITABLE SEARCHES = 4000
+
+JUDGMENT DAY IS INEVITABLE ROWS = 600
+
+JUDGMENT DAY IS INEVITABLE COLUMNS = 800
+
+WHAT'S IN THIS VECTOR
+    X: float
+    Y: float
+    Z: float
+
+# Points are in the order of their ids.
+WHAT'S IN THIS POINT
+    POSITION: VECTOR
+    ID: int
+    LAT: float
+    LON: float
+    FLOOR_CENTS: int
+    IMPRESSIONS: int
+
+WHAT'S IN THIS CENTRE
+    POSITION: VECTOR
+    ROW: int
+    COLUMN: int
+    COS_LAT: float
+
+# Cell C holds the points whose places are PLACES[STARTS[C]..STARTS[C + 1]].
+WHAT'S IN THIS GRID
+    STARTS: [int]
+    PLACES: [int]
+
+# Neighbouring places in a grid.
+WHAT'S IN THIS SPAN
+    FROM: int
+    TO: int
+
+WHAT'S IN THIS HIT
+    PLACE: int
+    DISTANCE: float
+
+IT'S SHOWTIME
+    LIQUID METAL MADE: [POINT] = []
+    REPEAT S in LIB.MAKE_POOL(POOL_SIZE, 3)
+        MADE = list.append(MADE, POINT(
+                POSITION = MAKE_VECTOR(S.LAT, S.LON),
+                ID = S.ID,
+                LAT = S.LAT,
+                LON = S.LON,
+                FLOOR_CENTS = S.FLOOR_CENTS,
+                IMPRESSIONS = S.WEEKLY_IMPRESSIONS
+        ))
+    STAY HERE POINTS = MADE
+    LIB.RUN((I: int) int => ITERATION(POINTS, I))
+
+LEARN IT WELL ITERATION(POINTS: [POINT], I: int) int
+    LIQUID METAL HASH = LIB.START()
+    LIQUID METAL STATE = LIB.DRAW(LIB.SEEDED(I))
+    STAY HERE INDEX = MAKE_GRID(POINTS, 800 + LIB.BELOW(STATE, 1200))
+    LIQUID METAL N = 0
+    REPEAT N < SEARCHES
+        STAY HERE FROM, NEXT = DRAW_CENTRE(POINTS, STATE)
+        STATE = LIB.DRAW(NEXT)
+        STAY HERE KM = 0.5 + LIB.FRACTION(STATE) * 4.5
+        STATE = LIB.DRAW(STATE)
+        STAY HERE K = 5 + LIB.BELOW(STATE, 16)
+
+        STAY HERE AROUND = WITHIN(INDEX, POINTS, FROM, KM)
+        LIQUID METAL IMPRESSIONS = 0
+        LIQUID METAL TOTAL_KM = 0.0
+        REPEAT FOUND in AROUND
+            IMPRESSIONS += POINTS[FOUND.PLACE].IMPRESSIONS
+            TOTAL_KM += TO_KM(FOUND.DISTANCE)
+        HASH = LIB.ADD_FLOAT(LIB.ADD(LIB.ADD(HASH, list.length(AROUND)), IMPRESSIONS), TOTAL_KM)
+        REPEAT FOUND in NEAREST(INDEX, POINTS, FROM, K)
+            HASH = LIB.ADD_FLOAT(LIB.ADD(HASH, POINTS[FOUND.PLACE].ID), TO_KM(FOUND.DISTANCE))
+        N += 1
+    TAKE IT BACK HASH
+
+LEARN IT WELL DRAW_CENTRE(POINTS: [POINT], SEED: int) (CENTRE, int)
+    STAY HERE REMOTE = LIB.DRAW(SEED)
+    WHAT IF THIS IS A DREAM LIB.BELOW(REMOTE, 8) == 0
+        STAY HERE NORTH = LIB.DRAW(REMOTE)
+        STAY HERE EAST = LIB.DRAW(NORTH)
+        TAKE IT BACK MAKE_CENTRE(36.0 + LIB.FRACTION(NORTH) * 30.0, -10.0 + LIB.FRACTION(EAST) * 40.0), EAST
+    STAY HERE CHOSEN = LIB.DRAW(REMOTE)
+    STAY HERE NEAR = POINTS[LIB.BELOW(CHOSEN, POOL_SIZE)]
+    STAY HERE NORTH = LIB.DRAW(CHOSEN)
+    STAY HERE EAST = LIB.DRAW(NORTH)
+    STAY HERE LAT = NEAR.LAT + (LIB.FRACTION(NORTH) - 0.5) * 0.1
+    TAKE IT BACK MAKE_CENTRE(LAT, NEAR.LON + (LIB.FRACTION(EAST) - 0.5) * 0.1), EAST
+
+LEARN IT WELL MAKE_CENTRE(LAT: float, LON: float) CENTRE
+    TAKE IT BACK CENTRE(
+        POSITION = MAKE_VECTOR(LAT, LON),
+        ROW = ROW_OF(LAT),
+        COLUMN = COLUMN_OF(LON),
+        COS_LAT = LIB.COS(RADIANS(LAT))
+    )
+
+LEARN IT WELL MAKE_VECTOR(LAT: float, LON: float) VECTOR
+    STAY HERE COS_LAT = LIB.COS(RADIANS(LAT))
+    TAKE IT BACK VECTOR(
+        X = COS_LAT * LIB.COS(RADIANS(LON)),
+        Y = COS_LAT * LIB.SIN(RADIANS(LON)),
+        Z = LIB.SIN(RADIANS(LAT))
+    )
+
+LEARN IT WELL RADIANS(DEGREES: float) float
+    TAKE IT BACK DEGREES * 0.017453292519943295
+
+LEARN IT WELL ROW_OF(LAT: float) int
+    TAKE IT BACK LIB.WHOLE(float.floor((LAT - 36.0) / CELL_DEGREES()))
+
+LEARN IT WELL COLUMN_OF(LON: float) int
+    TAKE IT BACK LIB.WHOLE(float.floor((LON + 10.0) / CELL_DEGREES()))
+
+LEARN IT WELL CELL_DEGREES() float
+    TAKE IT BACK 0.05
+
+LEARN IT WELL EARTH_KM() float
+    TAKE IT BACK 6371.0088
+
+# The squared chord; all distances here are, until they are shown.
+LEARN IT WELL DISTANCE_OF(A: VECTOR, B: VECTOR) float
+    STAY HERE DX = A.X - B.X
+    STAY HERE DY = A.Y - B.Y
+    STAY HERE DZ = A.Z - B.Z
+    TAKE IT BACK DX * DX + DY * DY + DZ * DZ
+
+LEARN IT WELL FROM_KM(KM: float) float
+    STAY HERE CHORD = 2.0 * LIB.SIN(KM / (2.0 * EARTH_KM()))
+    TAKE IT BACK CHORD * CHORD
+
+LEARN IT WELL TO_KM(DISTANCE: float) float
+    STAY HERE CHORD = float.sqrt(DISTANCE)
+    WHAT IF THIS IS A DREAM CHORD == NO CHANCE
+        trap("a square is not negative")
+    STAY HERE HALF = CHORD / 2.0
+    STAY HERE SQUARE = HALF * HALF
+    TAKE IT BACK 2.0 * EARTH_KM() * HALF * (1.0 + SQUARE * (1.0 / 6.0 + SQUARE * (3.0 / 40.0)))
+
+# A counting sort of the points that cost no more than MAX_FLOOR.
+LEARN IT WELL MAKE_GRID(POINTS: [POINT], MAX_FLOOR: int) GRID
+    LIQUID METAL ELIGIBLE: [int] = []
+    LIQUID METAL CELLS: [int] = []
+    REPEAT PLACE, P in POINTS
+        WHAT IF THIS IS A DREAM P.FLOOR_CENTS <= MAX_FLOOR
+            ELIGIBLE = list.append(ELIGIBLE, PLACE)
+            CELLS = list.append(CELLS, ROW_OF(P.LAT) * COLUMNS + COLUMN_OF(P.LON))
+    LIQUID METAL STARTS: [int] = []
+    REPEAT list.length(STARTS) <= ROWS * COLUMNS
+        STARTS = list.append(STARTS, 0)
+    REPEAT CELL in CELLS
+        STARTS = list.put(STARTS, CELL, STARTS[CELL] + 1)
+    # Counts become ends; filling from the back then turns the ends into starts.
+    LIQUID METAL END = 0
+    LIQUID METAL CELL = 0
+    REPEAT CELL < list.length(STARTS)
+        END += STARTS[CELL]
+        STARTS = list.put(STARTS, CELL, END)
+        CELL += 1
+    LIQUID METAL PLACES = ELIGIBLE
+    LIQUID METAL AT = list.length(ELIGIBLE) - 1
+    REPEAT AT >= 0
+        STAY HERE START = STARTS[CELLS[AT]] - 1
+        STARTS = list.put(STARTS, CELLS[AT], START)
+        PLACES = list.put(PLACES, START, ELIGIBLE[AT])
+        AT -= 1
+    TAKE IT BACK GRID(STARTS = STARTS, PLACES = PLACES)
+
+LEARN IT WELL WITHIN(INDEX: GRID, POINTS: [POINT], FROM: CENTRE, KM: float) [HIT]
+    STAY HERE LIMIT = FROM_KM(KM)
+    STAY HERE POSITION = FROM.POSITION
+    LIQUID METAL HITS: [HIT] = []
+    LIQUID METAL RING = 0
+    REPEAT RING < COLUMNS && RING_DISTANCE(FROM, RING) <= LIMIT
+        LIQUID METAL N = 0
+        REPEAT N < SPAN_COUNT(RING)
+            STAY HERE CELLS = SPAN_OF(INDEX.STARTS, FROM, RING, N)
+            LIQUID METAL AT = CELLS.FROM
+            REPEAT AT < CELLS.TO
+                STAY HERE PLACE = INDEX.PLACES[AT]
+                STAY HERE DISTANCE = DISTANCE_OF(POSITION, POINTS[PLACE].POSITION)
+                WHAT IF THIS IS A DREAM DISTANCE <= LIMIT
+                    HITS = list.append(HITS, HIT(PLACE = PLACE, DISTANCE = DISTANCE))
+                AT += 1
+            N += 1
+        RING += 1
+    TAKE IT BACK HITS
+
+# The nearest first.
+LEARN IT WELL NEAREST(INDEX: GRID, POINTS: [POINT], FROM: CENTRE, K: int) [HIT]
+    STAY HERE POSITION = FROM.POSITION
+    LIQUID METAL HITS: [HIT] = []
+    LIQUID METAL RING = 0
+    REPEAT RING < COLUMNS && (list.length(HITS) < K || RING_DISTANCE(FROM, RING) <= HITS[K - 1].DISTANCE)
+        LIQUID METAL N = 0
+        REPEAT N < SPAN_COUNT(RING)
+            STAY HERE CELLS = SPAN_OF(INDEX.STARTS, FROM, RING, N)
+            LIQUID METAL AT = CELLS.FROM
+            REPEAT AT < CELLS.TO
+                STAY HERE PLACE = INDEX.PLACES[AT]
+                STAY HERE FOUND = HIT(PLACE = PLACE, DISTANCE = DISTANCE_OF(POSITION, POINTS[PLACE].POSITION))
+                AT += 1
+                LIQUID METAL RANK = list.length(HITS)
+                WHAT IF THIS IS A DREAM RANK < K
+                    HITS = list.append(HITS, FOUND)
+                I GUESS NOT
+                    RANK -= 1
+                    WHAT IF THIS IS A DREAM !IS_NEARER(FOUND, HITS[RANK])
+                        GO ON
+                REPEAT RANK > 0 && IS_NEARER(FOUND, HITS[RANK - 1])
+                    HITS = list.put(HITS, RANK, HITS[RANK - 1])
+                    RANK -= 1
+                HITS = list.put(HITS, RANK, FOUND)
+            N += 1
+        RING += 1
+    TAKE IT BACK HITS
+
+# By distance, then by id.
+LEARN IT WELL IS_NEARER(A: HIT, B: HIT) bool
+    TAKE IT BACK A.DISTANCE < B.DISTANCE || A.DISTANCE == B.DISTANCE && A.PLACE < B.PLACE
+
+# The least distance of any point in this ring or a later one.
+LEARN IT WELL RING_DISTANCE(FROM: CENTRE, RING: int) float
+    WHAT IF THIS IS A DREAM RING < 2
+        TAKE IT BACK 0.0
+    STAY HERE CHORD = FROM.COS_LAT * LIB.SIN(RADIANS(float.fromInt(RING - 1) * CELL_DEGREES()))
+    TAKE IT BACK CHORD * CHORD
+
+# A ring is its top row, a cell on the left and one on the right of every row between, and its bottom row.
+LEARN IT WELL SPAN_COUNT(RING: int) int
+    WHAT IF THIS IS A DREAM RING == 0
+        TAKE IT BACK 1
+    TAKE IT BACK 4 * RING
+
+LEARN IT WELL SPAN_OF(STARTS: [int], FROM: CENTRE, RING: int, N: int) SPAN
+    STAY HERE TOP = FROM.ROW - RING
+    STAY HERE LEFT = FROM.COLUMN - RING
+    STAY HERE RIGHT = FROM.COLUMN + RING
+    WHAT IF THIS IS A DREAM N == 0
+        TAKE IT BACK CELLS_BETWEEN(STARTS, TOP, LEFT, RIGHT)
+    WHAT IF THIS IS A DREAM N == 4 * RING - 1
+        TAKE IT BACK CELLS_BETWEEN(STARTS, FROM.ROW + RING, LEFT, RIGHT)
+    WHAT IF THIS IS A DREAM N % 2 == 1
+        TAKE IT BACK CELLS_BETWEEN(STARTS, TOP + (N + 1) / 2, LEFT, LEFT)
+    TAKE IT BACK CELLS_BETWEEN(STARTS, TOP + N / 2, RIGHT, RIGHT)
+
+# As far as they are on the grid.
+LEARN IT WELL CELLS_BETWEEN(STARTS: [int], ROW: int, LEFT: int, RIGHT: int) SPAN
+    LIQUID METAL FIRST = LEFT
+    WHAT IF THIS IS A DREAM FIRST < 0
+        FIRST = 0
+    LIQUID METAL LAST = RIGHT
+    WHAT IF THIS IS A DREAM LAST >= COLUMNS
+        LAST = COLUMNS - 1
+    WHAT IF THIS IS A DREAM ROW < 0 || ROW >= ROWS || FIRST > LAST
+        TAKE IT BACK SPAN(FROM = 0, TO = 0)
+    TAKE IT BACK SPAN(FROM = STARTS[ROW * COLUMNS + FIRST], TO = STARTS[ROW * COLUMNS + LAST + 1])

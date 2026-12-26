@@ -1,0 +1,149 @@
+WHAT THE HELL ARE YOU FILTER
+    UPPER
+    MONEY(string)
+    PAD(int)
+    DAY
+    TIME
+    ISO
+
+# What a tag refers to.
+WHAT'S IN THIS EXPRESSION
+    PATH: [string]
+    FILTERS: [FILTER]
+
+WHAT THE HELL ARE YOU NODE
+    TEXT(string)
+    # The place of the expression.
+    OUTPUT(int)
+    # The place of the expression. The body follows, up to the node with the second number.
+    EACH(int, int)
+    # The place of the expression. What to show if it is true follows, up to the first node of the rest; that ends before
+    # the node with the last number.
+    IF(int, int, int)
+
+## A template that has been parsed.
+TURN IT ON WHAT'S IN THIS TEMPLATE
+    NODES: [NODE]
+    EXPRESSIONS: [EXPRESSION]
+
+# What was read up to an else or closing tag, or up to the end of the source, where the tag is empty.
+WHAT'S IN THIS BLOCK
+    NODES: [NODE]
+    EXPRESSIONS: [EXPRESSION]
+    TAG: string
+    REST: string
+
+## Reads a template, or says what is wrong with it.
+TURN IT ON LEARN IT WELL PARSE(SOURCE: string) (TEMPLATE, string?)
+    STAY HERE B, FAULT = PARSE_BLOCK(BLOCK(NODES = [], EXPRESSIONS = [], TAG = "", REST = SOURCE))
+    STAY HERE PARSED = TEMPLATE(NODES = B.NODES, EXPRESSIONS = B.EXPRESSIONS)
+    WHAT IF THIS IS A DREAM FAULT != NO CHANCE
+        TAKE IT BACK PARSED, FAULT
+    WHAT IF THIS IS A DREAM B.TAG != ""
+        TAKE IT BACK PARSED, "unexpected {B.TAG}"
+    TAKE IT BACK PARSED, NO CHANCE
+
+# Goes on where the last block ended.
+LEARN IT WELL PARSE_BLOCK(LAST: BLOCK) (BLOCK, string?)
+    LIQUID METAL B = LAST
+    REPEAT
+        STAY HERE OPENING = string.cut(B.REST, "\{\{")
+        WHAT IF THIS IS A DREAM list.length(OPENING) == 0
+            TAKE IT BACK WITH_TEXT(B, B.REST, ""), NO CHANCE
+        STAY HERE CLOSING = string.cut(OPENING[1], "\}\}")
+        WHAT IF THIS IS A DREAM list.length(CLOSING) == 0
+            TAKE IT BACK B, "unclosed tag before {OPENING[1]}"
+        B = WITH_TEXT(B, OPENING[0], CLOSING[1])
+        STAY HERE TAG = string.trim(CLOSING[0])
+        WHAT IF THIS IS A DREAM TAG == "else" || string.hasPrefix(TAG, "/")
+            TAKE IT BACK BLOCK(NODES = B.NODES, EXPRESSIONS = B.EXPRESSIONS, TAG = TAG, REST = B.REST), NO CHANCE
+        STAY HERE NEXT, FAULT = PARSE_TAG(B, TAG)
+        WHAT IF THIS IS A DREAM FAULT != NO CHANCE
+            TAKE IT BACK B, FAULT
+        B = NEXT
+
+LEARN IT WELL WITH_TEXT(B: BLOCK, CONTENT: string, REST: string) BLOCK
+    LIQUID METAL NODES = B.NODES
+    WHAT IF THIS IS A DREAM CONTENT != ""
+        NODES = list.append(NODES, NODE.TEXT(CONTENT))
+    TAKE IT BACK BLOCK(NODES = NODES, EXPRESSIONS = B.EXPRESSIONS, TAG = "", REST = REST)
+
+LEARN IT WELL PARSE_TAG(B: BLOCK, TAG: string) (BLOCK, string?)
+    STAY HERE PLACE = list.length(B.EXPRESSIONS)
+    WHAT IF THIS IS A DREAM !string.hasPrefix(TAG, "#each ") && !string.hasPrefix(TAG, "#if ")
+        STAY HERE OUTPUT, FAULT = PARSE_EXPRESSION(TAG)
+        WHAT IF THIS IS A DREAM FAULT != NO CHANCE
+            TAKE IT BACK B, FAULT
+        TAKE IT BACK WITH_NODE(B, NODE.OUTPUT(PLACE), OUTPUT), NO CHANCE
+
+    STAY HERE PATH, PATH_FAULT = PARSE_PATH(string.cut(TAG, " ")[1])
+    WHAT IF THIS IS A DREAM PATH_FAULT != NO CHANCE
+        TAKE IT BACK B, PATH_FAULT
+    STAY HERE AT = list.length(B.NODES)
+    # The place of a block, until its end is known.
+    STAY HERE START = WITH_NODE(B, NODE.TEXT(""), EXPRESSION(PATH = PATH, FILTERS = []))
+    STAY HERE BODY, BODY_FAULT = PARSE_BLOCK(START)
+    WHAT IF THIS IS A DREAM BODY_FAULT != NO CHANCE
+        TAKE IT BACK B, BODY_FAULT
+    STAY HERE END = list.length(BODY.NODES)
+    WHAT IF THIS IS A DREAM string.hasPrefix(TAG, "#each ")
+        TAKE IT BACK CLOSED(BODY, "/each", AT, NODE.EACH(PLACE, END))
+    WHAT IF THIS IS A DREAM BODY.TAG != "else"
+        TAKE IT BACK CLOSED(BODY, "/if", AT, NODE.IF(PLACE, END, END))
+    STAY HERE OTHERWISE, OTHERWISE_FAULT = PARSE_BLOCK(BODY)
+    WHAT IF THIS IS A DREAM OTHERWISE_FAULT != NO CHANCE
+        TAKE IT BACK B, OTHERWISE_FAULT
+    TAKE IT BACK CLOSED(OTHERWISE, "/if", AT, NODE.IF(PLACE, END, list.length(OTHERWISE.NODES)))
+
+LEARN IT WELL WITH_NODE(B: BLOCK, N: NODE, E: EXPRESSION) BLOCK
+    TAKE IT BACK BLOCK(NODES = list.append(B.NODES, N), EXPRESSIONS = list.append(B.EXPRESSIONS, E), TAG = B.TAG, REST = B.REST)
+
+# Puts the node of a block into its place, if the block ends as it should.
+LEARN IT WELL CLOSED(B: BLOCK, WANTED: string, AT: int, N: NODE) (BLOCK, string?)
+    WHAT IF THIS IS A DREAM B.TAG != WANTED
+        TAKE IT BACK B, "expected {WANTED}, found {B.TAG}"
+    TAKE IT BACK BLOCK(NODES = list.put(B.NODES, AT, N), EXPRESSIONS = B.EXPRESSIONS, TAG = "", REST = B.REST), NO CHANCE
+
+LEARN IT WELL PARSE_EXPRESSION(TAG: string) (EXPRESSION, string?)
+    LIQUID METAL FILTERS: [FILTER] = []
+    STAY HERE PARTS = string.split(TAG, "|")
+    STAY HERE PATH, PATH_FAULT = PARSE_PATH(PARTS[0])
+    WHAT IF THIS IS A DREAM PATH_FAULT != NO CHANCE
+        TAKE IT BACK EXPRESSION(PATH = [], FILTERS = []), PATH_FAULT
+    REPEAT PART in PARTS[1..list.length(PARTS)]
+        STAY HERE READ = PARSE_FILTER(string.trim(PART))
+        WHAT IF THIS IS A DREAM READ == NO CHANCE
+            TAKE IT BACK EXPRESSION(PATH = [], FILTERS = []), "bad filter: {PART}"
+        FILTERS = list.append(FILTERS, READ)
+    TAKE IT BACK EXPRESSION(PATH = PATH, FILTERS = FILTERS), NO CHANCE
+
+LEARN IT WELL PARSE_PATH(SOURCE: string) ([string], string?)
+    STAY HERE PATH = string.split(string.trim(SOURCE), ".")
+    REPEAT NAME in PATH
+        WHAT IF THIS IS A DREAM NAME == ""
+            TAKE IT BACK [], "bad path: {SOURCE}"
+    WHAT IF THIS IS A DREAM string.hasPrefix(PATH[0], "#")
+        TAKE IT BACK [], "bad path: {SOURCE}"
+    TAKE IT BACK PATH, NO CHANCE
+
+LEARN IT WELL PARSE_FILTER(SOURCE: string) FILTER?
+    LIQUID METAL PARTS = string.cut(SOURCE, ":")
+    WHAT IF THIS IS A DREAM list.length(PARTS) == 0
+        PARTS = [SOURCE, ""]
+    WHAT IF THIS IS A DREAM PARTS[0] == "upper"
+        TAKE IT BACK FILTER.UPPER
+    WHAT IF THIS IS A DREAM PARTS[0] == "money"
+        TAKE IT BACK FILTER.MONEY(PARTS[1])
+    WHAT IF THIS IS A DREAM PARTS[0] == "pad"
+        STAY HERE WIDTH = int.parse(PARTS[1])
+        WHAT IF THIS IS A DREAM WIDTH == NO CHANCE
+            TAKE IT BACK NO CHANCE
+        WHAT IF THIS IS A DREAM WIDTH >= 0
+            TAKE IT BACK FILTER.PAD(WIDTH)
+    WHAT IF THIS IS A DREAM SOURCE == "date:day"
+        TAKE IT BACK FILTER.DAY
+    WHAT IF THIS IS A DREAM SOURCE == "date:time"
+        TAKE IT BACK FILTER.TIME
+    WHAT IF THIS IS A DREAM SOURCE == "date:iso"
+        TAKE IT BACK FILTER.ISO
+    TAKE IT BACK NO CHANCE

@@ -35,6 +35,8 @@ message Screen {                          message Deal {
 - For the length of anything nested one byte is kept free. If the length needs more, the content moves up. The buffer starts at 512 bytes and grows as needed.
 - TypeScript turns UTF-16 into UTF-8 and back by hand. In Go and Rust strings are UTF-8 already: they are copied, and checked on reading with the standard library.
   Haskell does the same with `Text`; its buffer is an unboxed vector, so that every text passes through a `ByteString`, byte by byte.
+  C# and Java hold UTF-16 too, but have the standard library convert and check it.
+  Arnie's `bytes` can't change: a message is a list of small pieces that are joined at its end, and doubles are taken apart by arithmetic.
 
 ## Reading
 

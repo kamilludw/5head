@@ -1,0 +1,86 @@
+I HAVE DETAILED FILES FEEDS
+
+# Half open: up to but not including the second number of TEMPERATURE and HOURS.
+WHAT THE HELL ARE YOU TEST
+    SKY
+    TEMPERATURE(int, int)
+    MATCH_LIVE
+    MATCH_SOON
+    STOCK(int)
+    DISCOUNT(int)
+    HOURS(int, int)
+    VENUE
+
+# SKIES and VENUES are what the tests of those names accept.
+WHAT'S IN THIS CONDITION
+    TEST: TEST
+    SKIES: [FEEDS.SKY]
+    VENUES: [string]
+
+WHAT'S IN THIS VARIANT
+    ID: string
+    CONDITIONS: [CONDITION]
+
+## The variants are in order of preference; the last one has no conditions. The limits of the data's age are in seconds.
+TURN IT ON WHAT'S IN THIS CAMPAIGN
+    ID: string
+    SKU: string
+    WEATHER_LIMIT: int
+    FIXTURES_LIMIT: int
+    STOCK_LIMIT: int
+    VARIANTS: [VARIANT]
+
+LEARN IT WELL IF_SKY(SKIES: [FEEDS.SKY]) CONDITION
+    TAKE IT BACK CONDITION(TEST = TEST.SKY, SKIES = SKIES, VENUES = [])
+
+LEARN IT WELL IF_VENUE(VENUES: [string]) CONDITION
+    TAKE IT BACK CONDITION(TEST = TEST.VENUE, SKIES = [], VENUES = VENUES)
+
+LEARN IT WELL IF(T: TEST) CONDITION
+    TAKE IT BACK CONDITION(TEST = T, SKIES = [], VENUES = [])
+
+LEARN IT WELL WHEN(ID: string, CONDITIONS: [CONDITION]) VARIANT
+    TAKE IT BACK VARIANT(ID = ID, CONDITIONS = CONDITIONS)
+
+TURN IT ON LEARN IT WELL CAMPAIGNS() [CAMPAIGN]
+    TAKE IT BACK [RAINWEAR(), COLD_DRINKS(), MATCH_DAY(), COFFEE()]
+
+LEARN IT WELL RAINWEAR() CAMPAIGN
+    STAY HERE WET = IF_SKY([FEEDS.SKY.RAIN, FEEDS.SKY.SNOW])
+    TAKE IT BACK CAMPAIGN(ID = "rainwear", SKU = "umbrella", WEATHER_LIMIT = 3600, FIXTURES_LIMIT = 900, STOCK_LIMIT = 7200, VARIANTS = [
+            WHEN("rain-deal", [WET, IF(TEST.STOCK(5)), IF(TEST.DISCOUNT(20))]),
+            WHEN("rain-nearby", [WET, IF(TEST.STOCK(1))]),
+            WHEN("grey-commute", [IF_SKY([FEEDS.SKY.CLOUD, FEEDS.SKY.FOG]), IF_VENUE(["bus_shelter", "metro", "rail", "street"])]),
+            WHEN("dry-deal", [IF(TEST.DISCOUNT(30))]),
+            WHEN("cold-snap", [IF(TEST.TEMPERATURE(-600, 50))]),
+            WHEN("brand", [])
+    ])
+
+LEARN IT WELL COLD_DRINKS() CAMPAIGN
+    TAKE IT BACK CAMPAIGN(ID = "cold-drinks", SKU = "lemonade", WEATHER_LIMIT = 5400, FIXTURES_LIMIT = 600, STOCK_LIMIT = 3600, VARIANTS = [
+            WHEN("heatwave", [IF(TEST.TEMPERATURE(280, 600)), IF(TEST.STOCK(10))]),
+            WHEN("sunny-match", [IF_SKY([FEEDS.SKY.SUN]), IF(TEST.MATCH_LIVE)]),
+            WHEN("warm-deal", [IF(TEST.TEMPERATURE(200, 600)), IF(TEST.DISCOUNT(15))]),
+            WHEN("evening", [IF(TEST.HOURS(17, 23)), IF_VENUE(["cinema", "mall", "pub", "stadium"])]),
+            WHEN("in-stock", [IF(TEST.STOCK(20))]),
+            WHEN("brand", [])
+    ])
+
+LEARN IT WELL MATCH_DAY() CAMPAIGN
+    TAKE IT BACK CAMPAIGN(ID = "match-day", SKU = "scarf", WEATHER_LIMIT = 7200, FIXTURES_LIMIT = 1800, STOCK_LIMIT = 7200, VARIANTS = [
+            WHEN("live-score", [IF(TEST.MATCH_LIVE), IF_VENUE(["gym", "metro", "pub", "stadium", "street"])]),
+            WHEN("kick-off-soon", [IF(TEST.MATCH_SOON), IF(TEST.STOCK(1))]),
+            WHEN("cold-stand", [IF(TEST.TEMPERATURE(-600, 80)), IF(TEST.STOCK(1))]),
+            WHEN("after-work", [IF(TEST.HOURS(16, 20)), IF(TEST.DISCOUNT(10))]),
+            WHEN("brand", [])
+    ])
+
+LEARN IT WELL COFFEE() CAMPAIGN
+    TAKE IT BACK CAMPAIGN(ID = "coffee", SKU = "flat-white", WEATHER_LIMIT = 1800, FIXTURES_LIMIT = 1200, STOCK_LIMIT = 5400, VARIANTS = [
+            WHEN("frosty", [IF(TEST.TEMPERATURE(-600, 30)), IF(TEST.HOURS(5, 20))]),
+            WHEN("rainy-break", [IF_SKY([FEEDS.SKY.RAIN, FEEDS.SKY.FOG]), IF_VENUE(["office", "retail", "university"])]),
+            WHEN("half-time", [IF(TEST.MATCH_LIVE), IF_VENUE(["pub", "stadium"])]),
+            WHEN("offer", [IF(TEST.DISCOUNT(25)), IF(TEST.STOCK(1))]),
+            WHEN("morning", [IF(TEST.HOURS(5, 11))]),
+            WHEN("brand", [])
+    ])

@@ -1,0 +1,278 @@
+I HAVE DETAILED FILES LIB
+
+JUDGMENT DAY IS INEVITABLE DOCUMENTS = 8
+
+JUDGMENT DAY IS INEVITABLE LINE_COUNT = 3000
+
+JUDGMENT DAY IS INEVITABLE CONTEXT = 3
+
+# The old lines from OLD_FROM up to OLD_TO give way to the new ones from NEW_FROM up to NEW_TO.
+WHAT'S IN THIS CHANGE
+    OLD_FROM: int
+    OLD_TO: int
+    NEW_FROM: int
+    NEW_TO: int
+
+WHAT THE HELL ARE YOU KIND
+    KEEP
+    DROP
+    ADD
+
+WHAT'S IN THIS HUNK_LINE
+    KIND: KIND
+    TEXT: string
+
+WHAT'S IN THIS HUNK
+    OLD_START: int
+    OLD_COUNT: int
+    NEW_START: int
+    NEW_COUNT: int
+    LINES: [HUNK_LINE]
+
+# How far each diagonal K = X - Y got in the old version; diagonal 0 is at CENTRE.
+WHAT'S IN THIS REACH
+    CENTRE: int
+    FURTHEST: [int]
+
+IT'S SHOWTIME
+    STAY HERE WORDS = string.split("screen loop slot region street floor price window hour day list map when then else return set get from to count limit first last", " ")
+    LIQUID METAL MADE: [string] = []
+    REPEAT list.length(MADE) < DOCUMENTS
+        MADE = list.append(MADE, MAKE_DOCUMENT(WORDS, list.length(MADE) + 1))
+    STAY HERE TEXTS = MADE
+    LIB.RUN((I: int) int => ITERATION(WORDS, TEXTS, I))
+
+LEARN IT WELL MAKE_DOCUMENT(WORDS: [string], SEED: int) string
+    LIQUID METAL STATE = LIB.SEEDED(SEED)
+    LIQUID METAL LINES: [string] = []
+    REPEAT list.length(LINES) < LINE_COUNT
+        STAY HERE LINE, NEXT = DRAW_LINE(WORDS, STATE)
+        LINES = list.append(LINES, LINE)
+        STATE = NEXT
+    TAKE IT BACK string.join(LINES, "\n")
+
+LEARN IT WELL DRAW_LINE(WORDS: [string], SEED: int) (string, int)
+    STAY HERE INDENT_DRAW = LIB.DRAW(SEED)
+    STAY HERE INDENT = ["", "  ", "    ", "      "][LIB.BELOW(INDENT_DRAW, 4)]
+    LIQUID METAL STATE = LIB.DRAW(INDENT_DRAW)
+    STAY HERE FORM = LIB.BELOW(STATE, 10)
+    WHAT IF THIS IS A DREAM FORM == 0
+        TAKE IT BACK "", STATE
+    WHAT IF THIS IS A DREAM FORM == 1
+        TAKE IT BACK "{INDENT}\}", STATE
+    STATE = LIB.DRAW(STATE)
+    STAY HERE COUNT = 2 + LIB.BELOW(STATE, 6)
+    LIQUID METAL PICKED: [string] = []
+    REPEAT list.length(PICKED) < COUNT
+        STATE = LIB.DRAW(STATE)
+        PICKED = list.append(PICKED, WORDS[LIB.BELOW(STATE, list.length(WORDS))])
+    TAKE IT BACK "{INDENT}{string.join(PICKED, " ")}", STATE
+
+LEARN IT WELL ITERATION(WORDS: [string], TEXTS: [string], I: int) int
+    LIQUID METAL HASH = LIB.START()
+    LIQUID METAL STATE = LIB.SEEDED(I)
+    REPEAT TEXT in TEXTS
+        STAY HERE REVISED, NEXT = REVISE(WORDS, TEXT, STATE)
+        STATE = NEXT
+        STAY HERE OLD = string.split(TEXT, "\n")
+        STAY HERE NEW = string.split(REVISED, "\n")
+        STAY HERE NUMBERS = NUMBER_LINES(OLD, NEW)
+        STAY HERE OLD_LENGTH = list.length(OLD)
+        STAY HERE ROUNDS = FIND_ROUNDS(NUMBERS[0..OLD_LENGTH], NUMBERS[OLD_LENGTH..list.length(NUMBERS)])
+        STAY HERE HUNKS = MAKE_HUNKS(FIND_CHANGES(ROUNDS, OLD_LENGTH, list.length(NEW)), OLD, NEW)
+        STAY HERE PATCH = bytes.encode(FORMAT_PATCH(HUNKS))
+        WHAT IF THIS IS A DREAM string.join(APPLY_PATCH(OLD, HUNKS), "\n") != REVISED
+            trap("the patch does not lead to the new version")
+
+        HASH = LIB.ADD(HASH, list.length(ROUNDS))
+        REPEAT H in HUNKS
+            HASH = LIB.ADD(LIB.ADD(LIB.ADD(LIB.ADD(HASH, H.OLD_START), H.OLD_COUNT), H.NEW_START), H.NEW_COUNT)
+        HASH = LIB.ADD(HASH, bytes.length(PATCH))
+        WHAT IF THIS IS A DREAM I % 8 == 7
+            HASH = LIB.ADD_BYTES(HASH, PATCH)
+    TAKE IT BACK HASH
+
+LEARN IT WELL REVISE(WORDS: [string], TEXT: string, SEED: int) (string, int)
+    STAY HERE LINES = string.split(TEXT, "\n")
+    LIQUID METAL REVISED: [string] = []
+    LIQUID METAL STATE = SEED
+    LIQUID METAL AT = 0
+    REPEAT AT < list.length(LINES)
+        STAY HERE LINE = LINES[AT]
+        AT += 1
+        STATE = LIB.DRAW(STATE)
+        STAY HERE FATE = LIB.BELOW(STATE, 100)
+        WHAT IF THIS IS A DREAM FATE < 3
+            GO ON
+        WHAT IF THIS IS A DREAM FATE == 9
+            STATE = LIB.DRAW(STATE)
+            AT += LIB.BELOW(STATE, 20)
+            GO ON
+        LIQUID METAL FRESH = 0
+        WHAT IF THIS IS A DREAM FATE < 9
+            FRESH = 1
+        WHAT IF THIS IS A DREAM FATE == 10
+            STATE = LIB.DRAW(STATE)
+            FRESH = 1 + LIB.BELOW(STATE, 20)
+        REPEAT FRESH > 0
+            STAY HERE ADDED, NEXT = DRAW_LINE(WORDS, STATE)
+            REVISED = list.append(REVISED, ADDED)
+            STATE = NEXT
+            FRESH -= 1
+        WHAT IF THIS IS A DREAM FATE >= 6
+            REVISED = list.append(REVISED, LINE)
+    TAKE IT BACK string.join(REVISED, "\n"), STATE
+
+# Equal lines get equal numbers. First those of the old version, then those of the new one.
+LEARN IT WELL NUMBER_LINES(OLD: [string], NEW: [string]) [int]
+    LIQUID METAL LINES = OLD
+    REPEAT LINE in NEW
+        LINES = list.append(LINES, LINE)
+    LIQUID METAL KNOWN: {string: int} = {}
+    LIQUID METAL NUMBERS: [int] = []
+    REPEAT LINE in LINES
+        STAY HERE NUMBER = KNOWN[LINE]
+        WHAT IF THIS IS A DREAM NUMBER != NO CHANCE
+            NUMBERS = list.append(NUMBERS, NUMBER)
+            GO ON
+        STAY HERE NEXT = map.length(KNOWN)
+        KNOWN = map.put(KNOWN, LINE, NEXT)
+        NUMBERS = list.append(NUMBERS, NEXT)
+    TAKE IT BACK NUMBERS
+
+# Whether the best way to diagonal K in round D adds a line, coming from K + 1.
+LEARN IT WELL COMES_BY_ADDING(FURTHEST: [int], CENTRE: int, K: int, D: int) bool
+    TAKE IT BACK K == -D || K != D && FURTHEST[CENTRE + K - 1] < FURTHEST[CENTRE + K + 1]
+
+# Myers' greedy algorithm: for each round but the last, how far the diagonals got.
+LEARN IT WELL FIND_ROUNDS(OLD: [int], NEW: [int]) [REACH]
+    STAY HERE CENTRE = list.length(OLD) + list.length(NEW) + 1
+    LIQUID METAL FURTHEST: [int] = []
+    REPEAT list.length(FURTHEST) < 2 * CENTRE + 1
+        FURTHEST = list.append(FURTHEST, 0)
+    LIQUID METAL ROUNDS: [REACH] = []
+    REPEAT
+        STAY HERE D = list.length(ROUNDS)
+        LIQUID METAL K = -D
+        REPEAT K <= D
+            LIQUID METAL X = 0
+            WHAT IF THIS IS A DREAM COMES_BY_ADDING(FURTHEST, CENTRE, K, D)
+                X = FURTHEST[CENTRE + K + 1]
+            I GUESS NOT
+                X = FURTHEST[CENTRE + K - 1] + 1
+            REPEAT X < list.length(OLD) && X - K < list.length(NEW) && OLD[X] == NEW[X - K]
+                X += 1
+            FURTHEST = list.put(FURTHEST, CENTRE + K, X)
+            WHAT IF THIS IS A DREAM X >= list.length(OLD) && X - K >= list.length(NEW)
+                TAKE IT BACK ROUNDS
+            K += 2
+        ROUNDS = list.append(ROUNDS, REACH(CENTRE = D, FURTHEST = FURTHEST[CENTRE - D..CENTRE + D + 1]))
+
+# Follows the rounds back from the end of both versions.
+LEARN IT WELL FIND_CHANGES(ROUNDS: [REACH], OLD_LENGTH: int, NEW_LENGTH: int) [CHANGE]
+    LIQUID METAL BACKWARDS: [CHANGE] = []
+    LIQUID METAL K = OLD_LENGTH - NEW_LENGTH
+    LIQUID METAL D = list.length(ROUNDS)
+    REPEAT D > 0
+        STAY HERE BEFORE = ROUNDS[D - 1]
+        LIQUID METAL OLD_LINES = 1
+        WHAT IF THIS IS A DREAM COMES_BY_ADDING(BEFORE.FURTHEST, BEFORE.CENTRE, K, D)
+            OLD_LINES = 0
+            K += 1
+        I GUESS NOT
+            K -= 1
+        STAY HERE OLD_FROM = BEFORE.FURTHEST[BEFORE.CENTRE + K]
+        STAY HERE NEW_FROM = OLD_FROM - K
+        STAY HERE EDIT = CHANGE(OLD_FROM = OLD_FROM, OLD_TO = OLD_FROM + OLD_LINES, NEW_FROM = NEW_FROM, NEW_TO = NEW_FROM + 1 - OLD_LINES)
+        D -= 1
+        STAY HERE LAST = list.length(BACKWARDS) - 1
+        WHAT IF THIS IS A DREAM LAST >= 0 && BACKWARDS[LAST].OLD_FROM == EDIT.OLD_TO && BACKWARDS[LAST].NEW_FROM == EDIT.NEW_TO
+            STAY HERE NEXT = BACKWARDS[LAST]
+            BACKWARDS = list.put(BACKWARDS, LAST, CHANGE(OLD_FROM = OLD_FROM, OLD_TO = NEXT.OLD_TO, NEW_FROM = NEW_FROM, NEW_TO = NEXT.NEW_TO))
+        I GUESS NOT
+            BACKWARDS = list.append(BACKWARDS, EDIT)
+    LIQUID METAL CHANGES: [CHANGE] = []
+    LIQUID METAL LEFT = list.length(BACKWARDS)
+    REPEAT LEFT > 0
+        LEFT -= 1
+        CHANGES = list.append(CHANGES, BACKWARDS[LEFT])
+    TAKE IT BACK CHANGES
+
+LEARN IT WELL MAKE_HUNKS(CHANGES: [CHANGE], OLD: [string], NEW: [string]) [HUNK]
+    LIQUID METAL HUNKS: [HUNK] = []
+    LIQUID METAL FROM = 0
+    REPEAT FROM < list.length(CHANGES)
+        LIQUID METAL TO = FROM + 1
+        REPEAT TO < list.length(CHANGES) && CHANGES[TO].OLD_FROM - CHANGES[TO - 1].OLD_TO <= 2 * CONTEXT
+            TO += 1
+        HUNKS = list.append(HUNKS, MAKE_HUNK(CHANGES[FROM..TO], OLD, NEW))
+        FROM = TO
+    TAKE IT BACK HUNKS
+
+LEARN IT WELL MAKE_HUNK(CHANGES: [CHANGE], OLD: [string], NEW: [string]) HUNK
+    STAY HERE FIRST = CHANGES[0]
+    STAY HERE BEFORE = SMALLER(FIRST.OLD_FROM, CONTEXT)
+    LIQUID METAL AT = FIRST.OLD_FROM - BEFORE
+    LIQUID METAL ADDED = 0
+    LIQUID METAL DROPPED = 0
+    LIQUID METAL LINES: [HUNK_LINE] = []
+    REPEAT C in CHANGES
+        REPEAT TEXT in OLD[AT..C.OLD_FROM]
+            LINES = list.append(LINES, HUNK_LINE(KIND = KIND.KEEP, TEXT = TEXT))
+        REPEAT TEXT in OLD[C.OLD_FROM..C.OLD_TO]
+            LINES = list.append(LINES, HUNK_LINE(KIND = KIND.DROP, TEXT = TEXT))
+        REPEAT TEXT in NEW[C.NEW_FROM..C.NEW_TO]
+            LINES = list.append(LINES, HUNK_LINE(KIND = KIND.ADD, TEXT = TEXT))
+        DROPPED += C.OLD_TO - C.OLD_FROM
+        ADDED += C.NEW_TO - C.NEW_FROM
+        AT = C.OLD_TO
+    REPEAT TEXT in OLD[AT..SMALLER(AT + CONTEXT, list.length(OLD))]
+        LINES = list.append(LINES, HUNK_LINE(KIND = KIND.KEEP, TEXT = TEXT))
+    TAKE IT BACK HUNK(
+        OLD_START = FIRST.OLD_FROM - BEFORE,
+        OLD_COUNT = list.length(LINES) - ADDED,
+        NEW_START = FIRST.NEW_FROM - BEFORE,
+        NEW_COUNT = list.length(LINES) - DROPPED,
+        LINES = LINES
+    )
+
+LEARN IT WELL SMALLER(A: int, B: int) int
+    WHAT IF THIS IS A DREAM A < B
+        TAKE IT BACK A
+    TAKE IT BACK B
+
+LEARN IT WELL FORMAT_PATCH(HUNKS: [HUNK]) string
+    LIQUID METAL LINES: [string] = []
+    REPEAT H in HUNKS
+        LINES = list.append(LINES, "@@ -{H.OLD_START + 1},{H.OLD_COUNT} +{H.NEW_START + 1},{H.NEW_COUNT} @@")
+        REPEAT L in H.LINES
+            LINES = list.append(LINES, "{PREFIX(L.KIND)}{L.TEXT}")
+    # Every line ends with a newline, the last one too.
+    TAKE IT BACK string.join(list.append(LINES, ""), "\n")
+
+LEARN IT WELL PREFIX(K: KIND) string
+    HOW DO I LOOK K
+        KEEP
+            TAKE IT BACK " "
+        DROP
+            TAKE IT BACK "-"
+        ADD
+            TAKE IT BACK "+"
+
+LEARN IT WELL APPLY_PATCH(OLD: [string], HUNKS: [HUNK]) [string]
+    LIQUID METAL RESULT: [string] = []
+    LIQUID METAL AT = 0
+    REPEAT H in HUNKS
+        REPEAT LINE in OLD[AT..H.OLD_START]
+            RESULT = list.append(RESULT, LINE)
+        AT = H.OLD_START
+        REPEAT L in H.LINES
+            WHAT IF THIS IS A DREAM L.KIND != KIND.ADD
+                WHAT IF THIS IS A DREAM AT >= list.length(OLD) || OLD[AT] != L.TEXT
+                    trap("the patch does not fit at line {AT + 1}")
+                AT += 1
+            WHAT IF THIS IS A DREAM L.KIND != KIND.DROP
+                RESULT = list.append(RESULT, L.TEXT)
+    REPEAT LINE in OLD[AT..list.length(OLD)]
+        RESULT = list.append(RESULT, LINE)
+    TAKE IT BACK RESULT

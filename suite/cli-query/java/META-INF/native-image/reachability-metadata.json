@@ -1,0 +1,14 @@
+{
+  "reflection": [
+    { "type": "Export", "allDeclaredConstructors": true, "allDeclaredFields": true, "allDeclaredMethods": true },
+    { "type": "Export$Screen", "allDeclaredConstructors": true, "allDeclaredFields": true, "allDeclaredMethods": true },
+    { "type": "Export$Place", "allDeclaredConstructors": true, "allDeclaredFields": true, "allDeclaredMethods": true },
+    { "type": "Export$Size", "allDeclaredConstructors": true, "allDeclaredFields": true, "allDeclaredMethods": true },
+    { "type": "Export$Booking", "allDeclaredConstructors": true, "allDeclaredFields": true, "allDeclaredMethods": true },
+    { "type": "Export$Status", "allDeclaredConstructors": true, "allDeclaredFields": true, "allDeclaredMethods": true },
+    { "type": "Report", "allDeclaredConstructors": true, "allDeclaredFields": true, "allDeclaredMethods": true },
+    { "type": "Report$Period", "allDeclaredConstructors": true, "allDeclaredFields": true, "allDeclaredMethods": true },
+    { "type": "Report$Group", "allDeclaredConstructors": true, "allDeclaredFields": true, "allDeclaredMethods": true },
+    { "type": "Report$ScreenResult", "allDeclaredConstructors": true, "allDeclaredFields": true, "allDeclaredMethods": true }
+  ]
+}

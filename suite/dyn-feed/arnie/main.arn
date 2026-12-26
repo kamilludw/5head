@@ -1,0 +1,161 @@
+I HAVE DETAILED FILES FEEDS
+
+I HAVE DETAILED FILES JSON
+
+I HAVE DETAILED FILES LIB
+
+I HAVE DETAILED FILES RULES
+
+JUDGMENT DAY IS INEVITABLE FIRST_TAKEN_AT = 1798020000
+JUDGMENT DAY IS INEVITABLE SNAPSHOTS = 7
+JUDGMENT DAY IS INEVITABLE MATCHES = 200
+
+IT'S SHOWTIME
+    STAY HERE POOL = LIB.MAKE_POOL(25000, 1)
+    STAY HERE CITIES = CITIES_OF(POOL)
+    LIQUID METAL MADE: [FEEDS.SNAPSHOT] = []
+    REPEAT list.length(MADE) < SNAPSHOTS
+        MADE = list.append(MADE, MAKE_SNAPSHOT(list.length(MADE), CITIES))
+    STAY HERE TAKEN = MADE
+    STAY HERE CAMPAIGNS = RULES.CAMPAIGNS()
+    LIB.RUN((I: int) int => ITERATION(POOL, TAKEN, CAMPAIGNS, I))
+
+LEARN IT WELL ITERATION(POOL: [LIB.SCREEN], TAKEN: [FEEDS.SNAPSHOT], CAMPAIGNS: [RULES.CAMPAIGN], I: int) int
+    STAY HERE NOW = TAKEN_AT(I % SNAPSHOTS) + LIB.BELOW(LIB.DRAW(LIB.SEEDED(I)), 1800)
+    STAY HERE LIVE = FEEDS.LOAD_FEEDS(TAKEN[I % SNAPSHOTS])
+    LIQUID METAL STATES: [string] = []
+    REPEAT N, NAME in ["weather", "fixtures", "stock", "prices"]
+        STATES = list.append(STATES, STATE_JSON(NAME, LIVE.STATES[N]))
+    LIQUID METAL DECISIONS: [string] = []
+    REPEAT S in POOL
+        DECISIONS = list.append(DECISIONS, RULES.DECIDE(S, CAMPAIGNS[(S.ID + I) % 4], LIVE, NOW))
+    STAY HERE DOCUMENT = bytes.encode("\{\"now\":{NOW},\"feeds\":[{string.join(STATES, ",")}],\"decisions\":[{string.join(DECISIONS, ",")}]\}")
+    WHAT IF THIS IS A DREAM I % 8 == 7
+        TAKE IT BACK LIB.ADD_BYTES(LIB.START(), DOCUMENT)
+    TAKE IT BACK LIB.ADD(LIB.START(), bytes.length(DOCUMENT))
+
+LEARN IT WELL STATE_JSON(NAME: string, S: FEEDS.STATE) string
+    LIQUID METAL STATUS = "unavailable"
+    WHAT IF THIS IS A DREAM S.IS_AVAILABLE
+        STATUS = "ok"
+    TAKE IT BACK "\{\"name\":\"{NAME}\",\"status\":\"{STATUS}\",\"kept\":{S.KEPT},\"rejected\":{S.REJECTED}\}"
+
+LEARN IT WELL TAKEN_AT(SNAPSHOT: int) int
+    TAKE IT BACK FIRST_TAKEN_AT + SNAPSHOT * 10800
+
+LEARN IT WELL CITIES_OF(POOL: [LIB.SCREEN]) [string]
+    LIQUID METAL SEEN: {string} = {}
+    REPEAT S in POOL
+        SEEN = set.add(SEEN, S.CITY)
+    LIQUID METAL CITIES: [string] = []
+    REPEAT CITY in SEEN
+        CITIES = list.append(CITIES, CITY)
+    TAKE IT BACK CITIES
+
+# One feed loses its last two characters in the first four snapshots.
+LEARN IT WELL MAKE_SNAPSHOT(N: int, CITIES: [string]) FEEDS.SNAPSHOT
+    STAY HERE NOW = TAKEN_AT(N)
+    STAY HERE WEATHER, AFTER_WEATHER = MAKE_WEATHER(CITIES, NOW, LIB.SEEDED(100 + N))
+    STAY HERE FIXTURES, AFTER_FIXTURES = MAKE_FIXTURES(NOW, AFTER_WEATHER)
+    STAY HERE STOCK, AFTER_STOCK = MAKE_STOCK(CITIES, NOW, AFTER_FIXTURES)
+    TAKE IT BACK FEEDS.SNAPSHOT(
+        WEATHER = CUT_SHORT(WEATHER, N == 0),
+        FIXTURES = CUT_SHORT(FIXTURES, N == 1),
+        STOCK = CUT_SHORT(STOCK, N == 2),
+        PRICES = CUT_SHORT(MAKE_PRICES(NOW, AFTER_STOCK), N == 3)
+    )
+
+LEARN IT WELL CUT_SHORT(FEED: string, IS_DAMAGED: bool) string
+    WHAT IF THIS IS A DREAM !IS_DAMAGED
+        TAKE IT BACK FEED
+    STAY HERE SOURCE = bytes.encode(FEED)
+    STAY HERE REST = string.decode(bytes.slice(SOURCE, 0, bytes.length(SOURCE) - 2))
+    WHAT IF THIS IS A DREAM REST == NO CHANCE
+        trap("feeds end in brackets")
+    TAKE IT BACK REST
+
+LEARN IT WELL PICK(STATE: int, NAMES: [string]) string
+    TAKE IT BACK JSON.QUOTED(NAMES[LIB.BELOW(STATE, list.length(NAMES))])
+
+LEARN IT WELL MAKE_WEATHER(CITIES: [string], NOW: int, SEED: int) (string, int)
+    STAY HERE CODES = ["clear", "fair", "partly", "overcast", "drizzle", "showers", "sleet", "snow", "mist", "haze"]
+    LIQUID METAL STATE = SEED
+    LIQUID METAL ALL: [string] = []
+    REPEAT list.length(ALL) < 2 * list.length(CITIES)
+        STAY HERE AGE = LIB.DRAW(STATE)
+        STAY HERE CODE = LIB.DRAW(AGE)
+        STATE = LIB.DRAW(CODE)
+        LIQUID METAL TEMPERATURE = "null"
+        WHAT IF THIS IS A DREAM LIB.BELOW(STATE, 20) == 1
+            TEMPERATURE = "9999"
+        WHAT IF THIS IS A DREAM LIB.BELOW(STATE, 20) > 1
+            STATE = LIB.DRAW(STATE)
+            TEMPERATURE = string.fromInt(LIB.BELOW(STATE, 480) - 120)
+        STAY HERE CITY = JSON.QUOTED(CITIES[list.length(ALL) % list.length(CITIES)])
+        ALL = list.append(ALL, "\{\"city\":{CITY},\"at\":{NOW - LIB.BELOW(AGE, 3600)},\"code\":{PICK(CODE, CODES)},\"tempDeci\":{TEMPERATURE}\}")
+    TAKE IT BACK "\{\"observations\":[{string.join(ALL, ",")}]\}", STATE
+
+LEARN IT WELL MAKE_FIXTURES(NOW: int, SEED: int) (string, int)
+    STAY HERE TEAMS = ["Malmö FF", "Brighton & Hove", "Queen's Park", "Atlético", "Brøndby", "Köln", "Ajax", "Cork City"]
+    STAY HERE STATUSES = ["live", "live", "scheduled", "scheduled", "scheduled", "final", "postponed", "suspended"]
+    LIQUID METAL STATE = SEED
+    LIQUID METAL ALL: [string] = []
+    REPEAT list.length(ALL) < MATCHES
+        STAY HERE COUNTRY = LIB.DRAW(STATE)
+        STAY HERE HOME = LIB.DRAW(COUNTRY)
+        STAY HERE AWAY = LIB.DRAW(HOME)
+        STAY HERE KICKOFF = LIB.DRAW(AWAY)
+        STAY HERE STATUS = LIB.DRAW(KICKOFF)
+        STATE = LIB.DRAW(STATUS)
+        LIQUID METAL SCORE = "null"
+        WHAT IF THIS IS A DREAM LIB.BELOW(STATE, 4) != 0
+            STAY HERE HOME_GOALS = LIB.DRAW(STATE)
+            STATE = LIB.DRAW(HOME_GOALS)
+            SCORE = "\{\"home\":{LIB.BELOW(HOME_GOALS, 5)},\"away\":{LIB.BELOW(STATE, 5)}\}"
+        STATE = LIB.DRAW(STATE)
+        STAY HERE TEAMS_JSON = "\"home\":{PICK(HOME, TEAMS)},\"away\":{PICK(AWAY, TEAMS)}"
+        STAY HERE TIMES = "\"kickoff\":{NOW - 7200 + LIB.BELOW(KICKOFF, 43200)},\"updatedAt\":{NOW - LIB.BELOW(STATE, 900)}"
+        ALL = list.append(ALL, "\{\"id\":{list.length(ALL)},\"country\":{PICK(COUNTRY, LIB.COUNTRIES())},{TEAMS_JSON},\"status\":{PICK(STATUS, STATUSES)},\"score\":{SCORE},{TIMES}\}")
+    TAKE IT BACK "\{\"matches\":[{string.join(ALL, ",")}]\}", STATE
+
+LEARN IT WELL ALL_SKUS() [string]
+    TAKE IT BACK ["umbrella", "lemonade", "scarf", "flat-white", "poncho", "sun-cream", "gloves", "iced-tea", "boots", "cap", "muffin", "thermos"]
+
+# Every tenth city reports twice.
+LEARN IT WELL MAKE_STOCK(CITIES: [string], NOW: int, SEED: int) (string, int)
+    LIQUID METAL STORES = CITIES
+    REPEAT N, CITY in CITIES
+        WHAT IF THIS IS A DREAM N % 10 == 0
+            STORES = list.append(STORES, CITY)
+    LIQUID METAL STATE = SEED
+    LIQUID METAL ALL: [string] = []
+    REPEAT CITY in STORES
+        STATE = LIB.DRAW(STATE)
+        STAY HERE UPDATED_AT = NOW - LIB.BELOW(STATE, 4500)
+        LIQUID METAL LEVELS: [string] = []
+        REPEAT SKU in ALL_SKUS()
+            STAY HERE QUANTITY = LIB.DRAW(STATE)
+            STATE = LIB.DRAW(QUANTITY)
+            LIQUID METAL RESERVED = "null"
+            WHAT IF THIS IS A DREAM LIB.BELOW(STATE, 3) == 0
+                STATE = LIB.DRAW(STATE)
+                RESERVED = string.fromInt(LIB.BELOW(STATE, 8))
+            LEVELS = list.append(LEVELS, "\{\"sku\":{JSON.QUOTED(SKU)},\"qty\":{LIB.BELOW(QUANTITY, 40) - 2},\"reserved\":{RESERVED}\}")
+        ALL = list.append(ALL, "\{\"city\":{JSON.QUOTED(CITY)},\"updatedAt\":{UPDATED_AT},\"levels\":[{string.join(LEVELS, ",")}]\}")
+    TAKE IT BACK "\{\"stores\":[{string.join(ALL, ",")}]\}", STATE
+
+LEARN IT WELL MAKE_PRICES(NOW: int, SEED: int) string
+    LIQUID METAL STATE = SEED
+    LIQUID METAL ALL: [string] = []
+    REPEAT COUNTRY in LIB.COUNTRIES()
+        REPEAT SKU in ALL_SKUS()
+            STAY HERE CENTS = LIB.DRAW(STATE)
+            STATE = LIB.DRAW(CENTS)
+            LIQUID METAL LIST_CENTS = "null"
+            WHAT IF THIS IS A DREAM LIB.BELOW(STATE, 2) == 0
+                STATE = LIB.DRAW(STATE)
+                LIST_CENTS = string.fromInt(1500 + LIB.BELOW(STATE, 2500))
+            STATE = LIB.DRAW(STATE)
+            STAY HERE PRICES = "\"cents\":{LIB.BELOW(CENTS, 3000) - 50},\"listCents\":{LIST_CENTS}"
+            ALL = list.append(ALL, "\{\"country\":{JSON.QUOTED(COUNTRY)},\"sku\":{JSON.QUOTED(SKU)},{PRICES},\"validUntil\":{NOW - 600 + LIB.BELOW(STATE, 20000)}\}")
+    TAKE IT BACK "\{\"prices\":[{string.join(ALL, ",")}]\}"

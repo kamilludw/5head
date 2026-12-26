@@ -1,0 +1,265 @@
+I HAVE DETAILED FILES CHARACTERS
+
+JUDGMENT DAY IS INEVITABLE LESS_THAN = 60
+
+## What is wrong with a document, with the byte at which that was found.
+TURN IT ON WHAT THE HELL ARE YOU FAULT
+    UNTERMINATED(int)
+    MISMATCH(int)
+    ENTITY(int)
+    SYNTAX(int)
+    VALUE(int)
+
+## An attribute of a tag.
+TURN IT ON WHAT'S IN THIS ATTRIBUTE
+    NAME: string
+    VALUE: string
+
+## A start tag.
+TURN IT ON WHAT'S IN THIS TAG
+    NAME: string
+    ATTRIBUTES: [ATTRIBUTE]
+
+## How far a document was read, in bytes. If the last tag closed itself, its end is still to come.
+TURN IT ON WHAT'S IN THIS CURSOR
+    AT: int
+    IS_SELF_CLOSED: bool
+
+# The attributes of a start tag come beside it: an enum holds no lists.
+WHAT THE HELL ARE YOU TOKEN
+    START(string)
+    END
+    TEXT(string)
+    END_OF_DOCUMENT
+
+## The place before the first byte.
+TURN IT ON LEARN IT WELL BEGINNING() CURSOR
+    TAKE IT BACK CURSOR(AT = 0, IS_SELF_CLOSED = NEGATIVE)
+
+## The next child of the element OPEN, which the caller must read to its end; absent at the end of the open one. A
+## document as a whole is the element "".
+TURN IT ON LEARN IT WELL NEXT_CHILD(SOURCE: bytes, FROM: CURSOR, OPEN: string) (TAG?, CURSOR, FAULT?)
+    LIQUID METAL HERE = FROM
+    REPEAT
+        STAY HERE FOUND, ATTRIBUTES, AFTER, PROBLEM = NEXT(SOURCE, HERE, OPEN)
+        WHAT IF THIS IS A DREAM PROBLEM != NO CHANCE
+            TAKE IT BACK NO CHANCE, HERE, PROBLEM
+        HERE = AFTER
+        HOW DO I LOOK FOUND
+            START(NAME)
+                TAKE IT BACK TAG(NAME = NAME, ATTRIBUTES = ATTRIBUTES), HERE, NO CHANCE
+            TEXT(_)
+                GO ON
+            END
+                TAKE IT BACK NO CHANCE, HERE, NO CHANCE
+            END_OF_DOCUMENT
+                TAKE IT BACK NO CHANCE, HERE, NO CHANCE
+
+## The trimmed text of the element OPEN, up to its end.
+TURN IT ON LEARN IT WELL READ_TEXT(SOURCE: bytes, FROM: CURSOR, OPEN: string) (string, CURSOR, FAULT?)
+    LIQUID METAL HERE = FROM
+    LIQUID METAL PARTS: [string] = []
+    REPEAT
+        STAY HERE FOUND, _, AFTER, PROBLEM = NEXT(SOURCE, HERE, OPEN)
+        WHAT IF THIS IS A DREAM PROBLEM != NO CHANCE
+            TAKE IT BACK "", HERE, PROBLEM
+        HERE = AFTER
+        HOW DO I LOOK FOUND
+            START(NAME)
+                STAY HERE BEHIND, UNREADABLE = SKIP(SOURCE, HERE, NAME)
+                WHAT IF THIS IS A DREAM UNREADABLE != NO CHANCE
+                    TAKE IT BACK "", HERE, UNREADABLE
+                HERE = BEHIND
+            TEXT(PART)
+                PARTS = list.append(PARTS, PART)
+            END
+                TAKE IT BACK string.trim(string.join(PARTS, "")), HERE, NO CHANCE
+            END_OF_DOCUMENT
+                TAKE IT BACK string.trim(string.join(PARTS, "")), HERE, NO CHANCE
+
+## Passes over the rest of the element OPEN.
+TURN IT ON LEARN IT WELL SKIP(SOURCE: bytes, FROM: CURSOR, OPEN: string) (CURSOR, FAULT?)
+    LIQUID METAL HERE = FROM
+    REPEAT
+        STAY HERE CHILD, INSIDE, PROBLEM = NEXT_CHILD(SOURCE, HERE, OPEN)
+        WHAT IF THIS IS A DREAM PROBLEM != NO CHANCE
+            TAKE IT BACK HERE, PROBLEM
+        WHAT IF THIS IS A DREAM CHILD == NO CHANCE
+            TAKE IT BACK INSIDE, NO CHANCE
+        STAY HERE BEHIND, UNREADABLE = SKIP(SOURCE, INSIDE, CHILD.NAME)
+        WHAT IF THIS IS A DREAM UNREADABLE != NO CHANCE
+            TAKE IT BACK HERE, UNREADABLE
+        HERE = BEHIND
+
+## The value of an attribute.
+TURN IT ON LEARN IT WELL VALUE_OF(OPENED: TAG, NAME: string) string?
+    REPEAT ONE in OPENED.ATTRIBUTES
+        WHAT IF THIS IS A DREAM ONE.NAME == NAME
+            TAKE IT BACK ONE.VALUE
+    TAKE IT BACK NO CHANCE
+
+LEARN IT WELL NEXT(SOURCE: bytes, FROM: CURSOR, OPEN: string) (TOKEN, [ATTRIBUTE], CURSOR, FAULT?)
+    WHAT IF THIS IS A DREAM FROM.IS_SELF_CLOSED
+        TAKE IT BACK TOKEN.END, [], BEHIND_BYTE(FROM.AT), NO CHANCE
+    LIQUID METAL AT = FROM.AT
+    REPEAT AT < bytes.length(SOURCE)
+        WHAT IF THIS IS A DREAM bytes.at(SOURCE, AT) != LESS_THAN
+            TAKE IT BACK READ_CHARACTERS(SOURCE, AT)
+        STAY HERE OPENING, CLOSING = MARKS_AT(SOURCE, AT)
+        WHAT IF THIS IS A DREAM CLOSING == ""
+            TAKE IT BACK READ_TAG(SOURCE, AT + 1)
+        STAY HERE START = AT + string.length(OPENING)
+        STAY HERE END = FIND(SOURCE, START, CLOSING)
+        WHAT IF THIS IS A DREAM END == NO CHANCE
+            TAKE IT BACK TOKEN.END_OF_DOCUMENT, [], FROM, FAULT.UNTERMINATED(START)
+        AT = END + string.length(CLOSING)
+        WHAT IF THIS IS A DREAM OPENING == "<![CDATA["
+            TAKE IT BACK TOKEN.TEXT(TEXT_IN(SOURCE, START, END)), [], BEHIND_BYTE(AT), NO CHANCE
+        WHAT IF THIS IS A DREAM OPENING == "</"
+            STAY HERE NAME = TEXT_IN(SOURCE, START, END)
+            WHAT IF THIS IS A DREAM OPEN == "" || !string.hasPrefix(NAME, OPEN) || string.trim(NAME) != OPEN
+                TAKE IT BACK TOKEN.END_OF_DOCUMENT, [], FROM, FAULT.MISMATCH(AT)
+            TAKE IT BACK TOKEN.END, [], BEHIND_BYTE(AT), NO CHANCE
+    WHAT IF THIS IS A DREAM OPEN != ""
+        TAKE IT BACK TOKEN.END_OF_DOCUMENT, [], FROM, FAULT.UNTERMINATED(AT)
+    TAKE IT BACK TOKEN.END_OF_DOCUMENT, [], FROM, NO CHANCE
+
+LEARN IT WELL BEHIND_BYTE(AT: int) CURSOR
+    TAKE IT BACK CURSOR(AT = AT, IS_SELF_CLOSED = NEGATIVE)
+
+# How the markup at AT opens and closes; "" for a start tag.
+LEARN IT WELL MARKS_AT(SOURCE: bytes, AT: int) (string, string)
+    WHAT IF THIS IS A DREAM IS_AT(SOURCE, AT, "</")
+        TAKE IT BACK "</", ">"
+    WHAT IF THIS IS A DREAM IS_AT(SOURCE, AT, "<![CDATA[")
+        TAKE IT BACK "<![CDATA[", "]]>"
+    WHAT IF THIS IS A DREAM IS_AT(SOURCE, AT, "<!--")
+        TAKE IT BACK "<!--", "-->"
+    WHAT IF THIS IS A DREAM IS_AT(SOURCE, AT, "<?")
+        TAKE IT BACK "<?", "?>"
+    TAKE IT BACK "", ""
+
+LEARN IT WELL READ_CHARACTERS(SOURCE: bytes, FROM: int) (TOKEN, [ATTRIBUTE], CURSOR, FAULT?)
+    LIQUID METAL END = FROM
+    REPEAT END < bytes.length(SOURCE) && bytes.at(SOURCE, END) != LESS_THAN
+        END += 1
+    STAY HERE CONTENT = UNESCAPED(TEXT_IN(SOURCE, FROM, END))
+    WHAT IF THIS IS A DREAM CONTENT == NO CHANCE
+        TAKE IT BACK TOKEN.END_OF_DOCUMENT, [], BEHIND_BYTE(END), FAULT.ENTITY(END)
+    TAKE IT BACK TOKEN.TEXT(CONTENT), [], BEHIND_BYTE(END), NO CHANCE
+
+# FROM is behind the "<".
+LEARN IT WELL READ_TAG(SOURCE: bytes, FROM: int) (TOKEN, [ATTRIBUTE], CURSOR, FAULT?)
+    LIQUID METAL AT = NAME_END(SOURCE, FROM)
+    STAY HERE OPENED = TOKEN.START(TEXT_IN(SOURCE, FROM, AT))
+    WHAT IF THIS IS A DREAM AT == FROM
+        TAKE IT BACK OPENED, [], BEHIND_BYTE(AT), FAULT.SYNTAX(AT)
+    LIQUID METAL ATTRIBUTES: [ATTRIBUTE] = []
+    REPEAT
+        REPEAT AT < bytes.length(SOURCE) && IS_SPACE(bytes.at(SOURCE, AT))
+            AT += 1
+        WHAT IF THIS IS A DREAM IS_AT(SOURCE, AT, ">")
+            TAKE IT BACK OPENED, ATTRIBUTES, BEHIND_BYTE(AT + 1), NO CHANCE
+        WHAT IF THIS IS A DREAM IS_AT(SOURCE, AT, "/>")
+            TAKE IT BACK OPENED, ATTRIBUTES, CURSOR(AT = AT + 2, IS_SELF_CLOSED = AFFIRMATIVE), NO CHANCE
+
+        STAY HERE EQUALS = NAME_END(SOURCE, AT)
+        WHAT IF THIS IS A DREAM EQUALS == AT || !IS_AT(SOURCE, EQUALS, "=")
+            TAKE IT BACK OPENED, [], BEHIND_BYTE(EQUALS), FAULT.SYNTAX(EQUALS)
+        STAY HERE START = EQUALS + 2
+        LIQUID METAL QUOTE = "\""
+        WHAT IF THIS IS A DREAM IS_AT(SOURCE, EQUALS + 1, "'")
+            QUOTE = "'"
+        WHAT IF THIS IS A DREAM !IS_AT(SOURCE, EQUALS + 1, QUOTE)
+            TAKE IT BACK OPENED, [], BEHIND_BYTE(EQUALS), FAULT.SYNTAX(EQUALS + 1)
+        STAY HERE END = FIND(SOURCE, START, QUOTE)
+        WHAT IF THIS IS A DREAM END == NO CHANCE
+            TAKE IT BACK OPENED, [], BEHIND_BYTE(START), FAULT.UNTERMINATED(START)
+        STAY HERE CONTENT = UNESCAPED(TEXT_IN(SOURCE, START, END))
+        WHAT IF THIS IS A DREAM CONTENT == NO CHANCE
+            TAKE IT BACK OPENED, [], BEHIND_BYTE(END), FAULT.ENTITY(END + 1)
+        ATTRIBUTES = list.append(ATTRIBUTES, ATTRIBUTE(NAME = TEXT_IN(SOURCE, AT, EQUALS), VALUE = CONTENT))
+        AT = END + 1
+
+LEARN IT WELL IS_SPACE(BYTE: int) bool
+    TAKE IT BACK BYTE == 32 || BYTE == 10 || BYTE == 9 || BYTE == 13
+
+# Where the name that starts at FROM ends.
+LEARN IT WELL NAME_END(SOURCE: bytes, FROM: int) int
+    LIQUID METAL AT = FROM
+    REPEAT AT < bytes.length(SOURCE) && IS_IN_NAME(bytes.at(SOURCE, AT))
+        AT += 1
+    TAKE IT BACK AT
+
+# Letters, digits and - . : _
+LEARN IT WELL IS_IN_NAME(BYTE: int) bool
+    WHAT IF THIS IS A DREAM BYTE >= 97 && BYTE <= 122 || BYTE >= 65 && BYTE <= 90
+        TAKE IT BACK AFFIRMATIVE
+    TAKE IT BACK BYTE >= 48 && BYTE <= 58 || BYTE == 45 || BYTE == 46 || BYTE == 95
+
+LEARN IT WELL IS_AT(SOURCE: bytes, AT: int, MARK: string) bool
+    STAY HERE WANTED = bytes.encode(MARK)
+    WHAT IF THIS IS A DREAM AT + bytes.length(WANTED) > bytes.length(SOURCE)
+        TAKE IT BACK NEGATIVE
+    LIQUID METAL N = 0
+    REPEAT N < bytes.length(WANTED)
+        WHAT IF THIS IS A DREAM bytes.at(SOURCE, AT + N) != bytes.at(WANTED, N)
+            TAKE IT BACK NEGATIVE
+        N += 1
+    TAKE IT BACK AFFIRMATIVE
+
+# bytes.search has no place to start from.
+LEARN IT WELL FIND(SOURCE: bytes, FROM: int, MARK: string) int?
+    STAY HERE FIRST = bytes.at(bytes.encode(MARK), 0)
+    LIQUID METAL AT = FROM
+    REPEAT AT < bytes.length(SOURCE)
+        WHAT IF THIS IS A DREAM bytes.at(SOURCE, AT) == FIRST && IS_AT(SOURCE, AT, MARK)
+            TAKE IT BACK AT
+        AT += 1
+    TAKE IT BACK NO CHANCE
+
+LEARN IT WELL TEXT_IN(SOURCE: bytes, FROM: int, END: int) string
+    STAY HERE DECODED = string.decode(bytes.slice(SOURCE, FROM, END))
+    WHAT IF THIS IS A DREAM DECODED == NO CHANCE
+        trap("markup never cuts a character")
+    TAKE IT BACK DECODED
+
+# Absent if one of the entities is not known.
+LEARN IT WELL UNESCAPED(RAW: string) string?
+    STAY HERE PIECES = string.split(RAW, "&")
+    WHAT IF THIS IS A DREAM list.length(PIECES) == 1
+        TAKE IT BACK RAW
+    LIQUID METAL PARTS = [PIECES[0]]
+    REPEAT PIECE in PIECES[1..list.length(PIECES)]
+        STAY HERE CUT = string.cut(PIECE, ";")
+        WHAT IF THIS IS A DREAM list.length(CUT) == 0
+            TAKE IT BACK NO CHANCE
+        STAY HERE CHARACTER = CHARACTER_OF(CUT[0])
+        WHAT IF THIS IS A DREAM CHARACTER == NO CHANCE
+            TAKE IT BACK NO CHANCE
+        PARTS = list.append(list.append(PARTS, CHARACTER), CUT[1])
+    TAKE IT BACK string.join(PARTS, "")
+
+# What stands between "&" and ";".
+LEARN IT WELL CHARACTER_OF(ENTITY: string) string?
+    WHAT IF THIS IS A DREAM ENTITY == "amp"
+        TAKE IT BACK "&"
+    WHAT IF THIS IS A DREAM ENTITY == "lt"
+        TAKE IT BACK "<"
+    WHAT IF THIS IS A DREAM ENTITY == "gt"
+        TAKE IT BACK ">"
+    WHAT IF THIS IS A DREAM ENTITY == "quot"
+        TAKE IT BACK "\""
+    WHAT IF THIS IS A DREAM ENTITY == "apos"
+        TAKE IT BACK "'"
+    WHAT IF THIS IS A DREAM !string.hasPrefix(ENTITY, "#")
+        TAKE IT BACK NO CHANCE
+    LIQUID METAL CODE = int.parse(string.cut(ENTITY, "#")[1])
+    WHAT IF THIS IS A DREAM string.hasPrefix(ENTITY, "#x")
+        CODE = int.parseBase(string.cut(ENTITY, "x")[1], 16)
+    WHAT IF THIS IS A DREAM CODE == NO CHANCE
+        TAKE IT BACK NO CHANCE
+    # Half a surrogate pair is no character.
+    WHAT IF THIS IS A DREAM CODE < 1 || CODE > 1114111 || CODE >= 55296 && CODE < 57344
+        TAKE IT BACK NO CHANCE
+    TAKE IT BACK CHARACTERS.FROM_POINT(CODE)

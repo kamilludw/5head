@@ -1,0 +1,99 @@
+## The places of an object's members in the tokens of string.jsonParse, if the value at AT is an object.
+TURN IT ON LEARN IT WELL MEMBERS(TOKENS: [string], AT: int) ({string: int}, bool)
+    LIQUID METAL PLACES: {string: int} = {}
+    WHAT IF THIS IS A DREAM TOKENS[AT] != "\{"
+        TAKE IT BACK PLACES, NEGATIVE
+    LIQUID METAL NEXT = AT + 1
+    REPEAT TOKENS[NEXT] != "\}"
+        WHAT IF THIS IS A DREAM TOKENS[NEXT] == ","
+            NEXT += 1
+        PLACES = map.put(PLACES, CONTENT_OF(TOKENS[NEXT]), NEXT + 2)
+        NEXT = AFTER(TOKENS, NEXT + 2)
+    TAKE IT BACK PLACES, AFFIRMATIVE
+
+## The members of each object in a list, if this member is a list of objects.
+TURN IT ON LEARN IT WELL OBJECTS(TOKENS: [string], M: {string: int}, NAME: string) ([{string: int}], bool)
+    LIQUID METAL ALL: [{string: int}] = []
+    STAY HERE START = M[NAME]
+    WHAT IF THIS IS A DREAM START == NO CHANCE
+        TAKE IT BACK ALL, NEGATIVE
+    WHAT IF THIS IS A DREAM TOKENS[START] != "["
+        TAKE IT BACK ALL, NEGATIVE
+    LIQUID METAL NEXT = START + 1
+    REPEAT TOKENS[NEXT] != "]"
+        WHAT IF THIS IS A DREAM TOKENS[NEXT] == ","
+            NEXT += 1
+        STAY HERE INNER, IS_OBJECT = MEMBERS(TOKENS, NEXT)
+        WHAT IF THIS IS A DREAM !IS_OBJECT
+            TAKE IT BACK ALL, NEGATIVE
+        ALL = list.append(ALL, INNER)
+        NEXT = AFTER(TOKENS, NEXT)
+    TAKE IT BACK ALL, AFFIRMATIVE
+
+# The place after the value at AT.
+LEARN IT WELL AFTER(TOKENS: [string], AT: int) int
+    LIQUID METAL DEPTH = 0
+    LIQUID METAL NEXT = AT
+    REPEAT
+        STAY HERE TOKEN = TOKENS[NEXT]
+        NEXT += 1
+        WHAT IF THIS IS A DREAM TOKEN == "\{" || TOKEN == "["
+            DEPTH += 1
+        WHAT IF THIS IS A DREAM TOKEN == "\}" || TOKEN == "]"
+            DEPTH -= 1
+        WHAT IF THIS IS A DREAM DEPTH == 0
+            TAKE IT BACK NEXT
+
+## A member's text, and whether it has one.
+TURN IT ON LEARN IT WELL TEXT_MEMBER(TOKENS: [string], M: {string: int}, NAME: string) (string, bool)
+    STAY HERE PLACE = M[NAME]
+    WHAT IF THIS IS A DREAM PLACE == NO CHANCE
+        TAKE IT BACK "", NEGATIVE
+    WHAT IF THIS IS A DREAM !string.hasPrefix(TOKENS[PLACE], "s:")
+        TAKE IT BACK "", NEGATIVE
+    TAKE IT BACK CONTENT_OF(TOKENS[PLACE]), AFFIRMATIVE
+
+## A member's integer, and whether it has one.
+TURN IT ON LEARN IT WELL INT_MEMBER(TOKENS: [string], M: {string: int}, NAME: string) (int, bool)
+    STAY HERE PLACE = M[NAME]
+    WHAT IF THIS IS A DREAM PLACE == NO CHANCE
+        TAKE IT BACK 0, NEGATIVE
+    STAY HERE N = int.parse(TOKENS[PLACE])
+    WHAT IF THIS IS A DREAM N == NO CHANCE
+        TAKE IT BACK 0, NEGATIVE
+    TAKE IT BACK N, AFFIRMATIVE
+
+## Whether a member is null or not there at all.
+TURN IT ON LEARN IT WELL IS_ABSENT(TOKENS: [string], M: {string: int}, NAME: string) bool
+    STAY HERE PLACE = M[NAME]
+    WHAT IF THIS IS A DREAM PLACE == NO CHANCE
+        TAKE IT BACK AFFIRMATIVE
+    TAKE IT BACK TOKENS[PLACE] == "null"
+
+# Tokens of texts begin with "s:".
+LEARN IT WELL CONTENT_OF(TOKEN: string) string
+    STAY HERE SOURCE = bytes.encode(TOKEN)
+    TAKE IT BACK CUT_OUT(SOURCE, 2, bytes.length(SOURCE))
+
+LEARN IT WELL CUT_OUT(SOURCE: bytes, START: int, END: int) string
+    STAY HERE PIECE = string.decode(bytes.slice(SOURCE, START, END))
+    WHAT IF THIS IS A DREAM PIECE == NO CHANCE
+        trap("texts are cut at ASCII characters")
+    TAKE IT BACK PIECE
+
+## A text as JSON.
+TURN IT ON LEARN IT WELL QUOTED(CONTENT: string) string
+    STAY HERE SOURCE = bytes.encode(CONTENT)
+    LIQUID METAL AT = 0
+    REPEAT AT < bytes.length(SOURCE)
+        STAY HERE CHARACTER = bytes.at(SOURCE, AT)
+        WHAT IF THIS IS A DREAM CHARACTER < 32 || CHARACTER == 34 || CHARACTER == 92
+            TAKE IT BACK ENCODED(CONTENT)
+        AT += 1
+    TAKE IT BACK "\"{CONTENT}\""
+
+LEARN IT WELL ENCODED(CONTENT: string) string
+    STAY HERE JSON = string.jsonEncode(["s:{CONTENT}"])
+    WHAT IF THIS IS A DREAM JSON == NO CHANCE
+        trap("every text can be written")
+    TAKE IT BACK JSON

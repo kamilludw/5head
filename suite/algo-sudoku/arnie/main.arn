@@ -1,0 +1,272 @@
+I HAVE DETAILED FILES LIB
+
+JUDGMENT DAY IS INEVITABLE PUZZLES = 300
+
+JUDGMENT DAY IS INEVITABLE SOLVES = 1500
+
+JUDGMENT DAY IS INEVITABLE CELLS = 81
+
+JUDGMENT DAY IS INEVITABLE UNITS = 27
+
+JUDGMENT DAY IS INEVITABLE ALL_DIGITS = 511
+
+# A digit for each cell, row by row; 0 is open.
+WHAT'S IN THIS GRID
+    DIGITS: [int]
+
+# Units are the rows 0-8, the columns 9-17 and the boxes 18-26. UNITS_OF has three for each cell: its row, its column and
+# its box. CELLS_OF has nine for each unit, ascending.
+WHAT'S IN THIS LAYOUT
+    UNITS_OF: [int]
+    CELLS_OF: [int]
+
+WHAT'S IN THIS BOARD
+    DIGITS: [int]
+    # For each unit the digits it has; bit D - 1 is digit D.
+    USED: [int]
+    OPEN: int
+
+WHAT'S IN THIS OUTCOME
+    GUESSES: int
+    SOLUTIONS: [GRID]
+
+IT'S SHOWTIME
+    STAY HERE UNITS_AND_CELLS = MAKE_LAYOUT()
+    LIQUID METAL STATE = LIB.SEEDED(1)
+    LIQUID METAL MADE: [GRID] = []
+    REPEAT list.length(MADE) < PUZZLES
+        STAY HERE PUZZLE, NEXT = MAKE_PUZZLE(UNITS_AND_CELLS, STATE)
+        MADE = list.append(MADE, PUZZLE)
+        STATE = NEXT
+    STAY HERE ALL = MADE
+    LIB.RUN((I: int) int => ITERATION(UNITS_AND_CELLS, ALL, I))
+
+LEARN IT WELL MAKE_LAYOUT() LAYOUT
+    LIQUID METAL UNITS_OF: [int] = []
+    LIQUID METAL CELLS_OF = COUNTED(UNITS * 9)
+    LIQUID METAL CELL = 0
+    REPEAT CELL < CELLS
+        STAY HERE ROW = CELL / 9
+        STAY HERE COLUMN = CELL % 9
+        STAY HERE BOX = ROW / 3 * 3 + COLUMN / 3
+        REPEAT UNIT in [ROW, 9 + COLUMN, 18 + BOX]
+            UNITS_OF = list.append(UNITS_OF, UNIT)
+        CELLS_OF = list.put(CELLS_OF, ROW * 9 + COLUMN, CELL)
+        CELLS_OF = list.put(CELLS_OF, (9 + COLUMN) * 9 + ROW, CELL)
+        CELLS_OF = list.put(CELLS_OF, (18 + BOX) * 9 + ROW % 3 * 3 + COLUMN % 3, CELL)
+        CELL += 1
+    TAKE IT BACK LAYOUT(UNITS_OF = UNITS_OF, CELLS_OF = CELLS_OF)
+
+# The numbers from 0 up to COUNT.
+LEARN IT WELL COUNTED(COUNT: int) [int]
+    LIQUID METAL ALL: [int] = []
+    REPEAT list.length(ALL) < COUNT
+        ALL = list.append(ALL, list.length(ALL))
+    TAKE IT BACK ALL
+
+LEARN IT WELL MAKE_PUZZLE(L: LAYOUT, SEED: int) (GRID, int)
+    LIQUID METAL STATE = SEED
+    LIQUID METAL SEEDS: [int] = []
+    REPEAT list.length(SEEDS) < CELLS
+        SEEDS = list.append(SEEDS, 0)
+    REPEAT UNIT in [18, 22, 26]
+        STAY HERE DIGITS, NEXT = SHUFFLED([1, 2, 3, 4, 5, 6, 7, 8, 9], STATE)
+        STATE = NEXT
+        REPEAT N, DIGIT in DIGITS
+            SEEDS = list.put(SEEDS, L.CELLS_OF[UNIT * 9 + N], DIGIT)
+    LIQUID METAL PUZZLE = SEARCH(L, NEW_BOARD(L, SEEDS), 1).SOLUTIONS[0].DIGITS
+    STAY HERE ORDER, AFTER = SHUFFLED(COUNTED(CELLS), STATE)
+    REPEAT CELL in ORDER
+        STAY HERE DIGIT = PUZZLE[CELL]
+        PUZZLE = list.put(PUZZLE, CELL, 0)
+        WHAT IF THIS IS A DREAM list.length(SEARCH(L, NEW_BOARD(L, PUZZLE), 2).SOLUTIONS) == 2
+            PUZZLE = list.put(PUZZLE, CELL, DIGIT)
+    TAKE IT BACK GRID(DIGITS = PUZZLE), AFTER
+
+LEARN IT WELL SHUFFLED(ITEMS: [int], SEED: int) ([int], int)
+    LIQUID METAL STATE = SEED
+    LIQUID METAL ORDER = ITEMS
+    LIQUID METAL I = list.length(ITEMS) - 1
+    REPEAT I > 0
+        STATE = LIB.DRAW(STATE)
+        STAY HERE OTHER = LIB.BELOW(STATE, I + 1)
+        STAY HERE MOVED = ORDER[I]
+        ORDER = list.put(ORDER, I, ORDER[OTHER])
+        ORDER = list.put(ORDER, OTHER, MOVED)
+        I -= 1
+    TAKE IT BACK ORDER, STATE
+
+LEARN IT WELL NEW_BOARD(L: LAYOUT, DIGITS: [int]) BOARD
+    LIQUID METAL USED: [int] = []
+    REPEAT list.length(USED) < UNITS
+        USED = list.append(USED, 0)
+    LIQUID METAL OPEN = CELLS
+    REPEAT CELL, DIGIT in DIGITS
+        WHAT IF THIS IS A DREAM DIGIT == 0
+            GO ON
+        OPEN -= 1
+        REPEAT UNIT in L.UNITS_OF[CELL * 3..CELL * 3 + 3]
+            USED = list.put(USED, UNIT, int.bitOr(USED[UNIT], int.rotateLeft(1, DIGIT - 1)))
+    TAKE IT BACK BOARD(DIGITS = DIGITS, USED = USED, OPEN = OPEN)
+
+# A copy of the board with one more digit, given as a mask.
+LEARN IT WELL WITH_DIGIT(L: LAYOUT, B: BOARD, CELL: int, BIT: int) BOARD
+    LIQUID METAL USED = B.USED
+    REPEAT UNIT in L.UNITS_OF[CELL * 3..CELL * 3 + 3]
+        USED = list.put(USED, UNIT, int.bitOr(USED[UNIT], BIT))
+    TAKE IT BACK BOARD(DIGITS = list.put(B.DIGITS, CELL, DIGIT_OF(BIT)), USED = USED, OPEN = B.OPEN - 1)
+
+LEARN IT WELL DIGIT_OF(BIT: int) int
+    TAKE IT BACK int.trailingZeros(BIT) + 1
+
+# The digits that may go in an open cell.
+LEARN IT WELL CANDIDATES(UNITS_OF: [int], USED: [int], CELL: int) int
+    STAY HERE IN_LINES = int.bitOr(USED[UNITS_OF[CELL * 3]], USED[UNITS_OF[CELL * 3 + 1]])
+    TAKE IT BACK int.bitXor(ALL_DIGITS, int.bitOr(IN_LINES, USED[UNITS_OF[CELL * 3 + 2]]))
+
+# Places what follows from the rules; nothing if that leads nowhere. Both passes stand in one function, and so place their
+# digits in the same two lists without a copy.
+LEARN IT WELL PROPAGATED(L: LAYOUT, B: BOARD) BOARD?
+    STAY HERE UNITS_OF = L.UNITS_OF
+    STAY HERE CELLS_OF = L.CELLS_OF
+    LIQUID METAL DIGITS = B.DIGITS
+    LIQUID METAL USED = B.USED
+    LIQUID METAL OPEN = B.OPEN
+    REPEAT
+        STAY HERE BEFORE = OPEN
+
+        # Naked singles.
+        LIQUID METAL CELL = 0
+        REPEAT CELL < CELLS
+            STAY HERE HERE = CELL
+            CELL += 1
+            WHAT IF THIS IS A DREAM DIGITS[HERE] != 0
+                GO ON
+            STAY HERE MASK = CANDIDATES(UNITS_OF, USED, HERE)
+            WHAT IF THIS IS A DREAM MASK == 0
+                TAKE IT BACK NO CHANCE
+            WHAT IF THIS IS A DREAM int.onesCount(MASK) == 1
+                DIGITS = list.put(DIGITS, HERE, DIGIT_OF(MASK))
+                USED = list.put(USED, UNITS_OF[HERE * 3], int.bitOr(USED[UNITS_OF[HERE * 3]], MASK))
+                USED = list.put(USED, UNITS_OF[HERE * 3 + 1], int.bitOr(USED[UNITS_OF[HERE * 3 + 1]], MASK))
+                USED = list.put(USED, UNITS_OF[HERE * 3 + 2], int.bitOr(USED[UNITS_OF[HERE * 3 + 2]], MASK))
+                OPEN -= 1
+
+        # Hidden singles.
+        LIQUID METAL UNIT = 0
+        REPEAT UNIT < UNITS
+            STAY HERE FIRST = UNIT * 9
+            LIQUID METAL ONCE = 0
+            LIQUID METAL TWICE = 0
+            LIQUID METAL AT = FIRST
+            REPEAT AT < FIRST + 9
+                STAY HERE HERE = CELLS_OF[AT]
+                AT += 1
+                WHAT IF THIS IS A DREAM DIGITS[HERE] != 0
+                    GO ON
+                STAY HERE MASK = CANDIDATES(UNITS_OF, USED, HERE)
+                TWICE = int.bitOr(TWICE, int.bitAnd(ONCE, MASK))
+                ONCE = int.bitOr(ONCE, MASK)
+            WHAT IF THIS IS A DREAM int.bitOr(ONCE, USED[UNIT]) != ALL_DIGITS
+                TAKE IT BACK NO CHANCE
+            UNIT += 1
+            STAY HERE HIDDEN = int.bitXor(ONCE, TWICE)
+            WHAT IF THIS IS A DREAM HIDDEN == 0
+                GO ON
+            AT = FIRST
+            REPEAT AT < FIRST + 9
+                STAY HERE HERE = CELLS_OF[AT]
+                AT += 1
+                WHAT IF THIS IS A DREAM DIGITS[HERE] != 0
+                    GO ON
+                STAY HERE MASK = int.bitAnd(CANDIDATES(UNITS_OF, USED, HERE), HIDDEN)
+                WHAT IF THIS IS A DREAM MASK == 0
+                    GO ON
+                WHAT IF THIS IS A DREAM int.onesCount(MASK) > 1
+                    TAKE IT BACK NO CHANCE
+                DIGITS = list.put(DIGITS, HERE, DIGIT_OF(MASK))
+                USED = list.put(USED, UNITS_OF[HERE * 3], int.bitOr(USED[UNITS_OF[HERE * 3]], MASK))
+                USED = list.put(USED, UNITS_OF[HERE * 3 + 1], int.bitOr(USED[UNITS_OF[HERE * 3 + 1]], MASK))
+                USED = list.put(USED, UNITS_OF[HERE * 3 + 2], int.bitOr(USED[UNITS_OF[HERE * 3 + 2]], MASK))
+                OPEN -= 1
+
+        WHAT IF THIS IS A DREAM OPEN == BEFORE
+            TAKE IT BACK BOARD(DIGITS = DIGITS, USED = USED, OPEN = OPEN)
+
+# Looks for solutions until it has LIMIT of them.
+LEARN IT WELL SEARCH(L: LAYOUT, FROM: BOARD, LIMIT: int) OUTCOME
+    STAY HERE B = PROPAGATED(L, FROM)
+    WHAT IF THIS IS A DREAM B == NO CHANCE
+        TAKE IT BACK OUTCOME(GUESSES = 0, SOLUTIONS = [])
+    WHAT IF THIS IS A DREAM B.OPEN == 0
+        TAKE IT BACK OUTCOME(GUESSES = 0, SOLUTIONS = [GRID(DIGITS = B.DIGITS)])
+    STAY HERE CELL = TIGHTEST_CELL(L.UNITS_OF, B)
+    LIQUID METAL REST = CANDIDATES(L.UNITS_OF, B.USED, CELL)
+    LIQUID METAL GUESSES = 0
+    LIQUID METAL SOLUTIONS: [GRID] = []
+    REPEAT REST != 0 && list.length(SOLUTIONS) < LIMIT
+        STAY HERE LOWEST = int.bitAnd(REST, -REST)
+        STAY HERE FOUND = SEARCH(L, WITH_DIGIT(L, B, CELL, LOWEST), LIMIT - list.length(SOLUTIONS))
+        GUESSES += 1 + FOUND.GUESSES
+        REPEAT S in FOUND.SOLUTIONS
+            SOLUTIONS = list.append(SOLUTIONS, S)
+        REST -= LOWEST
+    TAKE IT BACK OUTCOME(GUESSES = GUESSES, SOLUTIONS = SOLUTIONS)
+
+# The open cell with the fewest candidates; the first of equals.
+LEARN IT WELL TIGHTEST_CELL(UNITS_OF: [int], B: BOARD) int
+    LIQUID METAL TIGHTEST = -1
+    LIQUID METAL FEWEST = 10
+    REPEAT CELL, DIGIT in B.DIGITS
+        WHAT IF THIS IS A DREAM DIGIT != 0
+            GO ON
+        STAY HERE COUNT = int.onesCount(CANDIDATES(UNITS_OF, B.USED, CELL))
+        WHAT IF THIS IS A DREAM COUNT < FEWEST
+            FEWEST = COUNT
+            TIGHTEST = CELL
+    TAKE IT BACK TIGHTEST
+
+# An order of the rows, or columns, that keeps those of a box together.
+LEARN IT WELL DRAW_ORDER(SEED: int) ([int], int)
+    STAY HERE BANDS, AFTER_BANDS = SHUFFLED([0, 1, 2], SEED)
+    LIQUID METAL STATE = AFTER_BANDS
+    LIQUID METAL ORDER: [int] = []
+    REPEAT BAND in BANDS
+        STAY HERE LINES, NEXT = SHUFFLED([0, 1, 2], STATE)
+        STATE = NEXT
+        REPEAT LINE in LINES
+            ORDER = list.append(ORDER, BAND * 3 + LINE)
+    TAKE IT BACK ORDER, STATE
+
+# The same puzzle to a mathematician, another one to the solver.
+LEARN IT WELL DISGUISE(PUZZLE: [int], SEED: int) ([int], int)
+    STAY HERE TRANSPOSED = LIB.DRAW(SEED)
+    STAY HERE ROWS, AFTER_ROWS = DRAW_ORDER(TRANSPOSED)
+    STAY HERE COLUMNS, AFTER_COLUMNS = DRAW_ORDER(AFTER_ROWS)
+    STAY HERE DIGITS, STATE = SHUFFLED([1, 2, 3, 4, 5, 6, 7, 8, 9], AFTER_COLUMNS)
+    LIQUID METAL DISGUISED: [int] = []
+    REPEAT ROW in ROWS
+        REPEAT COLUMN in COLUMNS
+            LIQUID METAL FROM = ROW * 9 + COLUMN
+            WHAT IF THIS IS A DREAM LIB.BELOW(TRANSPOSED, 2) == 1
+                FROM = COLUMN * 9 + ROW
+            WHAT IF THIS IS A DREAM PUZZLE[FROM] == 0
+                DISGUISED = list.append(DISGUISED, 0)
+            I GUESS NOT
+                DISGUISED = list.append(DISGUISED, DIGITS[PUZZLE[FROM] - 1])
+    TAKE IT BACK DISGUISED, STATE
+
+LEARN IT WELL ITERATION(L: LAYOUT, ALL: [GRID], I: int) int
+    LIQUID METAL HASH = LIB.START()
+    LIQUID METAL STATE = LIB.SEEDED(I)
+    LIQUID METAL N = 0
+    REPEAT N < SOLVES
+        STATE = LIB.DRAW(STATE)
+        STAY HERE PUZZLE, NEXT = DISGUISE(ALL[LIB.BELOW(STATE, PUZZLES)].DIGITS, STATE)
+        STATE = NEXT
+        STAY HERE FOUND = SEARCH(L, NEW_BOARD(L, PUZZLE), 2)
+        HASH = LIB.ADD(LIB.ADD(HASH, FOUND.GUESSES), list.length(FOUND.SOLUTIONS))
+        REPEAT DIGIT in FOUND.SOLUTIONS[0].DIGITS
+            HASH = LIB.ADD(HASH, DIGIT)
+        N += 1
+    TAKE IT BACK HASH

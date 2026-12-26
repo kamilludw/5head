@@ -1,0 +1,153 @@
+I HAVE DETAILED FILES LIB
+
+JUDGMENT DAY IS INEVITABLE SCREENS = 400
+
+JUDGMENT DAY IS INEVITABLE PLANS = 24
+
+JUDGMENT DAY IS INEVITABLE AUDIENCE = 200000
+
+JUDGMENT DAY IS INEVITABLE WORDS = AUDIENCE / 32
+
+JUDGMENT DAY IS INEVITABLE REGISTERS = 4096
+
+# The hash bits that do not pick the register, plus one.
+JUDGMENT DAY IS INEVITABLE MAX_RANK = 21
+
+JUDGMENT DAY IS INEVITABLE TOP_FREQUENCY = 10
+
+# Who saw one screen: exactly, one bit per person in words of 32, and as a HyperLogLog sketch.
+WHAT'S IN THIS PANEL
+    VIEWERS: [int]
+    SKETCH: [int]
+
+IT'S SHOWTIME
+    LIQUID METAL MADE: [PANEL] = []
+    REPEAT S in LIB.MAKE_POOL(SCREENS, 2)
+        MADE = list.append(MADE, MAKE_PANEL(S))
+    STAY HERE PANELS = MADE
+    STAY HERE POWERS = INVERSE_POWERS()
+    LIB.RUN((I: int) int => ITERATION(PANELS, POWERS, I))
+
+LEARN IT WELL ITERATION(PANELS: [PANEL], POWERS: [float], I: int) int
+    LIQUID METAL HASH = LIB.START()
+    LIQUID METAL STATE = LIB.SEEDED(I)
+    LIQUID METAL N = 0
+    REPEAT N < PLANS
+        STAY HERE PLAN, NEXT = DRAW_PLAN(STATE)
+        STATE = NEXT
+        REPEAT REACH in REACH_CURVE(PANELS, PLAN)
+            HASH = LIB.ADD(HASH, REACH)
+        REPEAT PEOPLE in FREQUENCIES(PANELS, PLAN)
+            HASH = LIB.ADD(HASH, PEOPLE)
+        HASH = LIB.ADD_FLOAT(HASH, ESTIMATE_REACH(PANELS, PLAN, POWERS))
+        N += 1
+    TAKE IT BACK HASH
+
+# Places in the pool, in the order drawn.
+LEARN IT WELL DRAW_PLAN(SEED: int) ({int}, int)
+    LIQUID METAL STATE = LIB.DRAW(SEED)
+    STAY HERE SIZE = 6 + LIB.BELOW(STATE, 15)
+    LIQUID METAL CHOSEN: {int} = {}
+    REPEAT set.length(CHOSEN) < SIZE
+        STATE = LIB.DRAW(STATE)
+        CHOSEN = set.add(CHOSEN, LIB.BELOW(STATE, SCREENS))
+    TAKE IT BACK CHOSEN, STATE
+
+# The exact reach after each screen of the plan.
+LEARN IT WELL REACH_CURVE(PANELS: [PANEL], PLAN: {int}) [int]
+    LIQUID METAL UNION = ZEROES(WORDS)
+    LIQUID METAL CURVE: [int] = []
+    REPEAT SCREEN in PLAN
+        LIQUID METAL REACH = 0
+        REPEAT W, VIEWERS in PANELS[SCREEN].VIEWERS
+            STAY HERE SEEN = int.bitOr(UNION[W], VIEWERS)
+            UNION = list.put(UNION, W, SEEN)
+            REACH += int.onesCount(SEEN)
+        CURVE = list.append(CURVE, REACH)
+    TAKE IT BACK CURVE
+
+# How many people saw the plan once, twice, and so on; the last entry is TOP_FREQUENCY or more.
+LEARN IT WELL FREQUENCIES(PANELS: [PANEL], PLAN: {int}) [int]
+    LIQUID METAL CONTACTS = ZEROES(AUDIENCE)
+    REPEAT SCREEN in PLAN
+        REPEAT W, VIEWERS in PANELS[SCREEN].VIEWERS
+            LIQUID METAL WORD = VIEWERS
+            REPEAT WORD != 0
+                STAY HERE PERSON = W * 32 + int.trailingZeros(WORD)
+                CONTACTS = list.put(CONTACTS, PERSON, CONTACTS[PERSON] + 1)
+                WORD = int.bitAnd(WORD, WORD - 1)
+    LIQUID METAL PEOPLE = ZEROES(TOP_FREQUENCY + 1)
+    REPEAT COUNT in CONTACTS
+        STAY HERE TIMES = SMALLER(COUNT, TOP_FREQUENCY)
+        PEOPLE = list.put(PEOPLE, TIMES, PEOPLE[TIMES] + 1)
+    TAKE IT BACK PEOPLE[1..TOP_FREQUENCY + 1]
+
+LEARN IT WELL ESTIMATE_REACH(PANELS: [PANEL], PLAN: {int}, POWERS: [float]) float
+    LIQUID METAL UNION = ZEROES(REGISTERS)
+    REPEAT SCREEN in PLAN
+        REPEAT REGISTER, RANK in PANELS[SCREEN].SKETCH
+            UNION = list.put(UNION, REGISTER, LARGER(UNION[REGISTER], RANK))
+    LIQUID METAL SUM = 0.0
+    LIQUID METAL ZERO_COUNT = 0
+    REPEAT RANK in UNION
+        SUM += POWERS[RANK]
+        WHAT IF THIS IS A DREAM RANK == 0
+            ZERO_COUNT += 1
+    STAY HERE M = float.fromInt(REGISTERS)
+    # The first factor corrects the bias: 0.7213 / (1 + 1.079 / REGISTERS).
+    STAY HERE ESTIMATE = 0.7211100396160289 * M * M / SUM
+    WHAT IF THIS IS A DREAM ESTIMATE <= 2.5 * M && ZERO_COUNT > 0
+        TAKE IT BACK M * LIB.LN(M / float.fromInt(ZERO_COUNT))
+    TAKE IT BACK ESTIMATE
+
+LEARN IT WELL MAKE_PANEL(S: LIB.SCREEN) PANEL
+    LIQUID METAL VIEWERS = ZEROES(WORDS)
+    LIQUID METAL SKETCH = ZEROES(REGISTERS)
+    LIQUID METAL STATE = LIB.SEEDED(S.ID)
+    LIQUID METAL N = 0
+    REPEAT N < S.WEEKLY_IMPRESSIONS / 4
+        STATE = LIB.DRAW(STATE)
+        STAY HERE U = LIB.FRACTION(STATE)
+        STAY HERE PERSON = LIB.WHOLE(U * U * float.fromInt(AUDIENCE))
+        STAY HERE WORD = PERSON / 32
+        VIEWERS = list.put(VIEWERS, WORD, int.bitOr(VIEWERS[WORD], int.rotateLeft(1, PERSON % 32)))
+        STAY HERE MIXED = MIX(PERSON + 1)
+        STAY HERE REGISTER = MIXED / 1048576
+        # The low 20 bits and a guard bit, which ends the run of zeros where the hash does.
+        STAY HERE RANK = int.leadingZeros(MIXED % 1048576 * 2 + 1) - 42
+        SKETCH = list.put(SKETCH, REGISTER, LARGER(SKETCH[REGISTER], RANK))
+        N += 1
+    TAKE IT BACK PANEL(VIEWERS = VIEWERS, SKETCH = SKETCH)
+
+# The murmur3 finaliser.
+LEARN IT WELL MIX(N: int) int
+    STAY HERE A = TIMES_32(int.bitXor(N, N / 65536), 2246822507)
+    STAY HERE B = TIMES_32(int.bitXor(A, A / 8192), 3266489909)
+    TAKE IT BACK int.bitXor(B, B / 65536)
+
+# The low 32 bits of a product, in halves because an int would overflow.
+LEARN IT WELL TIMES_32(A: int, B: int) int
+    STAY HERE HIGH = A / 65536 * B % 65536
+    TAKE IT BACK (HIGH * 65536 + A % 65536 * B) % 4294967296
+
+LEARN IT WELL INVERSE_POWERS() [float]
+    LIQUID METAL POWERS: [float] = []
+    REPEAT list.length(POWERS) <= MAX_RANK
+        POWERS = list.append(POWERS, 1.0 / float.fromInt(int.rotateLeft(1, list.length(POWERS))))
+    TAKE IT BACK POWERS
+
+LEARN IT WELL ZEROES(COUNT: int) [int]
+    LIQUID METAL ZEROS: [int] = []
+    REPEAT list.length(ZEROS) < COUNT
+        ZEROS = list.append(ZEROS, 0)
+    TAKE IT BACK ZEROS
+
+LEARN IT WELL SMALLER(A: int, B: int) int
+    WHAT IF THIS IS A DREAM A < B
+        TAKE IT BACK A
+    TAKE IT BACK B
+
+LEARN IT WELL LARGER(A: int, B: int) int
+    WHAT IF THIS IS A DREAM A > B
+        TAKE IT BACK A
+    TAKE IT BACK B

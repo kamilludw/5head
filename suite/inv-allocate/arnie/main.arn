@@ -1,0 +1,381 @@
+I HAVE DETAILED FILES LIB
+
+JUDGMENT DAY IS INEVITABLE SCREENS = 600
+
+JUDGMENT DAY IS INEVITABLE CAMPAIGN_COUNT = 60
+
+# Impressions are allocated in blocks of this many.
+JUDGMENT DAY IS INEVITABLE BLOCK = 1000
+
+# The nodes of the network: these two, then the campaigns, then the slots.
+JUDGMENT DAY IS INEVITABLE SOURCE = 0
+
+JUDGMENT DAY IS INEVITABLE SINK = 1
+
+JUDGMENT DAY IS INEVITABLE FIRST_CAMPAIGN = 2
+
+JUDGMENT DAY IS INEVITABLE FIRST_SLOT = FIRST_CAMPAIGN + CAMPAIGN_COUNT
+
+# More than any distance or flow.
+JUDGMENT DAY IS INEVITABLE UNLIMITED = 1000000000
+
+# A screen in one daypart, with the blocks a week holds.
+WHAT'S IN THIS SLOT
+    SCREEN: LIB.SCREEN
+    DAYPART: int
+    CAPACITY: int
+
+# VENUE_PENALTIES says what a block on each targeted venue costs on top of the screen's own price. Bit D of DAYPARTS is
+# set if daypart D is targeted.
+WHAT'S IN THIS CAMPAIGN
+    ID: int
+    GOAL: int
+    COUNTRIES: {string}
+    VENUE_PENALTIES: {string: int}
+    DAYPARTS: int
+    CATEGORY: int
+
+WHAT'S IN THIS LINK
+    FROM: int
+    TO: int
+    CAPACITY: int
+    COST: int
+
+# CAMPAIGN C has the links from FIRST_LINKS[C] up to FIRST_LINKS[C + 1]: one from the source, then one for each slot.
+WHAT'S IN THIS PLAN
+    LINKS: [LINK]
+    FIRST_LINKS: [int]
+
+WHAT'S IN THIS EDGE
+    TO: int
+    COST: int
+
+# Link L is edge 2 * L, and the edge behind it is its reverse, whose capacity is the flow. Node N is left by the edges
+# LEAVING[STARTS[N]..STARTS[N + 1]].
+WHAT'S IN THIS NETWORK
+    EDGES: [EDGE]
+    CAPACITIES: [int]
+    LEAVING: [int]
+    STARTS: [int]
+
+WHAT'S IN THIS FLOW
+    BLOCKS: int
+    COST: int
+    RESIDUALS: [int]
+
+# What a node of a depth-first search was doing when the search left it through EDGE.
+WHAT'S IN THIS VISIT
+    EDGE: int
+    LIMIT: int
+    SENT: int
+
+WHAT'S IN THIS SHARE
+    SLOT: int
+    BLOCKS: int
+
+WHAT'S IN THIS ALLOCATION
+    DELIVERED: int
+    SHORTFALL: int
+    COST: int
+    SHARES: [SHARE]
+
+IT'S SHOWTIME
+    STAY HERE SLOTS = MAKE_SLOTS()
+    LIB.RUN((I: int) int => ITERATION(SLOTS, I))
+
+LEARN IT WELL MAKE_SLOTS() [SLOT]
+    STAY HERE DAYPART_STARTS = [0, 6, 10, 16, 20]
+    LIQUID METAL SLOTS: [SLOT] = []
+    REPEAT S in LIB.MAKE_POOL(SCREENS, 4)
+        LIQUID METAL TOTALS = [0, 0, 0, 0, 0]
+        REPEAT HOUR, EXPECTED in LIB.HOURLY_IMPRESSIONS(S)
+            LIQUID METAL DAYPART = 4
+            REPEAT DAYPART_STARTS[DAYPART] > HOUR % 24
+                DAYPART -= 1
+            TOTALS = list.put(TOTALS, DAYPART, TOTALS[DAYPART] + EXPECTED)
+        REPEAT DAYPART, TOTAL in TOTALS
+            WHAT IF THIS IS A DREAM TOTAL >= BLOCK
+                SLOTS = list.append(SLOTS, SLOT(SCREEN = S, DAYPART = DAYPART, CAPACITY = TOTAL / BLOCK))
+    TAKE IT BACK SLOTS
+
+LEARN IT WELL ITERATION(SLOTS: [SLOT], I: int) int
+    LIQUID METAL STATE = LIB.SEEDED(I)
+    LIQUID METAL FREE_BLOCKS: [int] = []
+    REPEAT S in SLOTS
+        STATE = LIB.DRAW(STATE)
+        FREE_BLOCKS = list.append(FREE_BLOCKS, S.CAPACITY - S.CAPACITY * LIB.BELOW(STATE, 60) / 100)
+    LIQUID METAL CAMPAIGNS: [CAMPAIGN] = []
+    REPEAT list.length(CAMPAIGNS) < CAMPAIGN_COUNT
+        STAY HERE DRAWN, NEXT = DRAW_CAMPAIGN(list.length(CAMPAIGNS) + 1, STATE)
+        CAMPAIGNS = list.append(CAMPAIGNS, DRAWN)
+        STATE = NEXT
+
+    STAY HERE OPTIONS = MAKE_PLAN(CAMPAIGNS, SLOTS, FREE_BLOCKS)
+    STAY HERE BEST = CHEAPEST_FLOW(MAKE_NETWORK(OPTIONS.LINKS, FIRST_SLOT + list.length(SLOTS)))
+    LIQUID METAL FOUND: [ALLOCATION] = []
+    REPEAT PLACE, _ in CAMPAIGNS
+        FOUND = list.append(FOUND, ALLOCATE(OPTIONS, PLACE, BEST.RESIDUALS))
+    STAY HERE ALLOCATIONS = FOUND
+
+    LIQUID METAL HASH = LIB.ADD(LIB.ADD(LIB.START(), BEST.BLOCKS), BEST.COST)
+    LIQUID METAL PLACES: [int] = []
+    REPEAT PLACE, _ in ALLOCATIONS
+        PLACES = list.append(PLACES, PLACE)
+    # Stable, and the campaigns are in the order of their ids.
+    REPEAT PLACE in PLACES.sortby((PLACE: int) int => -ALLOCATIONS[PLACE].SHORTFALL)
+        HASH = ADD_ALLOCATION(LIB.ADD(HASH, CAMPAIGNS[PLACE].ID), ALLOCATIONS[PLACE], SLOTS)
+    TAKE IT BACK HASH
+
+LEARN IT WELL DRAW_CAMPAIGN(ID: int, SEED: int) (CAMPAIGN, int)
+    STAY HERE GOAL = LIB.DRAW(SEED)
+    LIQUID METAL STATE = GOAL
+    LIQUID METAL COUNTRIES: {string} = {}
+    REPEAT COUNTRY in LIB.COUNTRIES()
+        STATE = LIB.DRAW(STATE)
+        WHAT IF THIS IS A DREAM LIB.BELOW(STATE, 4) == 0
+            COUNTRIES = set.add(COUNTRIES, COUNTRY)
+    LIQUID METAL PENALTIES: {string: int} = {}
+    REPEAT VENUE in LIB.VENUES()
+        STATE = LIB.DRAW(STATE)
+        STAY HERE PENALTY = LIB.BELOW(STATE, 12)
+        WHAT IF THIS IS A DREAM PENALTY < 8
+            PENALTIES = map.put(PENALTIES, VENUE, PENALTY)
+    STAY HERE DAYPARTS = LIB.DRAW(STATE)
+    STAY HERE CATEGORY = LIB.DRAW(DAYPARTS)
+    TAKE IT BACK CAMPAIGN(
+        ID = ID,
+        GOAL = 100 + LIB.BELOW(GOAL, 900),
+        COUNTRIES = COUNTRIES,
+        VENUE_PENALTIES = PENALTIES,
+        DAYPARTS = 1 + LIB.BELOW(DAYPARTS, 31),
+        CATEGORY = LIB.BELOW(CATEGORY, 24)
+    ), CATEGORY
+
+# The cost of a block of this slot, absent if the campaign does not target it.
+LEARN IT WELL BLOCK_COST(C: CAMPAIGN, S: SLOT) int?
+    WHAT IF THIS IS A DREAM !HAS_BIT(C.DAYPARTS, S.DAYPART) || HAS_BIT(S.SCREEN.BLOCKED_CATEGORIES, C.CATEGORY)
+        TAKE IT BACK NO CHANCE
+    WHAT IF THIS IS A DREAM !set.contains(C.COUNTRIES, S.SCREEN.COUNTRY)
+        TAKE IT BACK NO CHANCE
+    STAY HERE PENALTY = C.VENUE_PENALTIES[S.SCREEN.VENUE]
+    WHAT IF THIS IS A DREAM PENALTY == NO CHANCE
+        TAKE IT BACK NO CHANCE
+    TAKE IT BACK 1 + S.SCREEN.FLOOR_CENTS / 200 + PENALTY
+
+LEARN IT WELL HAS_BIT(MASK: int, BIT: int) bool
+    TAKE IT BACK int.bitAnd(MASK, int.rotateLeft(1, BIT)) != 0
+
+# The order of the links decides which of several equally good answers comes out.
+LEARN IT WELL MAKE_PLAN(CAMPAIGNS: [CAMPAIGN], SLOTS: [SLOT], FREE_BLOCKS: [int]) PLAN
+    LIQUID METAL LINKS: [LINK] = []
+    REPEAT PLACE, BLOCKS in FREE_BLOCKS
+        LINKS = list.append(LINKS, LINK(FROM = FIRST_SLOT + PLACE, TO = SINK, CAPACITY = BLOCKS, COST = 0))
+    LIQUID METAL FIRST_LINKS = [list.length(LINKS)]
+    REPEAT NUMBER, C in CAMPAIGNS
+        STAY HERE NODE = FIRST_CAMPAIGN + NUMBER
+        LINKS = list.append(LINKS, LINK(FROM = SOURCE, TO = NODE, CAPACITY = C.GOAL, COST = 0))
+        REPEAT PLACE, S in SLOTS
+            STAY HERE COST = BLOCK_COST(C, S)
+            WHAT IF THIS IS A DREAM COST != NO CHANCE
+                LINKS = list.append(LINKS, LINK(FROM = NODE, TO = FIRST_SLOT + PLACE, CAPACITY = C.GOAL, COST = COST))
+        FIRST_LINKS = list.append(FIRST_LINKS, list.length(LINKS))
+    TAKE IT BACK PLAN(LINKS = LINKS, FIRST_LINKS = FIRST_LINKS)
+
+LEARN IT WELL MAKE_NETWORK(LINKS: [LINK], NODE_COUNT: int) NETWORK
+    LIQUID METAL EDGES: [EDGE] = []
+    LIQUID METAL CAPACITIES: [int] = []
+    LIQUID METAL STARTS = REPEATED(0, NODE_COUNT + 1)
+    REPEAT L in LINKS
+        EDGES = list.append(EDGES, EDGE(TO = L.TO, COST = L.COST))
+        EDGES = list.append(EDGES, EDGE(TO = L.FROM, COST = -L.COST))
+        CAPACITIES = list.append(CAPACITIES, L.CAPACITY)
+        CAPACITIES = list.append(CAPACITIES, 0)
+        STARTS = list.put(STARTS, L.FROM, STARTS[L.FROM] + 1)
+        STARTS = list.put(STARTS, L.TO, STARTS[L.TO] + 1)
+    # Counts become ends; filling from the back then turns the ends into starts.
+    LIQUID METAL END = 0
+    LIQUID METAL NODE = 0
+    REPEAT NODE <= NODE_COUNT
+        END += STARTS[NODE]
+        STARTS = list.put(STARTS, NODE, END)
+        NODE += 1
+    LIQUID METAL LEAVING = REPEATED(0, END)
+    LIQUID METAL E = END - 1
+    REPEAT E >= 0
+        STAY HERE FROM = EDGES[REVERSE_OF(E)].TO
+        STARTS = list.put(STARTS, FROM, STARTS[FROM] - 1)
+        LEAVING = list.put(LEAVING, STARTS[FROM], E)
+        E -= 1
+    TAKE IT BACK NETWORK(EDGES = EDGES, CAPACITIES = CAPACITIES, LEAVING = LEAVING, STARTS = STARTS)
+
+LEARN IT WELL REVERSE_OF(E: int) int
+    TAKE IT BACK int.bitXor(E, 1)
+
+LEARN IT WELL REPEATED(VALUE: int, COUNT: int) [int]
+    LIQUID METAL VALUES: [int] = []
+    REPEAT list.length(VALUES) < COUNT
+        VALUES = list.append(VALUES, VALUE)
+    TAKE IT BACK VALUES
+
+# As much as possible from source to sink, at the lowest cost for that amount. Costs must not be negative.
+LEARN IT WELL CHEAPEST_FLOW(N: NETWORK) FLOW
+    LIQUID METAL RESIDUALS = N.CAPACITIES
+    LIQUID METAL POTENTIALS = REPEATED(0, list.length(N.STARTS) - 1)
+    LIQUID METAL BLOCKS = 0
+    LIQUID METAL COST = 0
+    REPEAT
+        STAY HERE DISTANCES = FIND_DISTANCES(N, RESIDUALS, POTENTIALS)
+        STAY HERE FARTHEST = DISTANCES[SINK]
+        WHAT IF THIS IS A DREAM FARTHEST == UNLIMITED
+            TAKE IT BACK FLOW(BLOCKS = BLOCKS, COST = COST, RESIDUALS = RESIDUALS)
+        # The shortest paths to the sink become free under reduced costs.
+        REPEAT NODE, DISTANCE in DISTANCES
+            POTENTIALS = list.put(POTENTIALS, NODE, POTENTIALS[NODE] + SMALLER(DISTANCE, FARTHEST))
+        REPEAT
+            STAY HERE LEVELS = FIND_LEVELS(N, RESIDUALS, POTENTIALS)
+            WHAT IF THIS IS A DREAM LEVELS[SINK] < 0
+                ABORT MISSION
+
+            # A blocking flow: depth first along free edges, one level at a time. NEXT_EDGES has the first edge of each
+            # node that is not used up. A recursive function would copy the residuals.
+            LIQUID METAL NEXT_EDGES = N.STARTS
+            LIQUID METAL VISITS: [VISIT] = []
+            LIQUID METAL DEPTH = 0
+            LIQUID METAL NODE = SOURCE
+            LIQUID METAL LIMIT = UNLIMITED
+            LIQUID METAL SENT = 0
+            REPEAT
+                LIQUID METAL AT = NEXT_EDGES[NODE]
+                REPEAT SENT < LIMIT && AT < N.STARTS[NODE + 1]
+                    STAY HERE LEAVING = N.LEAVING[AT]
+                    STAY HERE TAKEN = N.EDGES[LEAVING]
+                    WHAT IF THIS IS A DREAM RESIDUALS[LEAVING] > 0 && LEVELS[TAKEN.TO] == LEVELS[NODE] + 1 && TAKEN.COST + POTENTIALS[NODE] == POTENTIALS[TAKEN.TO]
+                        ABORT MISSION
+                    AT += 1
+                NEXT_EDGES = list.put(NEXT_EDGES, NODE, AT)
+                WHAT IF THIS IS A DREAM SENT < LIMIT && AT < N.STARTS[NODE + 1]
+                    STAY HERE LEFT_BY = VISIT(EDGE = N.LEAVING[AT], LIMIT = LIMIT, SENT = SENT)
+                    WHAT IF THIS IS A DREAM DEPTH < list.length(VISITS)
+                        VISITS = list.put(VISITS, DEPTH, LEFT_BY)
+                    I GUESS NOT
+                        VISITS = list.append(VISITS, LEFT_BY)
+                    DEPTH += 1
+                    LIMIT = SMALLER(RESIDUALS[LEFT_BY.EDGE], LIMIT - SENT)
+                    NODE = N.EDGES[LEFT_BY.EDGE].TO
+                    SENT = 0
+                    WHAT IF THIS IS A DREAM NODE == SINK
+                        SENT = LIMIT
+                    GO ON
+
+                WHAT IF THIS IS A DREAM DEPTH == 0
+                    ABORT MISSION
+                DEPTH -= 1
+                STAY HERE BACK = VISITS[DEPTH]
+                STAY HERE REVERSE = REVERSE_OF(BACK.EDGE)
+                RESIDUALS = list.put(RESIDUALS, BACK.EDGE, RESIDUALS[BACK.EDGE] - SENT)
+                RESIDUALS = list.put(RESIDUALS, REVERSE, RESIDUALS[REVERSE] + SENT)
+                NODE = N.EDGES[REVERSE].TO
+                LIMIT = BACK.LIMIT
+                SENT += BACK.SENT
+                WHAT IF THIS IS A DREAM SENT < LIMIT
+                    NEXT_EDGES = list.put(NEXT_EDGES, NODE, NEXT_EDGES[NODE] + 1)
+            BLOCKS += SENT
+            COST += SENT * (POTENTIALS[SINK] - POTENTIALS[SOURCE])
+
+# From the source under reduced costs; right only up to the distance of the sink. Costs are small integers, so there is
+# a bucket for each distance: BUCKETS has its last entry, and an entry is a node and the entry before it.
+LEARN IT WELL FIND_DISTANCES(N: NETWORK, RESIDUALS: [int], POTENTIALS: [int]) [int]
+    LIQUID METAL DISTANCES = REPEATED(UNLIMITED, list.length(POTENTIALS))
+    DISTANCES = list.put(DISTANCES, SOURCE, 0)
+    LIQUID METAL BUCKETS = [0]
+    LIQUID METAL NODES = [SOURCE]
+    LIQUID METAL EARLIER = [-1]
+    LIQUID METAL DISTANCE = 0
+    REPEAT DISTANCE < list.length(BUCKETS) && DISTANCE < DISTANCES[SINK]
+        STAY HERE ENTRY = BUCKETS[DISTANCE]
+        WHAT IF THIS IS A DREAM ENTRY < 0
+            DISTANCE += 1
+            GO ON
+        BUCKETS = list.put(BUCKETS, DISTANCE, EARLIER[ENTRY])
+        STAY HERE NODE = NODES[ENTRY]
+        WHAT IF THIS IS A DREAM DISTANCES[NODE] != DISTANCE
+            GO ON
+        LIQUID METAL AT = N.STARTS[NODE]
+        REPEAT AT < N.STARTS[NODE + 1]
+            STAY HERE LEAVING = N.LEAVING[AT]
+            AT += 1
+            WHAT IF THIS IS A DREAM RESIDUALS[LEAVING] == 0
+                GO ON
+            STAY HERE TAKEN = N.EDGES[LEAVING]
+            STAY HERE NEXT = DISTANCE + TAKEN.COST + POTENTIALS[NODE] - POTENTIALS[TAKEN.TO]
+            WHAT IF THIS IS A DREAM NEXT >= DISTANCES[TAKEN.TO]
+                GO ON
+            DISTANCES = list.put(DISTANCES, TAKEN.TO, NEXT)
+            REPEAT list.length(BUCKETS) <= NEXT
+                BUCKETS = list.append(BUCKETS, -1)
+            EARLIER = list.append(EARLIER, BUCKETS[NEXT])
+            NODES = list.append(NODES, TAKEN.TO)
+            BUCKETS = list.put(BUCKETS, NEXT, list.length(NODES) - 1)
+    TAKE IT BACK DISTANCES
+
+# Steps from the source over free edges, -1 for nodes out of reach.
+LEARN IT WELL FIND_LEVELS(N: NETWORK, RESIDUALS: [int], POTENTIALS: [int]) [int]
+    LIQUID METAL LEVELS = REPEATED(-1, list.length(POTENTIALS))
+    LEVELS = list.put(LEVELS, SOURCE, 0)
+    LIQUID METAL QUEUE = [SOURCE]
+    LIQUID METAL SERVED = 0
+    REPEAT SERVED < list.length(QUEUE)
+        STAY HERE NODE = QUEUE[SERVED]
+        SERVED += 1
+        LIQUID METAL AT = N.STARTS[NODE]
+        REPEAT AT < N.STARTS[NODE + 1]
+            STAY HERE LEAVING = N.LEAVING[AT]
+            AT += 1
+            STAY HERE TAKEN = N.EDGES[LEAVING]
+            WHAT IF THIS IS A DREAM RESIDUALS[LEAVING] == 0 || LEVELS[TAKEN.TO] >= 0 || TAKEN.COST + POTENTIALS[NODE] != POTENTIALS[TAKEN.TO]
+                GO ON
+            LEVELS = list.put(LEVELS, TAKEN.TO, LEVELS[NODE] + 1)
+            QUEUE = list.append(QUEUE, TAKEN.TO)
+    TAKE IT BACK LEVELS
+
+LEARN IT WELL ALLOCATE(OPTIONS: PLAN, NUMBER: int, RESIDUALS: [int]) ALLOCATION
+    LIQUID METAL L = OPTIONS.FIRST_LINKS[NUMBER]
+    STAY HERE GOAL = OPTIONS.LINKS[L].CAPACITY
+    LIQUID METAL DELIVERED = 0
+    LIQUID METAL COST = 0
+    LIQUID METAL FOUND: [SHARE] = []
+    LIQUID METAL PLACES: [int] = []
+    L += 1
+    REPEAT L < OPTIONS.FIRST_LINKS[NUMBER + 1]
+        STAY HERE BLOCKS = RESIDUALS[REVERSE_OF(2 * L)]
+        WHAT IF THIS IS A DREAM BLOCKS > 0
+            DELIVERED += BLOCKS
+            COST += BLOCKS * OPTIONS.LINKS[L].COST
+            PLACES = list.append(PLACES, list.length(FOUND))
+            FOUND = list.append(FOUND, SHARE(SLOT = OPTIONS.LINKS[L].TO - FIRST_SLOT, BLOCKS = BLOCKS))
+        L += 1
+    # Stable, and the slots are in the order of screen and daypart.
+    STAY HERE UNSORTED = FOUND
+    LIQUID METAL SHARES: [SHARE] = []
+    REPEAT PLACE in PLACES.sortby((PLACE: int) int => -UNSORTED[PLACE].BLOCKS)
+        SHARES = list.append(SHARES, UNSORTED[PLACE])
+    TAKE IT BACK ALLOCATION(DELIVERED = DELIVERED, SHORTFALL = GOAL - DELIVERED, COST = COST, SHARES = SHARES)
+
+LEARN IT WELL ADD_ALLOCATION(HASH: int, A: ALLOCATION, SLOTS: [SLOT]) int
+    LIQUID METAL SCREENS_USED: {int} = {}
+    REPEAT S in A.SHARES
+        SCREENS_USED = set.add(SCREENS_USED, SLOTS[S.SLOT].SCREEN.ID)
+    LIQUID METAL AVERAGE_COST = 0.0
+    WHAT IF THIS IS A DREAM A.DELIVERED > 0
+        AVERAGE_COST = float.fromInt(A.COST) / float.fromInt(A.DELIVERED)
+    LIQUID METAL NEXT = LIB.ADD(LIB.ADD(HASH, A.DELIVERED), A.SHORTFALL)
+    NEXT = LIB.ADD_FLOAT(LIB.ADD(NEXT, set.length(SCREENS_USED)), AVERAGE_COST)
+    REPEAT S in A.SHARES
+        STAY HERE SOLD = SLOTS[S.SLOT]
+        NEXT = LIB.ADD(LIB.ADD(LIB.ADD(NEXT, SOLD.SCREEN.ID), SOLD.DAYPART), S.BLOCKS)
+    TAKE IT BACK NEXT
+
+LEARN IT WELL SMALLER(A: int, B: int) int
+    WHAT IF THIS IS A DREAM A < B
+        TAKE IT BACK A
+    TAKE IT BACK B

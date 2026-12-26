@@ -1,0 +1,122 @@
+I HAVE DETAILED FILES LIB
+
+## What stands for a bad sequence.
+TURN IT ON JUDGMENT DAY IS INEVITABLE REPLACEMENT = 65533
+
+## The code points, and how many replacements are among them: one for every maximal subpart of a bad sequence.
+TURN IT ON LEARN IT WELL DECODE_UTF8(SOURCE: bytes) ([int], int)
+    STAY HERE SIZE = bytes.length(SOURCE)
+    LIQUID METAL CODE_POINTS: [int] = []
+    LIQUID METAL REPLACEMENTS = 0
+    LIQUID METAL AT = 0
+    REPEAT AT < SIZE
+        STAY HERE FIRST = bytes.at(SOURCE, AT)
+        AT += 1
+        WHAT IF THIS IS A DREAM FIRST < 128
+            CODE_POINTS = list.append(CODE_POINTS, FIRST)
+            GO ON
+        LIQUID METAL MISSING = CONTINUATIONS_AFTER(FIRST)
+        WHAT IF THIS IS A DREAM MISSING == 0
+            CODE_POINTS = list.append(CODE_POINTS, REPLACEMENT)
+            REPLACEMENTS += 1
+            GO ON
+        LIQUID METAL CODE_POINT = FIRST % int.rotateLeft(64, -MISSING)
+        # What the next byte may be.
+        LIQUID METAL LEAST = LEAST_AFTER(FIRST)
+        LIQUID METAL MOST = MOST_AFTER(FIRST)
+        REPEAT MISSING > 0 && AT < SIZE && bytes.at(SOURCE, AT) >= LEAST && bytes.at(SOURCE, AT) <= MOST
+            CODE_POINT = CODE_POINT * 64 + bytes.at(SOURCE, AT) % 64
+            AT += 1
+            MISSING -= 1
+            LEAST = 128
+            MOST = 191
+        WHAT IF THIS IS A DREAM MISSING > 0
+            CODE_POINT = REPLACEMENT
+            REPLACEMENTS += 1
+        CODE_POINTS = list.append(CODE_POINTS, CODE_POINT)
+    TAKE IT BACK CODE_POINTS, REPLACEMENTS
+
+# 0 for a byte that cannot start a sequence of several.
+LEARN IT WELL CONTINUATIONS_AFTER(FIRST: int) int
+    WHAT IF THIS IS A DREAM FIRST < 194 || FIRST > 244
+        TAKE IT BACK 0
+    WHAT IF THIS IS A DREAM FIRST < 224
+        TAKE IT BACK 1
+    WHAT IF THIS IS A DREAM FIRST < 240
+        TAKE IT BACK 2
+    TAKE IT BACK 3
+
+# No overlong forms.
+LEARN IT WELL LEAST_AFTER(FIRST: int) int
+    WHAT IF THIS IS A DREAM FIRST == 224
+        TAKE IT BACK 160
+    WHAT IF THIS IS A DREAM FIRST == 240
+        TAKE IT BACK 144
+    TAKE IT BACK 128
+
+# No surrogates, and nothing beyond the last code point.
+LEARN IT WELL MOST_AFTER(FIRST: int) int
+    WHAT IF THIS IS A DREAM FIRST == 237
+        TAKE IT BACK 159
+    WHAT IF THIS IS A DREAM FIRST == 244
+        TAKE IT BACK 143
+    TAKE IT BACK 191
+
+## How many bytes follow the first one in UTF-8.
+TURN IT ON LEARN IT WELL CONTINUATIONS(CODE_POINT: int) int
+    WHAT IF THIS IS A DREAM CODE_POINT < 128
+        TAKE IT BACK 0
+    WHAT IF THIS IS A DREAM CODE_POINT < 2048
+        TAKE IT BACK 1
+    WHAT IF THIS IS A DREAM CODE_POINT < 65536
+        TAKE IT BACK 2
+    TAKE IT BACK 3
+
+## The first byte in UTF-8.
+TURN IT ON LEARN IT WELL LEAD(CODE_POINT: int) int
+    WHAT IF THIS IS A DREAM CODE_POINT < 128
+        TAKE IT BACK CODE_POINT
+    WHAT IF THIS IS A DREAM CODE_POINT < 2048
+        TAKE IT BACK 192 + CODE_POINT / 64
+    WHAT IF THIS IS A DREAM CODE_POINT < 65536
+        TAKE IT BACK 224 + CODE_POINT / 4096
+    TAKE IT BACK 240 + CODE_POINT / 262144
+
+## The byte that has another MISSING bytes behind it.
+TURN IT ON LEARN IT WELL CONTINUATION(CODE_POINT: int, MISSING: int) int
+    TAKE IT BACK 128 + int.bitAnd(int.rotateLeft(CODE_POINT, -6 * MISSING), 63)
+
+## Little-endian.
+TURN IT ON LEARN IT WELL ENCODE_UTF16(CODE_POINTS: [int]) bytes
+    LIQUID METAL OUT: [int] = []
+    REPEAT CODE_POINT in CODE_POINTS
+        LIQUID METAL UNIT = CODE_POINT
+        WHAT IF THIS IS A DREAM CODE_POINT >= 65536
+            STAY HERE HIGH = 55296 + (CODE_POINT - 65536) / 1024
+            OUT = list.append(OUT, HIGH % 256)
+            OUT = list.append(OUT, HIGH / 256)
+            UNIT = 56320 + CODE_POINT % 1024
+        OUT = list.append(OUT, UNIT % 256)
+        OUT = list.append(OUT, UNIT / 256)
+    TAKE IT BACK LIB.FROM_VALUES(OUT)
+
+## For well-formed little-endian UTF-16.
+TURN IT ON LEARN IT WELL UTF16_TO_UTF8(SOURCE: bytes) bytes
+    STAY HERE SIZE = bytes.length(SOURCE)
+    LIQUID METAL OUT: [int] = []
+    LIQUID METAL AT = 0
+    REPEAT AT < SIZE
+        LIQUID METAL CODE_POINT = READ_UNIT(SOURCE, AT)
+        AT += 2
+        WHAT IF THIS IS A DREAM CODE_POINT >= 55296 && CODE_POINT < 56320
+            CODE_POINT = 65536 + CODE_POINT % 1024 * 1024 + READ_UNIT(SOURCE, AT) % 1024
+            AT += 2
+        LIQUID METAL MISSING = CONTINUATIONS(CODE_POINT)
+        OUT = list.append(OUT, LEAD(CODE_POINT))
+        REPEAT MISSING > 0
+            MISSING -= 1
+            OUT = list.append(OUT, CONTINUATION(CODE_POINT, MISSING))
+    TAKE IT BACK LIB.FROM_VALUES(OUT)
+
+LEARN IT WELL READ_UNIT(SOURCE: bytes, AT: int) int
+    TAKE IT BACK bytes.at(SOURCE, AT) + bytes.at(SOURCE, AT + 1) * 256

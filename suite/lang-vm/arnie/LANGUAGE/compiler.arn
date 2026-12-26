@@ -1,0 +1,136 @@
+WHAT'S IN THIS CALL_SITE
+    # Where the address belongs.
+    AT: int
+    TARGET: string
+
+# What is left to do for the nodes that were begun. The ints are places in the bytecode.
+WHAT THE HELL ARE YOU TASK
+    # So many expressions or statements, which are next in the tree.
+    COMPILE(int)
+    EMIT(int)
+    ASSIGN(string)
+    # The function and the number of arguments.
+    INVOKE(string, int)
+    BEGIN_THEN
+    # The jump over the first branch.
+    BEGIN_OTHERWISE(int)
+    # The start of the loop.
+    BEGIN_BODY(int)
+    # The start of the loop, and the jump out of it.
+    END_LOOP(int, int)
+    # The jump that ends here.
+    LAND(int)
+
+## The bytecode of a program.
+TURN IT ON LEARN IT WELL COMPILED(PROGRAM: [FUNCTION_NODE]) [int]
+    LIQUID METAL CODE: [int] = []
+    LIQUID METAL ADDRESSES: {string: int} = {}
+    LIQUID METAL CALLS: [CALL_SITE] = []
+    REPEAT F in PROGRAM
+        ADDRESSES = map.put(ADDRESSES, F.NAME, list.length(CODE))
+        LIQUID METAL SLOTS: {string: int} = {}
+        REPEAT SLOT, NAME in F.PARAMETERS
+            SLOTS = map.put(SLOTS, NAME, SLOT)
+        CODE = list.append(CODE, ENTER)
+        CODE = list.append(CODE, 0)
+        STAY HERE VARIABLE_COUNT = list.length(CODE) - 1
+
+        STAY HERE TREE = F.BODY
+        LIQUID METAL NEXT = 0
+        LIQUID METAL TASKS = [TASK.COMPILE(1)]
+        REPEAT list.length(TASKS) > 0
+            STAY HERE CURRENT = TASKS[list.length(TASKS) - 1]
+            TASKS = TASKS[0..list.length(TASKS) - 1]
+            HOW DO I LOOK CURRENT
+                COMPILE(COUNT)
+                    WHAT IF THIS IS A DREAM COUNT == 0
+                        GO ON
+                    WHAT IF THIS IS A DREAM COUNT > 1
+                        TASKS = list.append(TASKS, TASK.COMPILE(COUNT - 1))
+                    STAY HERE N = TREE[NEXT]
+                    NEXT += 1
+                    HOW DO I LOOK N
+                        NUMBER(VALUE)
+                            CODE = list.append(CODE, PUSH)
+                            CODE = list.append(CODE, VALUE)
+                        VARIABLE(NAME)
+                            CODE = list.append(CODE, GET)
+                            CODE = list.append(CODE, KNOWN(SLOTS, NAME))
+                        LOAD
+                            TASKS = list.append(TASKS, TASK.EMIT(LOAD))
+                            TASKS = list.append(TASKS, TASK.COMPILE(1))
+                        NOT
+                            TASKS = list.append(TASKS, TASK.EMIT(NOT))
+                            TASKS = list.append(TASKS, TASK.COMPILE(1))
+                        CALL(NAME, ARGUMENTS)
+                            TASKS = list.append(TASKS, TASK.INVOKE(NAME, ARGUMENTS))
+                            TASKS = list.append(TASKS, TASK.COMPILE(ARGUMENTS))
+                        BINARY(INSTRUCTION)
+                            TASKS = list.append(TASKS, TASK.EMIT(INSTRUCTION))
+                            TASKS = list.append(TASKS, TASK.COMPILE(2))
+                        SET(NAME)
+                            TASKS = list.append(TASKS, TASK.ASSIGN(NAME))
+                            TASKS = list.append(TASKS, TASK.COMPILE(1))
+                        STORE
+                            TASKS = list.append(TASKS, TASK.EMIT(STORE))
+                            TASKS = list.append(TASKS, TASK.COMPILE(2))
+                        IF
+                            TASKS = list.append(TASKS, TASK.BEGIN_THEN)
+                            TASKS = list.append(TASKS, TASK.COMPILE(1))
+                        WHILE
+                            TASKS = list.append(TASKS, TASK.BEGIN_BODY(list.length(CODE)))
+                            TASKS = list.append(TASKS, TASK.COMPILE(1))
+                        RETURN
+                            TASKS = list.append(TASKS, TASK.EMIT(RETURN))
+                            TASKS = list.append(TASKS, TASK.COMPILE(1))
+                        BLOCK(STATEMENTS)
+                            TASKS = list.append(TASKS, TASK.COMPILE(STATEMENTS))
+                EMIT(INSTRUCTION)
+                    CODE = list.append(CODE, INSTRUCTION)
+                ASSIGN(NAME)
+                    STAY HERE SLOT = SLOTS[NAME]
+                    WHAT IF THIS IS A DREAM SLOT == NO CHANCE
+                        SLOTS = map.put(SLOTS, NAME, map.length(SLOTS))
+                    CODE = list.append(CODE, SET)
+                    CODE = list.append(CODE, KNOWN(SLOTS, NAME))
+                INVOKE(TARGET, ARGUMENTS)
+                    CALLS = list.append(CALLS, CALL_SITE(AT = list.length(CODE) + 1, TARGET = TARGET))
+                    CODE = list.append(CODE, CALL)
+                    CODE = list.append(CODE, 0)
+                    CODE = list.append(CODE, ARGUMENTS)
+                BEGIN_THEN
+                    CODE = list.append(CODE, JUMP_IF_ZERO)
+                    CODE = list.append(CODE, 0)
+                    TASKS = list.append(TASKS, TASK.BEGIN_OTHERWISE(list.length(CODE) - 1))
+                    TASKS = list.append(TASKS, TASK.COMPILE(1))
+                BEGIN_OTHERWISE(SKIP)
+                    WHAT IF THIS IS A DREAM TREE[NEXT] != NODE.BLOCK(0)
+                        CODE = list.append(CODE, JUMP)
+                        CODE = list.append(CODE, 0)
+                        TASKS = list.append(TASKS, TASK.LAND(list.length(CODE) - 1))
+                    CODE = list.put(CODE, SKIP, list.length(CODE))
+                    TASKS = list.append(TASKS, TASK.COMPILE(1))
+                BEGIN_BODY(START)
+                    CODE = list.append(CODE, JUMP_IF_ZERO)
+                    CODE = list.append(CODE, 0)
+                    TASKS = list.append(TASKS, TASK.END_LOOP(START, list.length(CODE) - 1))
+                    TASKS = list.append(TASKS, TASK.COMPILE(1))
+                END_LOOP(START, EXIT)
+                    CODE = list.append(CODE, JUMP)
+                    CODE = list.append(CODE, START)
+                    CODE = list.put(CODE, EXIT, list.length(CODE))
+                LAND(FROM)
+                    CODE = list.put(CODE, FROM, list.length(CODE))
+
+        REPEAT WORD in [PUSH, 0, RETURN]
+            CODE = list.append(CODE, WORD)
+        CODE = list.put(CODE, VARIABLE_COUNT, map.length(SLOTS) - list.length(F.PARAMETERS))
+    REPEAT C in CALLS
+        CODE = list.put(CODE, C.AT, KNOWN(ADDRESSES, C.TARGET))
+    TAKE IT BACK CODE
+
+LEARN IT WELL KNOWN(PLACES: {string: int}, NAME: string) int
+    STAY HERE PLACE = PLACES[NAME]
+    WHAT IF THIS IS A DREAM PLACE == NO CHANCE
+        trap("unknown name {NAME}")
+    TAKE IT BACK PLACE

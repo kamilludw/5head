@@ -1,0 +1,216 @@
+I HAVE DETAILED FILES LIB
+
+JUDGMENT DAY IS INEVITABLE DATA_SIZE = 1048576
+
+JUDGMENT DAY IS INEVITABLE DIGESTS = 2000
+
+JUDGMENT DAY IS INEVITABLE BLOCK_SIZE = 64
+
+JUDGMENT DAY IS INEVITABLE LOW_WORD = 4294967295
+
+WHAT'S IN THIS WORDS
+    A: int
+    B: int
+    C: int
+    D: int
+    E: int
+    F: int
+    G: int
+    H: int
+
+WHAT'S IN THIS HASHER
+    STATE: WORDS
+    # The bytes that did not fill a block yet.
+    REST: bytes
+    LENGTH: int
+
+IT'S SHOWTIME
+    STAY HERE DATA = MAKE_DATA()
+    LIB.RUN((I: int) int => ITERATION(DATA, I))
+
+LEARN IT WELL MAKE_DATA() bytes
+    LIQUID METAL STATE = LIB.SEEDED(1)
+    LIQUID METAL VALUES: [int] = []
+    REPEAT list.length(VALUES) < DATA_SIZE
+        STATE = LIB.DRAW(STATE)
+        VALUES = list.append(VALUES, STATE / 16777216)
+    TAKE IT BACK LIB.FROM_VALUES(VALUES)
+
+LEARN IT WELL ITERATION(DATA: bytes, I: int) int
+    STAY HERE LIMITS = [64, 512, 4096, 16384]
+    STAY HERE CONSTANTS = ROUND_CONSTANTS()
+    LIQUID METAL HASH = LIB.START()
+    LIQUID METAL STATE = LIB.SEEDED(I)
+    LIQUID METAL N = 0
+    REPEAT N < DIGESTS
+        STATE = LIB.DRAW(STATE)
+        STAY HERE LIMIT = LIMITS[LIB.BELOW(STATE, 4)]
+        STATE = LIB.DRAW(STATE)
+        STAY HERE LENGTH = LIB.BELOW(STATE, LIMIT)
+        STATE = LIB.DRAW(STATE)
+        STAY HERE MESSAGE = DRAWN_SLICE(DATA, STATE, LENGTH)
+        STATE = LIB.DRAW(STATE)
+        N += 1
+        WHAT IF THIS IS A DREAM LIB.BELOW(STATE, 2) == 0
+            HASH = LIB.ADD_BYTES(HASH, DIGEST(CONSTANTS, MESSAGE))
+            GO ON
+        STATE = LIB.DRAW(STATE)
+        STAY HERE KEY_LENGTH = 1 + LIB.BELOW(STATE, 100)
+        STATE = LIB.DRAW(STATE)
+        STAY HERE KEY = DRAWN_SLICE(DATA, STATE, KEY_LENGTH)
+        HASH = LIB.ADD_BYTES(HASH, SIGNATURE(CONSTANTS, KEY, MESSAGE))
+    TAKE IT BACK HASH
+
+LEARN IT WELL DRAWN_SLICE(DATA: bytes, DRAWN: int, LENGTH: int) bytes
+    STAY HERE FROM = LIB.BELOW(DRAWN, DATA_SIZE - LENGTH)
+    TAKE IT BACK bytes.slice(DATA, FROM, FROM + LENGTH)
+
+# What every digest needs. Make it once, as a list literal is built anew each time it is reached.
+LEARN IT WELL ROUND_CONSTANTS() [int]
+    STAY HERE HEXADECIMAL = string.fields("428a2f98 71374491 b5c0fbcf e9b5dba5 3956c25b 59f111f1 923f82a4 ab1c5ed5 d807aa98 12835b01 243185be 550c7dc3 72be5d74 80deb1fe 9bdc06a7 c19bf174 e49b69c1 efbe4786 0fc19dc6 240ca1cc 2de92c6f 4a7484aa 5cb0a9dc 76f988da 983e5152 a831c66d b00327c8 bf597fc7 c6e00bf3 d5a79147 06ca6351 14292967 27b70a85 2e1b2138 4d2c6dfc 53380d13 650a7354 766a0abb 81c2c92e 92722c85 a2bfe8a1 a81a664b c24b8b70 c76c51a3 d192e819 d6990624 f40e3585 106aa070 19a4c116 1e376c08 2748774c 34b0bcb5 391c0cb3 4ed8aa4a 5b9cca4f 682e6ff3 748f82ee 78a5636f 84c87814 8cc70208 90befffa a4506ceb bef9a3f7 c67178f2")
+    LIQUID METAL CONSTANTS: [int] = []
+    REPEAT DIGITS in HEXADECIMAL
+        CONSTANTS = list.append(CONSTANTS, WORD_FROM(DIGITS))
+    TAKE IT BACK CONSTANTS
+
+LEARN IT WELL WORD_FROM(DIGITS: string) int
+    STAY HERE WORD = int.parseBase(DIGITS, 16)
+    WHAT IF THIS IS A DREAM WORD == NO CHANCE
+        trap("not a hexadecimal number: {DIGITS}")
+    TAKE IT BACK WORD
+
+# The SHA-256 of a message, 32 bytes.
+LEARN IT WELL DIGEST(CONSTANTS: [int], MESSAGE: bytes) bytes
+    TAKE IT BACK FINISHED(CONSTANTS, UPDATED(CONSTANTS, NEW_HASHER(), MESSAGE))
+
+# The HMAC-SHA-256 of a message, 32 bytes.
+LEARN IT WELL SIGNATURE(CONSTANTS: [int], KEY: bytes, MESSAGE: bytes) bytes
+    LIQUID METAL SHORT = KEY
+    WHAT IF THIS IS A DREAM bytes.length(KEY) > BLOCK_SIZE
+        SHORT = DIGEST(CONSTANTS, KEY)
+    STAY HERE BLOCK = bytes.concat(SHORT, ZEROS(BLOCK_SIZE - bytes.length(SHORT)))
+    STAY HERE INNER = UPDATED(CONSTANTS, UPDATED(CONSTANTS, NEW_HASHER(), MASKED(BLOCK, 909522486)), MESSAGE)
+    STAY HERE OUTER = UPDATED(CONSTANTS, NEW_HASHER(), MASKED(BLOCK, 1549556828))
+    TAKE IT BACK FINISHED(CONSTANTS, UPDATED(CONSTANTS, OUTER, FINISHED(CONSTANTS, INNER)))
+
+# The block with every word XORed with MASK.
+LEARN IT WELL MASKED(BLOCK: bytes, MASK: int) bytes
+    LIQUID METAL RESULT = BLOCK
+    LIQUID METAL AT = 0
+    REPEAT AT < BLOCK_SIZE
+        RESULT = WITH_WORD(RESULT, AT, int.bitXor(READ_WORD(BLOCK, AT), MASK))
+        AT += 4
+    TAKE IT BACK RESULT
+
+LEARN IT WELL NEW_HASHER() HASHER
+    STAY HERE STATE = WORDS(
+        A = 1779033703,
+        B = 3144134277,
+        C = 1013904242,
+        D = 2773480762,
+        E = 1359893119,
+        F = 2600822924,
+        G = 528734635,
+        H = 1541459225
+    )
+    TAKE IT BACK HASHER(STATE = STATE, REST = ZEROS(0), LENGTH = 0)
+
+LEARN IT WELL UPDATED(CONSTANTS: [int], OLD: HASHER, MESSAGE: bytes) HASHER
+    STAY HERE SIZE = bytes.length(MESSAGE)
+    LIQUID METAL STATE = OLD.STATE
+    LIQUID METAL AT = 0
+    WHAT IF THIS IS A DREAM bytes.length(OLD.REST) > 0
+        AT = SMALLER(SIZE, BLOCK_SIZE - bytes.length(OLD.REST))
+        STAY HERE BLOCK = bytes.concat(OLD.REST, bytes.slice(MESSAGE, 0, AT))
+        WHAT IF THIS IS A DREAM bytes.length(BLOCK) < BLOCK_SIZE
+            TAKE IT BACK HASHER(STATE = STATE, REST = BLOCK, LENGTH = OLD.LENGTH + SIZE)
+        STATE = COMPRESSED(CONSTANTS, STATE, BLOCK, 0)
+    REPEAT AT + BLOCK_SIZE <= SIZE
+        STATE = COMPRESSED(CONSTANTS, STATE, MESSAGE, AT)
+        AT += BLOCK_SIZE
+    TAKE IT BACK HASHER(STATE = STATE, REST = bytes.slice(MESSAGE, AT, SIZE), LENGTH = OLD.LENGTH + SIZE)
+
+LEARN IT WELL SMALLER(A: int, B: int) int
+    WHAT IF THIS IS A DREAM A < B
+        TAKE IT BACK A
+    TAKE IT BACK B
+
+LEARN IT WELL FINISHED(CONSTANTS: [int], LAST: HASHER) bytes
+    STAY HERE ENDED = bytes.concat(LAST.REST, bytes.fromInt(128))
+    LIQUID METAL PADDED = bytes.concat(ENDED, ZEROS(2 * BLOCK_SIZE - bytes.length(ENDED)))
+    WHAT IF THIS IS A DREAM bytes.length(ENDED) <= BLOCK_SIZE - 8
+        PADDED = bytes.slice(PADDED, 0, BLOCK_SIZE)
+    STAY HERE BIT_LENGTH = LAST.LENGTH * 8
+    PADDED = WITH_WORD(PADDED, bytes.length(PADDED) - 8, BIT_LENGTH / 4294967296)
+    PADDED = WITH_WORD(PADDED, bytes.length(PADDED) - 4, int.bitAnd(BIT_LENGTH, LOW_WORD))
+    LIQUID METAL STATE = LAST.STATE
+    LIQUID METAL AT = 0
+    REPEAT AT < bytes.length(PADDED)
+        STATE = COMPRESSED(CONSTANTS, STATE, PADDED, AT)
+        AT += BLOCK_SIZE
+    LIQUID METAL RESULT = ZEROS(32)
+    REPEAT PLACE, WORD in [STATE.A, STATE.B, STATE.C, STATE.D, STATE.E, STATE.F, STATE.G, STATE.H]
+        RESULT = WITH_WORD(RESULT, 4 * PLACE, WORD)
+    TAKE IT BACK RESULT
+
+LEARN IT WELL COMPRESSED(CONSTANTS: [int], OLD: WORDS, MESSAGE: bytes, FROM: int) WORDS
+    LIQUID METAL SCHEDULE: [int] = []
+    REPEAT list.length(SCHEDULE) < 16
+        SCHEDULE = list.append(SCHEDULE, READ_WORD(MESSAGE, FROM + 4 * list.length(SCHEDULE)))
+    REPEAT list.length(SCHEDULE) < 64
+        STAY HERE T = list.length(SCHEDULE)
+        STAY HERE EARLY = SCHEDULE[T - 15]
+        STAY HERE LATE = SCHEDULE[T - 2]
+        STAY HERE S0 = int.bitXor(int.bitXor(ROTATE_RIGHT(EARLY, 7), ROTATE_RIGHT(EARLY, 18)), EARLY / 8)
+        STAY HERE S1 = int.bitXor(int.bitXor(ROTATE_RIGHT(LATE, 17), ROTATE_RIGHT(LATE, 19)), LATE / 1024)
+        SCHEDULE = list.append(SCHEDULE, int.bitAnd(SCHEDULE[T - 16] + S0 + SCHEDULE[T - 7] + S1, LOW_WORD))
+
+    LIQUID METAL A = OLD.A
+    LIQUID METAL B = OLD.B
+    LIQUID METAL C = OLD.C
+    LIQUID METAL D = OLD.D
+    LIQUID METAL E = OLD.E
+    LIQUID METAL F = OLD.F
+    LIQUID METAL G = OLD.G
+    LIQUID METAL H = OLD.H
+    REPEAT T, WORD in SCHEDULE
+        STAY HERE S1 = int.bitXor(int.bitXor(ROTATE_RIGHT(E, 6), ROTATE_RIGHT(E, 11)), ROTATE_RIGHT(E, 25))
+        STAY HERE CHOICE = int.bitXor(int.bitAnd(E, F), int.bitAnd(int.bitNot(E), G))
+        STAY HERE T1 = H + S1 + CHOICE + CONSTANTS[T] + WORD
+        STAY HERE S0 = int.bitXor(int.bitXor(ROTATE_RIGHT(A, 2), ROTATE_RIGHT(A, 13)), ROTATE_RIGHT(A, 22))
+        STAY HERE MAJORITY = int.bitXor(int.bitXor(int.bitAnd(A, B), int.bitAnd(A, C)), int.bitAnd(B, C))
+        H = G
+        G = F
+        F = E
+        E = int.bitAnd(D + T1, LOW_WORD)
+        D = C
+        C = B
+        B = A
+        A = int.bitAnd(T1 + S0 + MAJORITY, LOW_WORD)
+    TAKE IT BACK WORDS(
+        A = int.bitAnd(OLD.A + A, LOW_WORD),
+        B = int.bitAnd(OLD.B + B, LOW_WORD),
+        C = int.bitAnd(OLD.C + C, LOW_WORD),
+        D = int.bitAnd(OLD.D + D, LOW_WORD),
+        E = int.bitAnd(OLD.E + E, LOW_WORD),
+        F = int.bitAnd(OLD.F + F, LOW_WORD),
+        G = int.bitAnd(OLD.G + G, LOW_WORD),
+        H = int.bitAnd(OLD.H + H, LOW_WORD)
+    )
+
+# int.rotateLeft turns all 64 bits, so the word goes into both halves first.
+LEARN IT WELL ROTATE_RIGHT(WORD: int, N: int) int
+    TAKE IT BACK int.bitAnd(int.rotateLeft(int.bitOr(WORD, int.rotateLeft(WORD, 32)), -N), LOW_WORD)
+
+LEARN IT WELL READ_WORD(B: bytes, AT: int) int
+    TAKE IT BACK bytes.at(B, AT) * 16777216 + bytes.at(B, AT + 1) * 65536 + bytes.at(B, AT + 2) * 256 + bytes.at(B, AT + 3)
+
+LEARN IT WELL WITH_WORD(B: bytes, AT: int, WORD: int) bytes
+    STAY HERE WRITTEN = bytes.writeBE(B, AT, 4, WORD)
+    WHAT IF THIS IS A DREAM WRITTEN == NO CHANCE
+        trap("no room for a word at {AT}")
+    TAKE IT BACK WRITTEN
+
+# At most 128 of them.
+LEARN IT WELL ZEROS(COUNT: int) bytes
+    TAKE IT BACK bytes.slice(bytes.encode("\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0"), 0, COUNT)

@@ -1,0 +1,23 @@
+{
+  "reflection": [
+    { "type": "Catalogue", "allDeclaredConstructors": true, "allDeclaredFields": true, "allDeclaredMethods": true },
+    { "type": "Catalogue$Address", "allDeclaredConstructors": true, "allDeclaredFields": true, "allDeclaredMethods": true },
+    { "type": "Catalogue$Contact", "allDeclaredConstructors": true, "allDeclaredFields": true, "allDeclaredMethods": true },
+    { "type": "Catalogue$Daypart", "allDeclaredConstructors": true, "allDeclaredFields": true, "allDeclaredMethods": true },
+    { "type": "Catalogue$Hours", "allDeclaredConstructors": true, "allDeclaredFields": true, "allDeclaredMethods": true },
+    { "type": "Catalogue$Network", "allDeclaredConstructors": true, "allDeclaredFields": true, "allDeclaredMethods": true },
+    { "type": "Catalogue$Panel", "allDeclaredConstructors": true, "allDeclaredFields": true, "allDeclaredMethods": true },
+    { "type": "Catalogue$Photo", "allDeclaredConstructors": true, "allDeclaredFields": true, "allDeclaredMethods": true },
+    { "type": "Catalogue$Position", "allDeclaredConstructors": true, "allDeclaredFields": true, "allDeclaredMethods": true },
+    { "type": "Catalogue$Rate", "allDeclaredConstructors": true, "allDeclaredFields": true, "allDeclaredMethods": true },
+    { "type": "Catalogue$Site", "allDeclaredConstructors": true, "allDeclaredFields": true, "allDeclaredMethods": true },
+    { "type": "Catalogue$Size", "allDeclaredConstructors": true, "allDeclaredFields": true, "allDeclaredMethods": true },
+    { "type": "Report", "allDeclaredConstructors": true, "allDeclaredFields": true, "allDeclaredMethods": true },
+    { "type": "Report$CityGroup", "allDeclaredConstructors": true, "allDeclaredFields": true, "allDeclaredMethods": true },
+    { "type": "Report$CountryGroup", "allDeclaredConstructors": true, "allDeclaredFields": true, "allDeclaredMethods": true },
+    { "type": "Report$Item", "allDeclaredConstructors": true, "allDeclaredFields": true, "allDeclaredMethods": true },
+    { "type": "Report$NetworkSummary", "allDeclaredConstructors": true, "allDeclaredFields": true, "allDeclaredMethods": true },
+    { "type": "Report$Orientation", "allDeclaredConstructors": true, "allDeclaredFields": true, "allDeclaredMethods": true },
+    { "type": "Report$VenueGroup", "allDeclaredConstructors": true, "allDeclaredFields": true, "allDeclaredMethods": true }
+  ]
+}

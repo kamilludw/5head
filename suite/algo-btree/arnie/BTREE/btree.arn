@@ -1,0 +1,267 @@
+JUDGMENT DAY IS INEVITABLE DEGREE = 16
+
+JUDGMENT DAY IS INEVITABLE MIN_KEYS = DEGREE - 1
+
+JUDGMENT DAY IS INEVITABLE MAX_KEYS = 2 * DEGREE - 1
+
+## Stands for no value.
+TURN IT ON JUDGMENT DAY IS INEVITABLE NONE = -1
+
+## CHILDREN[K] holds what lies between KEYS[K - 1] and KEYS[K]; a leaf has none. Types can't contain themselves, so a
+## tree is a list of nodes that know their children by place.
+TURN IT ON WHAT'S IN THIS NODE
+    KEYS: [int]
+    VALUES: [int]
+    CHILDREN: [int]
+
+## A node to put in its place in the list. The place behind the last means that it is new.
+TURN IT ON WHAT'S IN THIS WRITE
+    AT: int
+    NODE: NODE
+
+## What an insert or a remove does to a tree. A function that returned the changed list of nodes would copy all of it, so
+## the owner of the list makes the writes, in their order.
+TURN IT ON WHAT'S IN THIS CHANGE
+    WRITES: [WRITE]
+    ROOT: int
+    # The value that was replaced or removed.
+    VALUE: int
+
+## A key with its value.
+TURN IT ON WHAT'S IN THIS ENTRY
+    KEY: int
+    VALUE: int
+
+# A node on the way down, and the place of the child that the way goes on to.
+WHAT'S IN THIS STEP
+    NODE: int
+    AT: int
+
+# An owner after one of its children was topped up.
+WHAT'S IN THIS REPAIR
+    WRITES: [WRITE]
+    PARENT: NODE
+
+## A tree without entries, whose root is at 0.
+TURN IT ON LEARN IT WELL EMPTY() [NODE]
+    TAKE IT BACK [NODE(KEYS = [], VALUES = [], CHILDREN = [])]
+
+LEARN IT WELL PLACE_OF(KEYS: [int], KEY: int) int
+    TAKE IT BACK KEYS.lowerbound(KEY, (K: int) int => K)
+
+LEARN IT WELL HOLDS(KEYS: [int], AT: int, KEY: int) bool
+    TAKE IT BACK AT < list.length(KEYS) && KEYS[AT] == KEY
+
+## The value of a key.
+TURN IT ON LEARN IT WELL GET(NODES: [NODE], ROOT: int, KEY: int) int
+    STAY HERE N = NODES[ROOT]
+    STAY HERE AT = PLACE_OF(N.KEYS, KEY)
+    WHAT IF THIS IS A DREAM HOLDS(N.KEYS, AT, KEY)
+        TAKE IT BACK N.VALUES[AT]
+    WHAT IF THIS IS A DREAM list.length(N.CHILDREN) == 0
+        TAKE IT BACK NONE
+    TAKE IT BACK GET(NODES, N.CHILDREN[AT], KEY)
+
+## Adds the entry, or replaces the value of its key.
+TURN IT ON LEARN IT WELL INSERT(NODES: [NODE], ROOT: int, KEY: int, VALUE: int) CHANGE
+    LIQUID METAL PATH: [STEP] = []
+    LIQUID METAL PLACE = ROOT
+    LIQUID METAL AT = PLACE_OF(NODES[ROOT].KEYS, KEY)
+    REPEAT !HOLDS(NODES[PLACE].KEYS, AT, KEY) && list.length(NODES[PLACE].CHILDREN) > 0
+        PATH = list.append(PATH, STEP(NODE = PLACE, AT = AT))
+        PLACE = NODES[PLACE].CHILDREN[AT]
+        AT = PLACE_OF(NODES[PLACE].KEYS, KEY)
+    STAY HERE FOUND = NODES[PLACE]
+    WHAT IF THIS IS A DREAM HOLDS(FOUND.KEYS, AT, KEY)
+        STAY HERE REPLACED = NODE(KEYS = FOUND.KEYS, VALUES = list.put(FOUND.VALUES, AT, VALUE), CHILDREN = FOUND.CHILDREN)
+        TAKE IT BACK CHANGE(WRITES = [WRITE(AT = PLACE, NODE = REPLACED)], ROOT = ROOT, VALUE = FOUND.VALUES[AT])
+
+    LIQUID METAL WRITES: [WRITE] = []
+    LIQUID METAL NEXT = NODE(KEYS = WITH(FOUND.KEYS, AT, KEY), VALUES = WITH(FOUND.VALUES, AT, VALUE), CHILDREN = [])
+    LIQUID METAL NEXT_ROOT = ROOT
+    LIQUID METAL FREE = list.length(NODES)
+    LIQUID METAL LEVEL = list.length(PATH)
+    REPEAT list.length(NEXT.KEYS) > MAX_KEYS
+        STAY HERE FULL = NEXT
+        STAY HERE RIGHT = FREE
+        WRITES = list.append(WRITES, WRITE(AT = PLACE, NODE = PART(FULL, 0, DEGREE)))
+        WRITES = list.append(WRITES, WRITE(AT = RIGHT, NODE = PART(FULL, DEGREE + 1, MAX_KEYS + 1)))
+        FREE += 1
+        WHAT IF THIS IS A DREAM LEVEL == 0
+            NEXT = NODE(KEYS = [FULL.KEYS[DEGREE]], VALUES = [FULL.VALUES[DEGREE]], CHILDREN = [PLACE, RIGHT])
+            PLACE = FREE
+            NEXT_ROOT = FREE
+        I GUESS NOT
+            LEVEL -= 1
+            STAY HERE ABOVE = PATH[LEVEL]
+            STAY HERE PARENT = NODES[ABOVE.NODE]
+            NEXT = NODE(
+                KEYS = WITH(PARENT.KEYS, ABOVE.AT, FULL.KEYS[DEGREE]),
+                VALUES = WITH(PARENT.VALUES, ABOVE.AT, FULL.VALUES[DEGREE]),
+                CHILDREN = WITH(PARENT.CHILDREN, ABOVE.AT + 1, RIGHT)
+            )
+            PLACE = ABOVE.NODE
+    TAKE IT BACK CHANGE(WRITES = list.append(WRITES, WRITE(AT = PLACE, NODE = NEXT)), ROOT = NEXT_ROOT, VALUE = NONE)
+
+# The keys from FROM up to TO, and the children around them.
+LEARN IT WELL PART(N: NODE, FROM: int, TO: int) NODE
+    LIQUID METAL CHILDREN: [int] = []
+    WHAT IF THIS IS A DREAM list.length(N.CHILDREN) > 0
+        CHILDREN = N.CHILDREN[FROM..TO + 1]
+    TAKE IT BACK NODE(KEYS = N.KEYS[FROM..TO], VALUES = N.VALUES[FROM..TO], CHILDREN = CHILDREN)
+
+## Takes out the entry of the key, if there is one.
+TURN IT ON LEARN IT WELL REMOVE(NODES: [NODE], ROOT: int, KEY: int) CHANGE
+    LIQUID METAL PATH: [STEP] = []
+    LIQUID METAL PLACE = ROOT
+    LIQUID METAL AT = PLACE_OF(NODES[ROOT].KEYS, KEY)
+    REPEAT !HOLDS(NODES[PLACE].KEYS, AT, KEY) && list.length(NODES[PLACE].CHILDREN) > 0
+        PATH = list.append(PATH, STEP(NODE = PLACE, AT = AT))
+        PLACE = NODES[PLACE].CHILDREN[AT]
+        AT = PLACE_OF(NODES[PLACE].KEYS, KEY)
+    WHAT IF THIS IS A DREAM !HOLDS(NODES[PLACE].KEYS, AT, KEY)
+        TAKE IT BACK CHANGE(WRITES = [], ROOT = ROOT, VALUE = NONE)
+    STAY HERE VALUE = NODES[PLACE].VALUES[AT]
+
+    # The greatest entry of the child to the left takes the place of one in an inner node.
+    STAY HERE FOUND_LEVEL = list.length(PATH)
+    REPEAT list.length(NODES[PLACE].CHILDREN) > 0
+        PATH = list.append(PATH, STEP(NODE = PLACE, AT = AT))
+        PLACE = NODES[PLACE].CHILDREN[AT]
+        AT = list.length(NODES[PLACE].KEYS)
+    STAY HERE LEAF = NODES[PLACE]
+    LIQUID METAL LEVEL = list.length(PATH)
+    WHAT IF THIS IS A DREAM LEVEL > FOUND_LEVEL
+        AT -= 1
+
+    LIQUID METAL WRITES: [WRITE] = []
+    LIQUID METAL NEXT = NODE(KEYS = WITHOUT(LEAF.KEYS, AT), VALUES = WITHOUT(LEAF.VALUES, AT), CHILDREN = [])
+    REPEAT LEVEL > FOUND_LEVEL || LEVEL > 0 && list.length(NEXT.KEYS) < MIN_KEYS
+        LEVEL -= 1
+        STAY HERE ABOVE = PATH[LEVEL]
+        LIQUID METAL PARENT = NODES[ABOVE.NODE]
+        WHAT IF THIS IS A DREAM LEVEL == FOUND_LEVEL
+            PARENT = WITH_ENTRY(PARENT, ABOVE.AT, LEAF.KEYS[AT], LEAF.VALUES[AT])
+        WHAT IF THIS IS A DREAM list.length(NEXT.KEYS) >= MIN_KEYS
+            WRITES = list.append(WRITES, WRITE(AT = PLACE, NODE = NEXT))
+            NEXT = PARENT
+        I GUESS NOT
+            STAY HERE DONE = TOP_UP(NODES, PARENT, ABOVE.AT, NEXT)
+            REPEAT W in DONE.WRITES
+                WRITES = list.append(WRITES, W)
+            NEXT = DONE.PARENT
+        PLACE = ABOVE.NODE
+    WHAT IF THIS IS A DREAM list.length(NEXT.KEYS) == 0 && list.length(NEXT.CHILDREN) == 1
+        TAKE IT BACK CHANGE(WRITES = WRITES, ROOT = NEXT.CHILDREN[0], VALUE = VALUE)
+    TAKE IT BACK CHANGE(WRITES = list.append(WRITES, WRITE(AT = PLACE, NODE = NEXT)), ROOT = ROOT, VALUE = VALUE)
+
+# Gives CHILD, which has one key too few, a key from a sibling, or merges the two. It is the child at AT of its parent.
+LEARN IT WELL TOP_UP(NODES: [NODE], PARENT: NODE, AT: int, CHILD: NODE) REPAIR
+    STAY HERE PLACE = PARENT.CHILDREN[AT]
+    WHAT IF THIS IS A DREAM AT > 0
+        STAY HERE LEFT = NODES[PARENT.CHILDREN[AT - 1]]
+        STAY HERE LAST = list.length(LEFT.KEYS) - 1
+        WHAT IF THIS IS A DREAM LAST >= MIN_KEYS
+            LIQUID METAL CHILDREN: [int] = []
+            WHAT IF THIS IS A DREAM list.length(LEFT.CHILDREN) > 0
+                CHILDREN = WITH(CHILD.CHILDREN, 0, LEFT.CHILDREN[LAST + 1])
+            STAY HERE FULLER = NODE(KEYS = WITH(CHILD.KEYS, 0, PARENT.KEYS[AT - 1]), VALUES = WITH(CHILD.VALUES, 0, PARENT.VALUES[AT - 1]), CHILDREN = CHILDREN)
+            TAKE IT BACK REPAIR(
+                WRITES = [WRITE(AT = PARENT.CHILDREN[AT - 1], NODE = PART(LEFT, 0, LAST)), WRITE(AT = PLACE, NODE = FULLER)],
+                PARENT = WITH_ENTRY(PARENT, AT - 1, LEFT.KEYS[LAST], LEFT.VALUES[LAST])
+            )
+    WHAT IF THIS IS A DREAM AT < list.length(PARENT.KEYS)
+        STAY HERE RIGHT = NODES[PARENT.CHILDREN[AT + 1]]
+        STAY HERE COUNT = list.length(RIGHT.KEYS)
+        WHAT IF THIS IS A DREAM COUNT > MIN_KEYS
+            LIQUID METAL CHILDREN: [int] = []
+            WHAT IF THIS IS A DREAM list.length(RIGHT.CHILDREN) > 0
+                CHILDREN = list.append(CHILD.CHILDREN, RIGHT.CHILDREN[0])
+            STAY HERE FULLER = NODE(KEYS = list.append(CHILD.KEYS, PARENT.KEYS[AT]), VALUES = list.append(CHILD.VALUES, PARENT.VALUES[AT]), CHILDREN = CHILDREN)
+            TAKE IT BACK REPAIR(
+                WRITES = [WRITE(AT = PLACE, NODE = FULLER), WRITE(AT = PARENT.CHILDREN[AT + 1], NODE = PART(RIGHT, 1, COUNT))],
+                PARENT = WITH_ENTRY(PARENT, AT, RIGHT.KEYS[0], RIGHT.VALUES[0])
+            )
+    WHAT IF THIS IS A DREAM AT > 0
+        TAKE IT BACK MERGE(PARENT, AT - 1, NODES[PARENT.CHILDREN[AT - 1]], CHILD)
+    TAKE IT BACK MERGE(PARENT, 0, CHILD, NODES[PARENT.CHILDREN[1]])
+
+# Puts the key at AT of the parent and both children around it into the left one. The right one stays behind empty.
+LEARN IT WELL MERGE(PARENT: NODE, AT: int, LEFT: NODE, RIGHT: NODE) REPAIR
+    STAY HERE MERGED = NODE(
+        KEYS = JOINED(list.append(LEFT.KEYS, PARENT.KEYS[AT]), RIGHT.KEYS),
+        VALUES = JOINED(list.append(LEFT.VALUES, PARENT.VALUES[AT]), RIGHT.VALUES),
+        CHILDREN = JOINED(LEFT.CHILDREN, RIGHT.CHILDREN)
+    )
+    TAKE IT BACK REPAIR(
+        WRITES = [WRITE(AT = PARENT.CHILDREN[AT], NODE = MERGED), WRITE(AT = PARENT.CHILDREN[AT + 1], NODE = NODE(KEYS = [], VALUES = [], CHILDREN = []))],
+        PARENT = NODE(KEYS = WITHOUT(PARENT.KEYS, AT), VALUES = WITHOUT(PARENT.VALUES, AT), CHILDREN = WITHOUT(PARENT.CHILDREN, AT + 1))
+    )
+
+LEARN IT WELL WITH_ENTRY(N: NODE, AT: int, KEY: int, VALUE: int) NODE
+    TAKE IT BACK NODE(KEYS = list.put(N.KEYS, AT, KEY), VALUES = list.put(N.VALUES, AT, VALUE), CHILDREN = N.CHILDREN)
+
+LEARN IT WELL WITH(XS: [int], AT: int, X: int) [int]
+    LIQUID METAL ALL = XS[0..AT]
+    ALL = list.append(ALL, X)
+    LIQUID METAL FROM = AT
+    REPEAT FROM < list.length(XS)
+        ALL = list.append(ALL, XS[FROM])
+        FROM += 1
+    TAKE IT BACK ALL
+
+LEARN IT WELL WITHOUT(XS: [int], AT: int) [int]
+    LIQUID METAL KEPT = XS[0..AT]
+    LIQUID METAL FROM = AT + 1
+    REPEAT FROM < list.length(XS)
+        KEPT = list.append(KEPT, XS[FROM])
+        FROM += 1
+    TAKE IT BACK KEPT
+
+LEARN IT WELL JOINED(A: [int], B: [int]) [int]
+    LIQUID METAL BOTH = A
+    REPEAT X in B
+        BOTH = list.append(BOTH, X)
+    TAKE IT BACK BOTH
+
+## The entries with FROM <= KEY < TO in ascending order.
+TURN IT ON LEARN IT WELL SCAN(NODES: [NODE], ROOT: int, FROM: int, TO: int) [ENTRY]
+    LIQUID METAL FOUND: [ENTRY] = []
+    # The inner nodes above, each with the place of the key to go on with.
+    LIQUID METAL PATH: [STEP] = []
+    LIQUID METAL PLACE = ROOT
+    REPEAT
+        STAY HERE N = NODES[PLACE]
+        LIQUID METAL AT = PLACE_OF(N.KEYS, FROM)
+        WHAT IF THIS IS A DREAM list.length(N.CHILDREN) > 0
+            PATH = list.append(PATH, STEP(NODE = PLACE, AT = AT))
+            PLACE = N.CHILDREN[AT]
+            GO ON
+        REPEAT AT < list.length(N.KEYS) && N.KEYS[AT] < TO
+            FOUND = list.append(FOUND, ENTRY(KEY = N.KEYS[AT], VALUE = N.VALUES[AT]))
+            AT += 1
+        LIQUID METAL LEVEL = list.length(PATH) - 1
+        REPEAT LEVEL >= 0 && PATH[LEVEL].AT == list.length(NODES[PATH[LEVEL].NODE].KEYS)
+            LEVEL -= 1
+        WHAT IF THIS IS A DREAM AT < list.length(N.KEYS) || LEVEL < 0
+            TAKE IT BACK FOUND
+        STAY HERE ABOVE = PATH[LEVEL]
+        STAY HERE P = NODES[ABOVE.NODE]
+        WHAT IF THIS IS A DREAM P.KEYS[ABOVE.AT] >= TO
+            TAKE IT BACK FOUND
+        FOUND = list.append(FOUND, ENTRY(KEY = P.KEYS[ABOVE.AT], VALUE = P.VALUES[ABOVE.AT]))
+        PATH = list.append(PATH[0..LEVEL], STEP(NODE = ABOVE.NODE, AT = ABOVE.AT + 1))
+        PLACE = P.CHILDREN[ABOVE.AT + 1]
+
+## 1 for a lone leaf.
+TURN IT ON LEARN IT WELL HEIGHT(NODES: [NODE], ROOT: int) int
+    WHAT IF THIS IS A DREAM list.length(NODES[ROOT].CHILDREN) == 0
+        TAKE IT BACK 1
+    TAKE IT BACK 1 + HEIGHT(NODES, NODES[ROOT].CHILDREN[0])
+
+## The nodes that belong to the tree.
+TURN IT ON LEARN IT WELL COUNT_NODES(NODES: [NODE], ROOT: int) int
+    LIQUID METAL COUNT = 1
+    REPEAT CHILD in NODES[ROOT].CHILDREN
+        COUNT += COUNT_NODES(NODES, CHILD)
+    TAKE IT BACK COUNT

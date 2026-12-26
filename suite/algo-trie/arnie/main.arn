@@ -1,0 +1,266 @@
+I HAVE DETAILED FILES LIB
+
+JUDGMENT DAY IS INEVITABLE NAMES_IN_INDEX = 100000
+
+JUDGMENT DAY IS INEVITABLE NAMES_TODAY = 2000
+
+JUDGMENT DAY IS INEVITABLE SUGGESTIONS = 1000
+
+JUDGMENT DAY IS INEVITABLE LOOKUPS = 4000
+
+JUDGMENT DAY IS INEVITABLE LIMIT = 10
+
+JUDGMENT DAY IS INEVITABLE NONE = -1
+
+# More than there are ids.
+JUDGMENT DAY IS INEVITABLE RANK_UNIT = 1048576
+
+WHAT'S IN THIS NAME
+    ID: int
+    TEXT: string
+    WEIGHT: int
+
+# Names and nodes are known by their places in the lists of their trie, as types can't contain themselves.
+WHAT'S IN THIS NODE
+    CHILDREN: {string: int}
+    # The name that ends here, or NONE.
+    NAME: int
+    # The best name here or below.
+    BEST: int
+
+# The root is the first node. The names are in the order of their ids.
+WHAT'S IN THIS TRIE
+    NAMES: [NAME]
+    NODES: [NODE]
+
+# A name, or a node that stands for all names below it.
+WHAT'S IN THIS CANDIDATE
+    BEST: int
+    # NONE for a name.
+    NODE: int
+
+IT'S SHOWTIME
+    STAY HERE SYLLABLES = string.split("an bel cor dra el fim gor hal in jas kel lor mi nor ost pra quil ros sta tor um vel wes zan", " ")
+    STAY HERE LETTERS = string.split("abcdefghijklmnopqrstuvwxyz", "")
+    STAY HERE NAMES, _ = DRAW_NAMES(SYLLABLES, NAMES_IN_INDEX, 0, LIB.SEEDED(1))
+    STAY HERE INDEX = MAKE_TRIE(NAMES)
+    LIB.RUN((I: int) int => ITERATION(SYLLABLES, LETTERS, INDEX, I))
+
+LEARN IT WELL DRAW_NAMES(SYLLABLES: [string], COUNT: int, FIRST_ID: int, SEED: int) ([NAME], int)
+    LIQUID METAL STATE = SEED
+    LIQUID METAL NAMES: [NAME] = []
+    REPEAT list.length(NAMES) < COUNT
+        STATE = LIB.DRAW(STATE)
+        STAY HERE SYLLABLE_COUNT = 3 + LIB.BELOW(STATE, 2)
+        LIQUID METAL PARTS: [string] = []
+        REPEAT list.length(PARTS) < SYLLABLE_COUNT
+            STATE = LIB.DRAW(STATE)
+            PARTS = list.append(PARTS, SYLLABLES[LIB.BELOW(STATE, 24)])
+        STATE = LIB.DRAW(STATE)
+        WHAT IF THIS IS A DREAM LIB.BELOW(STATE, 4) != 0
+            STATE = LIB.DRAW(STATE)
+            PARTS = list.append(PARTS, " {1 + LIB.BELOW(STATE, 99)}")
+        STATE = LIB.DRAW(STATE)
+        STAY HERE U = LIB.FRACTION(STATE)
+        NAMES = list.append(NAMES, NAME(ID = FIRST_ID + list.length(NAMES), TEXT = string.join(PARTS, ""), WEIGHT = LIB.WHOLE(U * U * U * 1000000.0)))
+    TAKE IT BACK NAMES, STATE
+
+LEARN IT WELL IS_BETTER(NAMES: [NAME], A: int, B: int) bool
+    TAKE IT BACK NAMES[A].WEIGHT > NAMES[B].WEIGHT || NAMES[A].WEIGHT == NAMES[B].WEIGHT && A < B
+
+LEARN IT WELL BETTER_OF(NAMES: [NAME], A: int, B: int) int
+    WHAT IF THIS IS A DREAM A == NONE || IS_BETTER(NAMES, B, A)
+        TAKE IT BACK B
+    TAKE IT BACK A
+
+# Of at least one name.
+LEARN IT WELL MAKE_TRIE(NAMES: [NAME]) TRIE
+    LIQUID METAL NODES = [NODE(CHILDREN = {}, NAME = NONE, BEST = 0)]
+    REPEAT PLACE, N in NAMES
+        LIQUID METAL AT = 0
+        REPEAT LETTER in string.split(N.TEXT, "")
+            STAY HERE HERE = NODES[AT]
+            STAY HERE CHILD = HERE.CHILDREN[LETTER]
+            WHAT IF THIS IS A DREAM CHILD != NO CHANCE
+                NODES = list.put(NODES, AT, NODE(CHILDREN = HERE.CHILDREN, NAME = HERE.NAME, BEST = BETTER_OF(NAMES, HERE.BEST, PLACE)))
+                AT = CHILD
+                GO ON
+            STAY HERE ADDED = list.length(NODES)
+            NODES = list.append(NODES, NODE(CHILDREN = {}, NAME = NONE, BEST = PLACE))
+            NODES = list.put(NODES, AT, NODE(CHILDREN = map.put(HERE.CHILDREN, LETTER, ADDED), NAME = HERE.NAME, BEST = BETTER_OF(NAMES, HERE.BEST, PLACE)))
+            AT = ADDED
+        STAY HERE END = NODES[AT]
+        NODES = list.put(NODES, AT, NODE(CHILDREN = END.CHILDREN, NAME = BETTER_OF(NAMES, END.NAME, PLACE), BEST = BETTER_OF(NAMES, END.BEST, PLACE)))
+    TAKE IT BACK TRIE(NAMES = NAMES, NODES = NODES)
+
+# The node at the end of the letters from FROM on, or NONE.
+LEARN IT WELL WALK(NODES: [NODE], START: int, LETTERS: [string], FROM: int) int
+    LIQUID METAL AT = START
+    LIQUID METAL N = FROM
+    REPEAT N < list.length(LETTERS)
+        STAY HERE CHILD = NODES[AT].CHILDREN[LETTERS[N]]
+        WHAT IF THIS IS A DREAM CHILD == NO CHANCE
+            TAKE IT BACK NONE
+        AT = CHILD
+        N += 1
+    TAKE IT BACK AT
+
+# The best names that start with the prefix.
+LEARN IT WELL SUGGEST(T: TRIE, PREFIX: [string]) [int]
+    STAY HERE NAMES = T.NAMES
+    STAY HERE NODES = T.NODES
+    LIQUID METAL FOUND: [int] = []
+    STAY HERE START = WALK(NODES, 0, PREFIX, 0)
+    WHAT IF THIS IS A DREAM START == NONE
+        TAKE IT BACK FOUND
+    # A binary heap with the best candidate on top: the first COUNT items, as a list can't shrink in place.
+    LIQUID METAL ITEMS = [CANDIDATE(BEST = NODES[START].BEST, NODE = START)]
+    LIQUID METAL COUNT = 1
+    REPEAT COUNT > 0 && list.length(FOUND) < LIMIT
+        STAY HERE TOP = ITEMS[0]
+        COUNT -= 1
+        STAY HERE LAST = ITEMS[COUNT]
+        LIQUID METAL HOLE = 0
+        REPEAT 2 * HOLE + 1 < COUNT
+            LIQUID METAL CHILD = 2 * HOLE + 1
+            WHAT IF THIS IS A DREAM CHILD + 1 < COUNT && IS_BETTER(NAMES, ITEMS[CHILD + 1].BEST, ITEMS[CHILD].BEST)
+                CHILD += 1
+            WHAT IF THIS IS A DREAM IS_BETTER(NAMES, LAST.BEST, ITEMS[CHILD].BEST)
+                ABORT MISSION
+            ITEMS = list.put(ITEMS, HOLE, ITEMS[CHILD])
+            HOLE = CHILD
+        ITEMS = list.put(ITEMS, HOLE, LAST)
+
+        WHAT IF THIS IS A DREAM TOP.NODE == NONE
+            FOUND = list.append(FOUND, TOP.BEST)
+            GO ON
+        REPEAT ITEM in CANDIDATES_AT(NODES, TOP.NODE)
+            WHAT IF THIS IS A DREAM COUNT == list.length(ITEMS)
+                ITEMS = list.append(ITEMS, ITEM)
+            LIQUID METAL PLACE = COUNT
+            COUNT += 1
+            REPEAT PLACE > 0
+                STAY HERE PARENT = (PLACE - 1) / 2
+                WHAT IF THIS IS A DREAM IS_BETTER(NAMES, ITEMS[PARENT].BEST, ITEM.BEST)
+                    ABORT MISSION
+                ITEMS = list.put(ITEMS, PLACE, ITEMS[PARENT])
+                PLACE = PARENT
+            ITEMS = list.put(ITEMS, PLACE, ITEM)
+    TAKE IT BACK FOUND
+
+# What a node gives way to: the name that ends there, and its children.
+LEARN IT WELL CANDIDATES_AT(NODES: [NODE], AT: int) [CANDIDATE]
+    LIQUID METAL CANDIDATES: [CANDIDATE] = []
+    WHAT IF THIS IS A DREAM NODES[AT].NAME != NONE
+        CANDIDATES = list.append(CANDIDATES, CANDIDATE(BEST = NODES[AT].NAME, NODE = NONE))
+    REPEAT CHILD in NODES[AT].CHILDREN
+        CANDIDATES = list.append(CANDIDATES, CANDIDATE(BEST = NODES[CHILD].BEST, NODE = CHILD))
+    TAKE IT BACK CANDIDATES
+
+# The names within one edit of the query, in no particular order.
+LEARN IT WELL LOOKUP(NODES: [NODE], QUERY: [string]) [int]
+    # Where the edits end, or NONE.
+    LIQUID METAL ENDS: [int] = []
+    LIQUID METAL AT = 0
+    REPEAT N, QUERY_LETTER in QUERY
+        ENDS = list.append(ENDS, WALK(NODES, AT, QUERY, N + 1))
+        REPEAT LETTER, CHILD in NODES[AT].CHILDREN
+            ENDS = list.append(ENDS, WALK(NODES, CHILD, QUERY, N))
+            WHAT IF THIS IS A DREAM LETTER != QUERY_LETTER
+                ENDS = list.append(ENDS, WALK(NODES, CHILD, QUERY, N + 1))
+        STAY HERE NEXT = NODES[AT].CHILDREN[QUERY_LETTER]
+        WHAT IF THIS IS A DREAM NEXT == NO CHANCE
+            TAKE IT BACK NAMES_AT(NODES, ENDS)
+        AT = NEXT
+    ENDS = list.append(ENDS, AT)
+    REPEAT CHILD in NODES[AT].CHILDREN
+        ENDS = list.append(ENDS, CHILD)
+    TAKE IT BACK NAMES_AT(NODES, ENDS)
+
+# Each name once.
+LEARN IT WELL NAMES_AT(NODES: [NODE], ENDS: [int]) [int]
+    LIQUID METAL FOUND: [int] = []
+    REPEAT END in ENDS
+        WHAT IF THIS IS A DREAM END == NONE
+            GO ON
+        STAY HERE FOUND_NAME = NODES[END].NAME
+        WHAT IF THIS IS A DREAM FOUND_NAME != NONE && !HAS(FOUND, FOUND_NAME)
+            FOUND = list.append(FOUND, FOUND_NAME)
+    TAKE IT BACK FOUND
+
+LEARN IT WELL HAS(PLACES: [int], WANTED: int) bool
+    REPEAT PLACE in PLACES
+        WHAT IF THIS IS A DREAM PLACE == WANTED
+            TAKE IT BACK AFFIRMATIVE
+    TAKE IT BACK NEGATIVE
+
+LEARN IT WELL ITERATION(SYLLABLES: [string], LETTERS: [string], INDEX: TRIE, I: int) int
+    LIQUID METAL HASH = LIB.START()
+    STAY HERE NAMES, AFTER = DRAW_NAMES(SYLLABLES, NAMES_TODAY, NAMES_IN_INDEX, LIB.SEEDED(I + 2))
+    STAY HERE TODAY = MAKE_TRIE(NAMES)
+    LIQUID METAL STATE = AFTER
+    LIQUID METAL N = 0
+    REPEAT N < SUGGESTIONS
+        STAY HERE TEXT, NEXT = DRAW_TEXT(INDEX.NAMES, NAMES, STATE)
+        STATE = LIB.DRAW(NEXT)
+        STAY HERE PREFIX = TEXT[0..SMALLER(list.length(TEXT), 1 + LIB.BELOW(STATE, 6))]
+        STAY HERE FOUND = MERGED(INDEX.NAMES, SUGGEST(INDEX, PREFIX), NAMES, SUGGEST(TODAY, PREFIX))
+        HASH = ADD_IDS(HASH, FOUND[0..SMALLER(list.length(FOUND), LIMIT)])
+        N += 1
+    N = 0
+    REPEAT N < LOOKUPS
+        STAY HERE TEXT, NEXT = DRAW_TEXT(INDEX.NAMES, NAMES, STATE)
+        STAY HERE ONE_MISTAKE, AFTER_ONE = MISSPELL(LETTERS, TEXT, NEXT)
+        LIQUID METAL QUERY = ONE_MISTAKE
+        STATE = LIB.DRAW(AFTER_ONE)
+        WHAT IF THIS IS A DREAM LIB.BELOW(STATE, 4) == 0
+            STAY HERE TWO_MISTAKES, AFTER_TWO = MISSPELL(LETTERS, QUERY, STATE)
+            QUERY = TWO_MISTAKES
+            STATE = AFTER_TWO
+        HASH = ADD_IDS(HASH, MERGED(INDEX.NAMES, LOOKUP(INDEX.NODES, QUERY), NAMES, LOOKUP(TODAY.NODES, QUERY)))
+        N += 1
+    TAKE IT BACK HASH
+
+LEARN IT WELL SMALLER(A: int, B: int) int
+    WHAT IF THIS IS A DREAM A < B
+        TAKE IT BACK A
+    TAKE IT BACK B
+
+# The letters of one of today's names, or of one in the index.
+LEARN IT WELL DRAW_TEXT(INDEXED: [NAME], TODAY: [NAME], SEED: int) ([string], int)
+    STAY HERE AGE = LIB.DRAW(SEED)
+    STAY HERE PLACE = LIB.DRAW(AGE)
+    WHAT IF THIS IS A DREAM LIB.BELOW(AGE, 8) == 0
+        TAKE IT BACK string.split(TODAY[LIB.BELOW(PLACE, NAMES_TODAY)].TEXT, ""), PLACE
+    TAKE IT BACK string.split(INDEXED[LIB.BELOW(PLACE, NAMES_IN_INDEX)].TEXT, ""), PLACE
+
+LEARN IT WELL MISSPELL(LETTERS: [string], TEXT: [string], SEED: int) ([string], int)
+    LIQUID METAL STATE = LIB.DRAW(SEED)
+    STAY HERE AT = LIB.BELOW(STATE, list.length(TEXT))
+    STATE = LIB.DRAW(STATE)
+    STAY HERE KIND = LIB.BELOW(STATE, 3)
+    LIQUID METAL MISSPELT = TEXT[0..AT]
+    WHAT IF THIS IS A DREAM KIND != 0
+        STATE = LIB.DRAW(STATE)
+        MISSPELT = list.append(MISSPELT, LETTERS[LIB.BELOW(STATE, 26)])
+    LIQUID METAL FROM = AT + 1
+    WHAT IF THIS IS A DREAM KIND == 2
+        FROM = AT
+    REPEAT LETTER in TEXT[FROM..list.length(TEXT)]
+        MISSPELT = list.append(MISSPELT, LETTER)
+    TAKE IT BACK MISSPELT, STATE
+
+# The names found in both tries, the best first. Arnie sorts by one int, so a rank holds the weight and the id.
+LEARN IT WELL MERGED(INDEXED: [NAME], IN_INDEX: [int], TODAY: [NAME], IN_TODAY: [int]) [int]
+    LIQUID METAL RANKS: [int] = []
+    REPEAT PLACE in IN_INDEX
+        RANKS = list.append(RANKS, INDEXED[PLACE].ID - INDEXED[PLACE].WEIGHT * RANK_UNIT)
+    REPEAT PLACE in IN_TODAY
+        RANKS = list.append(RANKS, TODAY[PLACE].ID - TODAY[PLACE].WEIGHT * RANK_UNIT)
+    TAKE IT BACK RANKS.sortby((RANK: int) int => RANK)
+
+LEARN IT WELL ADD_IDS(HASH: int, RANKS: [int]) int
+    LIQUID METAL NEXT = LIB.ADD(HASH, list.length(RANKS))
+    REPEAT RANK in RANKS
+        NEXT = LIB.ADD(NEXT, int.bitAnd(RANK, RANK_UNIT - 1))
+    TAKE IT BACK NEXT

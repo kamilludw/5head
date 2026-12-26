@@ -1,0 +1,419 @@
+I HAVE DETAILED FILES LIB
+
+JUDGMENT DAY IS INEVITABLE RULE_COUNT = 300
+
+JUDGMENT DAY IS INEVITABLE ZONES_PER_RULE = 8
+
+JUDGMENT DAY IS INEVITABLE DAYS_BEFORE = 2
+
+JUDGMENT DAY IS INEVITABLE WHEEL_DAYS = 370
+
+JUDGMENT DAY IS INEVITABLE MINUTES_PER_DAY = 1440
+
+JUDGMENT DAY IS INEVITABLE SUNDAY = 6
+
+JUDGMENT DAY IS INEVITABLE MARCH = 3
+
+JUDGMENT DAY IS INEVITABLE OCTOBER = 10
+
+JUDGMENT DAY IS INEVITABLE LEVEL_COUNT = 4
+
+JUDGMENT DAY IS INEVITABLE LEVEL_SIZE = 64
+
+# No timer or no bucket.
+JUDGMENT DAY IS INEVITABLE NONE = -1
+
+# Bit 0 of the weekdays is Monday.
+WHAT THE HELL ARE YOU PATTERN
+    DAILY(int)
+    WEEKLY(int, int)
+    # Interval and day of the month.
+    MONTHLY_ON_DAY(int, int)
+    # Interval, weekday and which one, from 1.
+    MONTHLY_ON_NTH(int, int, int)
+    # Interval and weekday.
+    MONTHLY_ON_LAST(int, int)
+
+WHAT THE HELL ARE YOU LIMIT
+    UNTIL(int)
+    COUNT(int)
+
+# FROM and END are local minutes from midnight; END is above 1440 if the daypart ends the next day.
+WHAT'S IN THIS RULE
+    DAYS: PATTERN
+    FIRST_DAY: int
+    LIMITED: LIMIT
+    EXCLUDED: {int}
+    FROM: int
+    END: int
+
+WHAT'S IN THIS ZONE
+    OFFSET: int
+    HAS_SUMMER_TIME: bool
+
+WHAT THE HELL ARE YOU PHASE
+    WAITING
+    LIVE
+    ENDED
+    CANCELLED
+
+# START and END are minutes from the wheel's start.
+WHAT'S IN THIS PLAY
+    RULE: int
+    PHASE: PHASE
+    START: int
+    END: int
+
+IT'S SHOWTIME
+    LIB.RUN((I: int) int => ITERATION(I))
+
+LEARN IT WELL ITERATION(I: int) int
+    STAY HERE YEAR = LIB.DRAW(LIB.SEEDED(I))
+    STAY HERE PLAYS, STATE = PLAN_PLAYS(2026 + LIB.BELOW(YEAR, 4), YEAR)
+    TAKE IT BACK PLAY_OUT(PLAYS, STATE)
+
+# --- Calendar
+
+# Months are counted from January of year 0, so that intervals can be added to them.
+LEARN IT WELL MONTH_INDEX(YEAR: int, MONTH: int) int
+    TAKE IT BACK YEAR * 12 + MONTH - 1
+
+# The day number of the first of the month. Years start in March here, which puts the leap day last.
+LEARN IT WELL FIRST_OF_MONTH(INDEX: int) int
+    STAY HERE SHIFTED = INDEX - 2
+    STAY HERE YEAR = SHIFTED / 12
+    STAY HERE MONTHS_SINCE_MARCH = SHIFTED % 12
+    STAY HERE DAYS_BEFORE_MONTH = (153 * MONTHS_SINCE_MARCH + 2) / 5
+    TAKE IT BACK 365 * YEAR + YEAR / 4 - YEAR / 100 + YEAR / 400 + DAYS_BEFORE_MONTH - 719468
+
+# The month that a day is in, the inverse of FIRST_OF_MONTH.
+LEARN IT WELL MONTH_OF(DAY: int) int
+    STAY HERE SHIFTED = DAY + 719468
+    STAY HERE ERA = SHIFTED / 146097
+    STAY HERE DAY_OF_ERA = SHIFTED % 146097
+    STAY HERE YEAR_OF_ERA = (DAY_OF_ERA - DAY_OF_ERA / 1460 + DAY_OF_ERA / 36524 - DAY_OF_ERA / 146096) / 365
+    STAY HERE DAY_OF_YEAR = DAY_OF_ERA - (365 * YEAR_OF_ERA + YEAR_OF_ERA / 4 - YEAR_OF_ERA / 100)
+    STAY HERE MONTHS_SINCE_MARCH = (5 * DAY_OF_YEAR + 2) / 153
+    TAKE IT BACK (ERA * 400 + YEAR_OF_ERA) * 12 + MONTHS_SINCE_MARCH + 2
+
+# 0 is Monday.
+LEARN IT WELL WEEKDAY_OF(DAY: int) int
+    TAKE IT BACK (DAY + 3) % 7
+
+LEARN IT WELL LAST_WEEKDAY_OF_MONTH(MONTH: int, WEEKDAY: int) int
+    STAY HERE LAST = FIRST_OF_MONTH(MONTH + 1) - 1
+    TAKE IT BACK LAST - (WEEKDAY_OF(LAST) - WEEKDAY + 7) % 7
+
+LEARN IT WELL IS_SUMMER_TIME(MINUTE: int) bool
+    STAY HERE YEAR = MONTH_OF(MINUTE / MINUTES_PER_DAY) / 12
+    STAY HERE FROM = LAST_WEEKDAY_OF_MONTH(MONTH_INDEX(YEAR, MARCH), SUNDAY) * MINUTES_PER_DAY + 60
+    STAY HERE END = LAST_WEEKDAY_OF_MONTH(MONTH_INDEX(YEAR, OCTOBER), SUNDAY) * MINUTES_PER_DAY + 60
+    TAKE IT BACK FROM <= MINUTE && MINUTE < END
+
+LEARN IT WELL TO_UTC(LOCAL_MINUTE: int, HERE: ZONE) int
+    STAY HERE STANDARD = LOCAL_MINUTE - HERE.OFFSET
+    WHAT IF THIS IS A DREAM HERE.HAS_SUMMER_TIME && IS_SUMMER_TIME(STANDARD - 60)
+        TAKE IT BACK STANDARD - 60
+    TAKE IT BACK STANDARD
+
+# --- Rules
+
+LEARN IT WELL DRAW_PATTERN(SEED: int) (PATTERN, int)
+    STAY HERE KIND = LIB.DRAW(SEED)
+    STAY HERE A = LIB.DRAW(KIND)
+    WHAT IF THIS IS A DREAM LIB.BELOW(KIND, 4) == 0
+        TAKE IT BACK PATTERN.DAILY(1 + LIB.BELOW(A, 3)), A
+    STAY HERE B = LIB.DRAW(A)
+    WHAT IF THIS IS A DREAM LIB.BELOW(KIND, 4) == 1
+        TAKE IT BACK PATTERN.WEEKLY(1 + LIB.BELOW(A, 3), 1 + LIB.BELOW(B, 127)), B
+    STAY HERE INTERVAL = 1 + LIB.BELOW(A, 2)
+    WHAT IF THIS IS A DREAM LIB.BELOW(KIND, 4) == 2
+        TAKE IT BACK PATTERN.MONTHLY_ON_DAY(INTERVAL, 1 + LIB.BELOW(B, 31)), B
+    STAY HERE C = LIB.DRAW(B)
+    WHAT IF THIS IS A DREAM LIB.BELOW(C, 5) == 0
+        TAKE IT BACK PATTERN.MONTHLY_ON_LAST(INTERVAL, LIB.BELOW(B, 7)), C
+    TAKE IT BACK PATTERN.MONTHLY_ON_NTH(INTERVAL, LIB.BELOW(B, 7), LIB.BELOW(C, 5)), C
+
+LEARN IT WELL DRAW_RULE(NEW_YEAR: int, SEED: int) (RULE, int)
+    STAY HERE DAYS, DRAWN = DRAW_PATTERN(SEED)
+    LIQUID METAL STATE = LIB.DRAW(DRAWN)
+    STAY HERE FIRST_DAY = NEW_YEAR + LIB.BELOW(STATE, 120)
+    STATE = LIB.DRAW(STATE)
+    STAY HERE HAS_LAST_DAY = LIB.BELOW(STATE, 2) == 0
+    STATE = LIB.DRAW(STATE)
+    LIQUID METAL LIMITED = LIMIT.COUNT(1 + LIB.BELOW(STATE, 200))
+    WHAT IF THIS IS A DREAM HAS_LAST_DAY
+        LIMITED = LIMIT.UNTIL(FIRST_DAY + LIB.BELOW(STATE, 365))
+    STATE = LIB.DRAW(STATE)
+    STAY HERE EXCLUDED_COUNT = LIB.BELOW(STATE, 12)
+    LIQUID METAL EXCLUDED: {int} = {}
+    LIQUID METAL N = 0
+    REPEAT N < EXCLUDED_COUNT
+        N += 1
+        STATE = LIB.DRAW(STATE)
+        EXCLUDED = set.add(EXCLUDED, FIRST_DAY + LIB.BELOW(STATE, 200))
+    STATE = LIB.DRAW(STATE)
+    STAY HERE FROM = 15 * LIB.BELOW(STATE, 96)
+    STATE = LIB.DRAW(STATE)
+    TAKE IT BACK RULE(
+        DAYS = DAYS,
+        FIRST_DAY = FIRST_DAY,
+        LIMITED = LIMITED,
+        EXCLUDED = EXCLUDED,
+        FROM = FROM,
+        END = FROM + 15 * (1 + LIB.BELOW(STATE, 40))
+    ), STATE
+
+LEARN IT WELL OCCURRENCES(CURRENT: RULE, LAST_DAY: int) [int]
+    LIQUID METAL LAST = LAST_DAY
+    LIQUID METAL MOST = 9223372036854775807
+    HOW DO I LOOK CURRENT.LIMITED
+        UNTIL(DAY)
+            WHAT IF THIS IS A DREAM DAY < LAST_DAY
+                LAST = DAY
+        COUNT(N)
+            MOST = N
+    LIQUID METAL DAYS: [int] = []
+    REPEAT N, DAY in MATCHING_DAYS(CURRENT.DAYS, CURRENT.FIRST_DAY, LAST)
+        WHAT IF THIS IS A DREAM N < MOST && !set.contains(CURRENT.EXCLUDED, DAY)
+            DAYS = list.append(DAYS, DAY)
+    TAKE IT BACK DAYS
+
+# The days from FIRST to LAST on which the pattern falls, in order.
+LEARN IT WELL MATCHING_DAYS(DAYS: PATTERN, FIRST: int, LAST: int) [int]
+    HOW DO I LOOK DAYS
+        DAILY(INTERVAL)
+            TAKE IT BACK DAILY_FROM(FIRST, LAST, INTERVAL)
+        WEEKLY(INTERVAL, WEEKDAYS)
+            TAKE IT BACK WEEKLY_FROM(FIRST, LAST, INTERVAL, WEEKDAYS)
+        MONTHLY_ON_DAY(INTERVAL, _)
+            TAKE IT BACK MONTHLY_FROM(FIRST, LAST, INTERVAL, DAYS)
+        MONTHLY_ON_NTH(INTERVAL, _, _)
+            TAKE IT BACK MONTHLY_FROM(FIRST, LAST, INTERVAL, DAYS)
+        MONTHLY_ON_LAST(INTERVAL, _)
+            TAKE IT BACK MONTHLY_FROM(FIRST, LAST, INTERVAL, DAYS)
+
+LEARN IT WELL DAILY_FROM(FIRST: int, LAST: int, INTERVAL: int) [int]
+    LIQUID METAL FOUND: [int] = []
+    LIQUID METAL DAY = FIRST
+    REPEAT DAY <= LAST
+        FOUND = list.append(FOUND, DAY)
+        DAY += INTERVAL
+    TAKE IT BACK FOUND
+
+LEARN IT WELL WEEKLY_FROM(FIRST: int, LAST: int, INTERVAL: int, WEEKDAYS: int) [int]
+    LIQUID METAL FOUND: [int] = []
+    LIQUID METAL MONDAY = FIRST - WEEKDAY_OF(FIRST)
+    REPEAT MONDAY <= LAST
+        LIQUID METAL WEEKDAY = 0
+        REPEAT WEEKDAY < 7
+            STAY HERE DAY = MONDAY + WEEKDAY
+            WHAT IF THIS IS A DREAM int.bitAnd(WEEKDAYS, int.rotateLeft(1, WEEKDAY)) != 0 && FIRST <= DAY && DAY <= LAST
+                FOUND = list.append(FOUND, DAY)
+            WEEKDAY += 1
+        MONDAY += 7 * INTERVAL
+    TAKE IT BACK FOUND
+
+LEARN IT WELL MONTHLY_FROM(FIRST: int, LAST: int, INTERVAL: int, DAYS: PATTERN) [int]
+    LIQUID METAL FOUND: [int] = []
+    LIQUID METAL MONTH = MONTH_OF(FIRST)
+    REPEAT FIRST_OF_MONTH(MONTH) <= LAST
+        STAY HERE DAY = DAY_IN(DAYS, MONTH)
+        WHAT IF THIS IS A DREAM DAY != NO CHANCE
+            WHAT IF THIS IS A DREAM FIRST <= DAY && DAY <= LAST
+                FOUND = list.append(FOUND, DAY)
+        MONTH += INTERVAL
+    TAKE IT BACK FOUND
+
+# The day of a monthly pattern, absent if the month is too short.
+LEARN IT WELL DAY_IN(DAYS: PATTERN, MONTH: int) int?
+    STAY HERE FIRST = FIRST_OF_MONTH(MONTH)
+    HOW DO I LOOK DAYS
+        DAILY(_)
+            TAKE IT BACK NO CHANCE
+        WEEKLY(_, _)
+            TAKE IT BACK NO CHANCE
+        MONTHLY_ON_DAY(_, DAY)
+            WHAT IF THIS IS A DREAM FIRST + DAY - 1 >= FIRST_OF_MONTH(MONTH + 1)
+                TAKE IT BACK NO CHANCE
+            TAKE IT BACK FIRST + DAY - 1
+        MONTHLY_ON_NTH(_, WEEKDAY, NTH)
+            TAKE IT BACK FIRST + (WEEKDAY - WEEKDAY_OF(FIRST) + 7) % 7 + 7 * (NTH - 1)
+        MONTHLY_ON_LAST(_, WEEKDAY)
+            TAKE IT BACK LAST_WEEKDAY_OF_MONTH(MONTH, WEEKDAY)
+
+# Every occurrence of RULE_COUNT random rules, in minutes from DAYS_BEFORE days before the year.
+LEARN IT WELL PLAN_PLAYS(YEAR: int, SEED: int) ([PLAY], int)
+    STAY HERE NEW_YEAR = FIRST_OF_MONTH(MONTH_INDEX(YEAR, 1))
+    STAY HERE LAST_DAY = FIRST_OF_MONTH(MONTH_INDEX(YEAR + 1, 1)) - 1
+    STAY HERE EPOCH = (NEW_YEAR - DAYS_BEFORE) * MINUTES_PER_DAY
+    LIQUID METAL PLAYS: [PLAY] = []
+    LIQUID METAL STATE = SEED
+    LIQUID METAL ID = 0
+    REPEAT ID < RULE_COUNT
+        STAY HERE CURRENT, DRAWN = DRAW_RULE(NEW_YEAR, STATE)
+        STATE = DRAWN
+        STAY HERE DAYS = OCCURRENCES(CURRENT, LAST_DAY)
+        LIQUID METAL N = 0
+        REPEAT N < ZONES_PER_RULE
+            N += 1
+            STAY HERE OFFSET = LIB.DRAW(STATE)
+            STATE = LIB.DRAW(OFFSET)
+            STAY HERE HERE = ZONE(OFFSET = 30 * (LIB.BELOW(OFFSET, 49) - 22), HAS_SUMMER_TIME = LIB.BELOW(STATE, 3) != 0)
+            REPEAT DAY in DAYS
+                STAY HERE MIDNIGHT = DAY * MINUTES_PER_DAY
+                PLAYS = list.append(PLAYS, PLAY(
+                        RULE = ID,
+                        PHASE = PHASE.WAITING,
+                        START = TO_UTC(MIDNIGHT + CURRENT.FROM, HERE) - EPOCH,
+                        END = TO_UTC(MIDNIGHT + CURRENT.END, HERE) - EPOCH
+                ))
+        ID += 1
+    TAKE IT BACK PLAYS, STATE
+
+# --- The timer wheel
+
+# The bucket for a timer. One on level K spans LEVEL_SIZE^K minutes.
+LEARN IT WELL BUCKET_OF(DUE: int, NOW: int) int
+    LIQUID METAL FIRST_BUCKET = 0
+    LIQUID METAL SPAN = 1
+    REPEAT DUE - NOW >= SPAN * LEVEL_SIZE
+        FIRST_BUCKET += LEVEL_SIZE
+        SPAN = SPAN * LEVEL_SIZE
+    TAKE IT BACK FIRST_BUCKET + DUE / SPAN % LEVEL_SIZE
+
+# The timers in a bucket, given its first one.
+LEARN IT WELL TIMERS_FROM(HEAD: int, FOLLOWING: [int]) [int]
+    LIQUID METAL IDS: [int] = []
+    LIQUID METAL ID = HEAD
+    REPEAT ID != NONE
+        IDS = list.append(IDS, ID)
+        ID = FOLLOWING[ID]
+    TAKE IT BACK IDS
+
+LEARN IT WELL FILLED(COUNT: int, VALUE: int) [int]
+    LIQUID METAL NUMBERS: [int] = []
+    REPEAT list.length(NUMBERS) < COUNT
+        NUMBERS = list.append(NUMBERS, VALUE)
+    TAKE IT BACK NUMBERS
+
+LEARN IT WELL LARGER(A: int, B: int) int
+    WHAT IF THIS IS A DREAM A > B
+        TAKE IT BACK A
+    TAKE IT BACK B
+
+# Starts and ends the plays as their timers fire. A play's timer has the play's index as id.
+LEARN IT WELL PLAY_OUT(PLANNED: [PLAY], SEED: int) int
+    STAY HERE COUNT = list.length(PLANNED)
+    LIQUID METAL PLAYS = PLANNED
+    LIQUID METAL STATE = SEED
+    LIQUID METAL HASH = LIB.START()
+    LIQUID METAL LIVE = FILLED(RULE_COUNT, 0)
+    LIQUID METAL CANCELLED = 0
+    LIQUID METAL POSTPONED = 0
+
+    # The first timer of each bucket, level by level. The other lists are by timer: when it is due, the bucket it is in,
+    # and its neighbours there.
+    LIQUID METAL HEADS = FILLED(LEVEL_COUNT * LEVEL_SIZE, NONE)
+    LIQUID METAL DUE: [int] = []
+    LIQUID METAL BUCKETS = FILLED(COUNT, NONE)
+    LIQUID METAL PREVIOUS = FILLED(COUNT, NONE)
+    LIQUID METAL FOLLOWING = FILLED(COUNT, NONE)
+    # Timers on their way into a bucket. One that is scheduled while others fire enters with the next minute.
+    LIQUID METAL ENTERING: [int] = []
+    REPEAT ID, PLANNED_PLAY in PLANNED
+        DUE = list.append(DUE, LARGER(PLANNED_PLAY.START, 1))
+        ENTERING = list.append(ENTERING, ID)
+
+    LIQUID METAL NOW = 0
+    REPEAT NOW < WHEEL_DAYS * MINUTES_PER_DAY
+        NOW += 1
+
+        # The current bucket of a higher level is spread over the levels below.
+        LIQUID METAL FIRST_BUCKET = LEVEL_SIZE
+        LIQUID METAL SPAN = LEVEL_SIZE
+        REPEAT FIRST_BUCKET < LEVEL_COUNT * LEVEL_SIZE && NOW % SPAN == 0
+            STAY HERE BUCKET = FIRST_BUCKET + NOW / SPAN % LEVEL_SIZE
+            REPEAT ID in TIMERS_FROM(HEADS[BUCKET], FOLLOWING)
+                BUCKETS = list.put(BUCKETS, ID, NONE)
+                ENTERING = list.append(ENTERING, ID)
+            HEADS = list.put(HEADS, BUCKET, NONE)
+            FIRST_BUCKET += LEVEL_SIZE
+            SPAN = SPAN * LEVEL_SIZE
+
+        REPEAT ID in ENTERING
+            # It may have been cancelled since, or postponed twice within a minute.
+            WHAT IF THIS IS A DREAM PLAYS[ID].PHASE == PHASE.CANCELLED || BUCKETS[ID] != NONE
+                GO ON
+            STAY HERE BUCKET = BUCKET_OF(DUE[ID], NOW)
+            STAY HERE NEXT = HEADS[BUCKET]
+            HEADS = list.put(HEADS, BUCKET, ID)
+            BUCKETS = list.put(BUCKETS, ID, BUCKET)
+            PREVIOUS = list.put(PREVIOUS, ID, NONE)
+            FOLLOWING = list.put(FOLLOWING, ID, NEXT)
+            WHAT IF THIS IS A DREAM NEXT != NONE
+                PREVIOUS = list.put(PREVIOUS, NEXT, ID)
+        ENTERING = []
+
+        STAY HERE CURRENT_BUCKET = NOW % LEVEL_SIZE
+        REPEAT ID in TIMERS_FROM(HEADS[CURRENT_BUCKET], FOLLOWING).sortby((N: int) int => N)
+            # An earlier one may have cancelled or postponed it.
+            WHAT IF THIS IS A DREAM BUCKETS[ID] != CURRENT_BUCKET
+                GO ON
+            STAY HERE FIRED = PLAYS[ID]
+            STAY HERE HAS_STARTED = FIRED.PHASE == PHASE.WAITING
+            WHAT IF THIS IS A DREAM HAS_STARTED
+                PLAYS = list.put(PLAYS, ID, PLAY(RULE = FIRED.RULE, PHASE = PHASE.LIVE, START = FIRED.START, END = FIRED.END))
+                LIVE = list.put(LIVE, FIRED.RULE, LIVE[FIRED.RULE] + 1)
+                DUE = list.put(DUE, ID, LARGER(FIRED.END, NOW + 1))
+                ENTERING = list.append(ENTERING, ID)
+            I GUESS NOT
+                PLAYS = list.put(PLAYS, ID, PLAY(RULE = FIRED.RULE, PHASE = PHASE.ENDED, START = FIRED.START, END = FIRED.END))
+                LIVE = list.put(LIVE, FIRED.RULE, LIVE[FIRED.RULE] - 1)
+            HASH = LIB.ADD(LIB.ADD(LIB.ADD(HASH, NOW), ID), LIVE[FIRED.RULE])
+
+            LIQUID METAL DISTURBED = NONE
+            WHAT IF THIS IS A DREAM HAS_STARTED
+                STATE = LIB.DRAW(STATE)
+                STAY HERE EVENT = LIB.BELOW(STATE, 16)
+                WHAT IF THIS IS A DREAM EVENT == 0
+                    STATE = LIB.DRAW(STATE)
+                    STAY HERE CHOSEN = LIB.BELOW(STATE, COUNT)
+                    STAY HERE OLD = PLAYS[CHOSEN]
+                    WHAT IF THIS IS A DREAM OLD.PHASE == PHASE.LIVE
+                        LIVE = list.put(LIVE, OLD.RULE, LIVE[OLD.RULE] - 1)
+                    WHAT IF THIS IS A DREAM OLD.PHASE == PHASE.LIVE || OLD.PHASE == PHASE.WAITING
+                        PLAYS = list.put(PLAYS, CHOSEN, PLAY(RULE = OLD.RULE, PHASE = PHASE.CANCELLED, START = OLD.START, END = OLD.END))
+                        CANCELLED += 1
+                        DISTURBED = CHOSEN
+                WHAT IF THIS IS A DREAM EVENT == 1
+                    STATE = LIB.DRAW(STATE)
+                    STAY HERE CHOSEN = LIB.BELOW(STATE, COUNT)
+                    STATE = LIB.DRAW(STATE)
+                    STAY HERE MINUTES = 1 + LIB.BELOW(STATE, 4320)
+                    STAY HERE OLD = PLAYS[CHOSEN]
+                    WHAT IF THIS IS A DREAM OLD.PHASE == PHASE.WAITING
+                        PLAYS = list.put(PLAYS, CHOSEN, PLAY(RULE = OLD.RULE, PHASE = PHASE.WAITING, START = OLD.START + MINUTES, END = OLD.END + MINUTES))
+                        DUE = list.put(DUE, CHOSEN, LARGER(OLD.START + MINUTES, NOW + 1))
+                        ENTERING = list.append(ENTERING, CHOSEN)
+                        POSTPONED += 1
+                        DISTURBED = CHOSEN
+
+            # The timer that fired leaves its bucket, and so does that of a play that was cancelled or postponed.
+            LIQUID METAL LEAVING = ID
+            REPEAT LEAVING != NONE
+                STAY HERE BUCKET = BUCKETS[LEAVING]
+                STAY HERE BEFORE = PREVIOUS[LEAVING]
+                STAY HERE NEXT = FOLLOWING[LEAVING]
+                WHAT IF THIS IS A DREAM BUCKET != NONE
+                    BUCKETS = list.put(BUCKETS, LEAVING, NONE)
+                    WHAT IF THIS IS A DREAM BEFORE == NONE
+                        HEADS = list.put(HEADS, BUCKET, NEXT)
+                    I GUESS NOT
+                        FOLLOWING = list.put(FOLLOWING, BEFORE, NEXT)
+                    WHAT IF THIS IS A DREAM NEXT != NONE
+                        PREVIOUS = list.put(PREVIOUS, NEXT, BEFORE)
+                LEAVING = DISTURBED
+                DISTURBED = NONE
+
+    TAKE IT BACK LIB.ADD(LIB.ADD(LIB.ADD(HASH, COUNT), CANCELLED), POSTPONED)

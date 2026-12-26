@@ -1,0 +1,156 @@
+I HAVE DETAILED FILES LIB
+
+JUDGMENT DAY IS INEVITABLE WIDTH = 1280
+
+JUDGMENT DAY IS INEVITABLE HEIGHT = 1024
+
+JUDGMENT DAY IS INEVITABLE STEPS = 40
+
+JUDGMENT DAY IS INEVITABLE PLATE_COUNT = 64
+
+JUDGMENT DAY IS INEVITABLE LARGEST_PLATE = 80
+
+JUDGMENT DAY IS INEVITABLE STRIP_CELLS = 16
+
+# A rectangle that starts out hotter than the rest.
+WHAT'S IN THIS PLATE
+    LEFT: int
+    TOP: int
+    WIDE: int
+    HIGH: int
+    TEMPERATURE: float
+
+# What a task needs to know for the STRIP_CELLS cells from FIRST on. They are in the same row.
+WHAT'S IN THIS START
+    PLATES: [PLATE]
+    FIRST: int
+
+WHAT'S IN THIS STEP
+    GRID: [float]
+    CONDUCTIVITY: [float]
+    FIRST: int
+
+WHAT'S IN THIS ROW
+    GRID: [float]
+    FIRST: int
+
+# A task can hand back scalars only, so a strip names its STRIP_CELLS cells, and the main thread joins the strips.
+WHAT THE HELL ARE YOU STRIP
+    CELLS(float, float, float, float, float, float, float, float, float, float, float, float, float, float, float, float)
+
+WHAT THE HELL ARE YOU SUM
+    HEAT(float)
+
+IT'S SHOWTIME
+    LIQUID METAL CONDUCTIVITY: [float] = []
+    LIQUID METAL STATE = LIB.SEEDED(1)
+    REPEAT list.length(CONDUCTIVITY) < WIDTH * HEIGHT
+        STATE = LIB.DRAW(STATE)
+        CONDUCTIVITY = list.append(CONDUCTIVITY, 0.05 + 0.2 * LIB.FRACTION(STATE))
+    STAY HERE CONDUCTS = CONDUCTIVITY
+    LIB.RUN((I: int) int => ITERATION(CONDUCTS, I))
+
+LEARN IT WELL ITERATION(CONDUCTIVITY: [float], I: int) int
+    STAY HERE PLATES = DRAW_PLATES(LIB.SEEDED(I))
+    LIQUID METAL STARTS: [START] = []
+    REPEAT list.length(STARTS) < WIDTH * HEIGHT / STRIP_CELLS
+        STARTS = list.append(STARTS, START(PLATES = PLATES, FIRST = list.length(STARTS) * STRIP_CELLS))
+    LIQUID METAL GRID = JOINED(task.workers(STARTS, 4, START_STRIP))
+
+    LIQUID METAL STEP_NUMBER = 0
+    REPEAT STEP_NUMBER < STEPS
+        GRID = JOINED(task.workers(STEPS_OVER(GRID, CONDUCTIVITY), 4, STEP_STRIP))
+        STEP_NUMBER += 1
+
+    LIQUID METAL ROWS: [ROW] = []
+    REPEAT list.length(ROWS) < HEIGHT
+        ROWS = list.append(ROWS, ROW(GRID = GRID, FIRST = list.length(ROWS) * WIDTH))
+    LIQUID METAL HASH = LIB.START()
+    REPEAT SUMMED in task.workers(ROWS, 4, SUM_ROW)
+        HOW DO I LOOK SUMMED
+            HEAT(TOTAL)
+                HASH = LIB.ADD_FLOAT(HASH, TOTAL)
+    LIQUID METAL CELL = 0
+    REPEAT CELL < WIDTH * HEIGHT
+        HASH = LIB.ADD_FLOAT(HASH, GRID[CELL])
+        CELL += 101
+    TAKE IT BACK HASH
+
+LEARN IT WELL DRAW_PLATES(SEED: int) [PLATE]
+    LIQUID METAL PLATES: [PLATE] = []
+    LIQUID METAL STATE = SEED
+    REPEAT list.length(PLATES) < PLATE_COUNT
+        STAY HERE LEFT = LIB.DRAW(STATE)
+        STAY HERE TOP = LIB.DRAW(LEFT)
+        STAY HERE WIDE = LIB.DRAW(TOP)
+        STAY HERE HIGH = LIB.DRAW(WIDE)
+        STATE = LIB.DRAW(HIGH)
+        PLATES = list.append(PLATES, PLATE(
+                LEFT = LIB.BELOW(LEFT, WIDTH - LARGEST_PLATE),
+                TOP = LIB.BELOW(TOP, HEIGHT - LARGEST_PLATE),
+                WIDE = 20 + LIB.BELOW(WIDE, 60),
+                HIGH = 20 + LIB.BELOW(HIGH, 60),
+                TEMPERATURE = 40.0 + 50.0 * LIB.FRACTION(STATE)
+        ))
+    TAKE IT BACK PLATES
+
+LEARN IT WELL STEPS_OVER(GRID: [float], CONDUCTIVITY: [float]) [STEP]
+    LIQUID METAL ITEMS: [STEP] = []
+    REPEAT list.length(ITEMS) < WIDTH * HEIGHT / STRIP_CELLS
+        ITEMS = list.append(ITEMS, STEP(GRID = GRID, CONDUCTIVITY = CONDUCTIVITY, FIRST = list.length(ITEMS) * STRIP_CELLS))
+    TAKE IT BACK ITEMS
+
+LEARN IT WELL JOINED(STRIPS: [STRIP]) [float]
+    LIQUID METAL GRID: [float] = []
+    REPEAT CUT in STRIPS
+        HOW DO I LOOK CUT
+            CELLS(A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P)
+                REPEAT HEAT in [A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P]
+                    GRID = list.append(GRID, HEAT)
+    TAKE IT BACK GRID
+
+LEARN IT WELL START_STRIP(ITEM: START) STRIP
+    STAY HERE Y = ITEM.FIRST / WIDTH
+    STAY HERE LEFT = ITEM.FIRST % WIDTH
+    LIQUID METAL HEATS: [float] = []
+    REPEAT list.length(HEATS) < STRIP_CELLS
+        HEATS = list.append(HEATS, 20.0)
+    REPEAT HOT in ITEM.PLATES
+        WHAT IF THIS IS A DREAM Y < HOT.TOP || Y >= HOT.TOP + HOT.HIGH
+            GO ON
+        LIQUID METAL X = LARGER(LEFT, HOT.LEFT)
+        REPEAT X < LEFT + STRIP_CELLS && X < HOT.LEFT + HOT.WIDE
+            HEATS = list.put(HEATS, X - LEFT, HOT.TEMPERATURE)
+            X += 1
+    TAKE IT BACK STRIP_OF(HEATS)
+
+LEARN IT WELL STEP_STRIP(ITEM: STEP) STRIP
+    STAY HERE GRID = ITEM.GRID
+    STAY HERE CONDUCTIVITY = ITEM.CONDUCTIVITY
+    STAY HERE Y = ITEM.FIRST / WIDTH
+    LIQUID METAL HEATS: [float] = []
+    LIQUID METAL CELL = ITEM.FIRST
+    REPEAT CELL < ITEM.FIRST + STRIP_CELLS
+        STAY HERE X = CELL % WIDTH
+        LIQUID METAL HEAT = GRID[CELL]
+        # The edge of the grid keeps its temperature.
+        WHAT IF THIS IS A DREAM Y > 0 && Y < HEIGHT - 1 && X > 0 && X < WIDTH - 1
+            STAY HERE NEIGHBOURS = GRID[CELL - WIDTH] + GRID[CELL + WIDTH] + GRID[CELL - 1] + GRID[CELL + 1]
+            HEAT += CONDUCTIVITY[CELL] * (NEIGHBOURS - 4.0 * HEAT)
+        HEATS = list.append(HEATS, HEAT)
+        CELL += 1
+    TAKE IT BACK STRIP_OF(HEATS)
+
+LEARN IT WELL STRIP_OF(H: [float]) STRIP
+    TAKE IT BACK STRIP.CELLS(H[0], H[1], H[2], H[3], H[4], H[5], H[6], H[7], H[8], H[9], H[10], H[11], H[12], H[13], H[14], H[15])
+
+LEARN IT WELL SUM_ROW(ITEM: ROW) SUM
+    LIQUID METAL TOTAL = 0.0
+    REPEAT HEAT in ITEM.GRID[ITEM.FIRST..ITEM.FIRST + WIDTH]
+        TOTAL += HEAT
+    TAKE IT BACK SUM.HEAT(TOTAL)
+
+LEARN IT WELL LARGER(A: int, B: int) int
+    WHAT IF THIS IS A DREAM A > B
+        TAKE IT BACK A
+    TAKE IT BACK B

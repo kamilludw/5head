@@ -1,6 +1,6 @@
 # lang-errors
 
-Parse 80,000 small records of which 30% are bad. A value that cannot be read is reported where it is found, 3 to 6 calls deep; one level up it is wrapped with the name of its field, and the loop over the lines tells the kinds apart. TypeScript throws and catches classes of `Error`, Go returns wrapped errors, Rust returns `Result`, Haskell `Either`.
+Parse 80,000 small records of which 30% are bad. A value that cannot be read is reported where it is found, 3 to 6 calls deep; one level up it is wrapped with the name of its field, and the loop over the lines tells the kinds apart. TypeScript throws and catches classes of `Error`, C# and Java throw and catch exceptions with their stack traces, Go returns wrapped errors, Rust returns `Result`, Haskell `Either`. OCaml returns `result`, bound with `let*`. Arnie returns an optional enum beside the value, and `parseRecord` does the wrapping itself, because there are no generic functions for a `parseField`.
 
 - A record is a line of six fields: `SCR-000123;1080x1920;06:15-22:00;12.50;52.1234,-4.5678;rail` (code, size, hours, floor, position, venue).
 - **Setup** writes 100,000 lines, one for each screen of `makePool(100_000, 9)`. It draws from `Rng(10)`, per line: the minutes of the opening time (`15 * below(4)`; closing is on the hour) and `below(10)`, below 3 for a line to be damaged. The floor has 2 decimals, the position 4 (`floor(degrees * 10_000 + 0.5)`). Damage is `below(11)`:

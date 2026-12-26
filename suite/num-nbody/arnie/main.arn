@@ -1,0 +1,125 @@
+I HAVE DETAILED FILES LIB
+
+JUDGMENT DAY IS INEVITABLE BODY_COUNT = 300
+
+JUDGMENT DAY IS INEVITABLE STEPS = 80
+
+WHAT'S IN THIS BODY
+    X: float
+    Y: float
+    Z: float
+    VX: float
+    VY: float
+    VZ: float
+    MASS: float
+
+IT'S SHOWTIME
+    LIB.RUN((I: int) int => ITERATION(I))
+
+LEARN IT WELL ITERATION(I: int) int
+    LIQUID METAL BODIES = AT_REST(DRAW_BODIES(LIB.SEEDED(I)))
+    LIQUID METAL HASH = LIB.ADD_FLOAT(LIB.START(), ENERGY(BODIES))
+    LIQUID METAL STEP = 0
+    REPEAT STEP < STEPS
+        BODIES = ADVANCED(BODIES)
+        STEP += 1
+    HASH = LIB.ADD_FLOAT(HASH, ENERGY(BODIES))
+    REPEAT B in BODIES
+        HASH = LIB.ADD_FLOAT(LIB.ADD_FLOAT(LIB.ADD_FLOAT(HASH, B.X), B.Y), B.Z)
+    TAKE IT BACK HASH
+
+LEARN IT WELL DRAW_BODIES(SEED: int) [BODY]
+    LIQUID METAL BODIES: [BODY] = []
+    LIQUID METAL STATE = SEED
+    REPEAT list.length(BODIES) < BODY_COUNT
+        STAY HERE X = LIB.DRAW(STATE)
+        STAY HERE Y = LIB.DRAW(X)
+        STAY HERE Z = LIB.DRAW(Y)
+        STAY HERE VX = LIB.DRAW(Z)
+        STAY HERE VY = LIB.DRAW(VX)
+        STAY HERE VZ = LIB.DRAW(VY)
+        STATE = LIB.DRAW(VZ)
+        BODIES = list.append(BODIES, BODY(
+                X = LIB.FRACTION(X) * 20.0 - 10.0,
+                Y = LIB.FRACTION(Y) * 20.0 - 10.0,
+                Z = LIB.FRACTION(Z) * 20.0 - 10.0,
+                VX = LIB.FRACTION(VX) - 0.5,
+                VY = LIB.FRACTION(VY) - 0.5,
+                VZ = LIB.FRACTION(VZ) - 0.5,
+                MASS = 0.1 + LIB.FRACTION(STATE)
+        ))
+    TAKE IT BACK BODIES
+
+# The first body takes up the momentum of all, so that the system stays put.
+LEARN IT WELL AT_REST(BODIES: [BODY]) [BODY]
+    LIQUID METAL PX = 0.0
+    LIQUID METAL PY = 0.0
+    LIQUID METAL PZ = 0.0
+    REPEAT B in BODIES
+        PX += B.VX * B.MASS
+        PY += B.VY * B.MASS
+        PZ += B.VZ * B.MASS
+    STAY HERE FIRST = BODIES[0]
+    TAKE IT BACK list.put(BODIES, 0, ACCELERATED(FIRST, -PX / FIRST.MASS, -PY / FIRST.MASS, -PZ / FIRST.MASS))
+
+LEARN IT WELL ACCELERATED(B: BODY, DVX: float, DVY: float, DVZ: float) BODY
+    TAKE IT BACK BODY(X = B.X, Y = B.Y, Z = B.Z, VX = B.VX + DVX, VY = B.VY + DVY, VZ = B.VZ + DVZ, MASS = B.MASS)
+
+LEARN IT WELL MOVED(B: BODY, TIME: float) BODY
+    TAKE IT BACK BODY(
+        X = B.X + TIME * B.VX,
+        Y = B.Y + TIME * B.VY,
+        Z = B.Z + TIME * B.VZ,
+        VX = B.VX,
+        VY = B.VY,
+        VZ = B.VZ,
+        MASS = B.MASS
+    )
+
+LEARN IT WELL ADVANCED(BEFORE: [BODY]) [BODY]
+    STAY HERE TIME = 0.001
+    STAY HERE COUNT = list.length(BEFORE)
+    LIQUID METAL BODIES = BEFORE
+    LIQUID METAL I = 0
+    REPEAT I < COUNT
+        LIQUID METAL J = I + 1
+        REPEAT J < COUNT
+            STAY HERE A = BODIES[I]
+            STAY HERE B = BODIES[J]
+            STAY HERE DX = A.X - B.X
+            STAY HERE DY = A.Y - B.Y
+            STAY HERE DZ = A.Z - B.Z
+            STAY HERE D2 = DX * DX + DY * DY + DZ * DZ + 0.01
+            STAY HERE PULL = TIME / (D2 * ROOT(D2))
+            BODIES = list.put(BODIES, I, ACCELERATED(A, -DX * B.MASS * PULL, -DY * B.MASS * PULL, -DZ * B.MASS * PULL))
+            BODIES = list.put(BODIES, J, ACCELERATED(B, DX * A.MASS * PULL, DY * A.MASS * PULL, DZ * A.MASS * PULL))
+            J += 1
+        I += 1
+    I = 0
+    REPEAT I < COUNT
+        BODIES = list.put(BODIES, I, MOVED(BODIES[I], TIME))
+        I += 1
+    TAKE IT BACK BODIES
+
+LEARN IT WELL ENERGY(BODIES: [BODY]) float
+    LIQUID METAL SUM = 0.0
+    LIQUID METAL I = 0
+    REPEAT I < list.length(BODIES)
+        STAY HERE A = BODIES[I]
+        SUM += 0.5 * A.MASS * (A.VX * A.VX + A.VY * A.VY + A.VZ * A.VZ)
+        LIQUID METAL J = I + 1
+        REPEAT J < list.length(BODIES)
+            STAY HERE B = BODIES[J]
+            STAY HERE DX = A.X - B.X
+            STAY HERE DY = A.Y - B.Y
+            STAY HERE DZ = A.Z - B.Z
+            SUM -= A.MASS * B.MASS / ROOT(DX * DX + DY * DY + DZ * DZ + 0.01)
+            J += 1
+        I += 1
+    TAKE IT BACK SUM
+
+LEARN IT WELL ROOT(X: float) float
+    STAY HERE FOUND = float.sqrt(X)
+    WHAT IF THIS IS A DREAM FOUND == NO CHANCE
+        trap("no square root")
+    TAKE IT BACK FOUND

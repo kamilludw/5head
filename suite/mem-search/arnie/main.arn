@@ -1,0 +1,343 @@
+I HAVE DETAILED FILES CHARACTERS
+
+I HAVE DETAILED FILES LIB
+
+JUDGMENT DAY IS INEVITABLE WORDS = 20000
+
+JUDGMENT DAY IS INEVITABLE TEXTS = 30000
+
+JUDGMENT DAY IS INEVITABLE LIVE = 20000
+
+JUDGMENT DAY IS INEVITABLE REPLACEMENTS = 100
+
+JUDGMENT DAY IS INEVITABLE QUERIES = 60
+
+JUDGMENT DAY IS INEVITABLE MOST_RESULTS = 10
+
+JUDGMENT DAY IS INEVITABLE LENGTHS_SIZE = 65536
+
+WHAT'S IN THIS POSTING
+    DOC: int
+    COUNT: int
+
+# Where the postings of a term are in the list of all postings: LENGTH of them from START on, with room for ROOM.
+WHAT'S IN THIS SPAN
+    START: int
+    LENGTH: int
+    ROOM: int
+
+# DOCS and LENGTHS are a hash table with linear probing from document to number of tokens. An empty place has -1.
+WHAT'S IN THIS INDEX
+    TERMS: {string: SPAN}
+    POSTINGS: [POSTING]
+    DOCS: [int]
+    LENGTHS: [int]
+    TOTAL_LENGTH: int
+
+WHAT'S IN THIS RESULT
+    DOC: int
+    SCORE: float
+
+IT'S SHOWTIME
+    RUN_ROUNDS(LIB.ROUNDS())
+
+# Maps and lists change in place only in the function that owns them, so the index lives here, from the setup, which is
+# round -1, to the last round.
+DO IT LEARN IT WELL RUN_ROUNDS(COUNT: int) void
+    STAY HERE VOCABULARY = MAKE_WORDS()
+    STAY HERE LIBRARY = MAKE_TEXTS(VOCABULARY)
+    LIQUID METAL TERMS: {string: SPAN} = {}
+    LIQUID METAL POSTINGS: [POSTING] = []
+    LIQUID METAL DOCS = FILLED(LENGTHS_SIZE, -1)
+    LIQUID METAL LENGTHS = FILLED(LENGTHS_SIZE, 0)
+    LIQUID METAL TOTAL_LENGTH = 0
+    LIQUID METAL SLOTS = FILLED(LIVE, 0)
+    LIQUID METAL NEXT_DOC = 0
+
+    LIQUID METAL CHECKSUM = LIB.START()
+    LIQUID METAL TIMES: [string] = []
+    LIQUID METAL ROUND = -1
+    REPEAT ROUND < COUNT
+        STAY HERE STARTED = LIB.NOW()
+        LIQUID METAL STATE = LIB.SEEDED(ROUND + 10)
+        REPEAT NEXT_DOC < LIVE + (ROUND + 1) * REPLACEMENTS
+            LIQUID METAL SLOT = NEXT_DOC
+            WHAT IF THIS IS A DREAM ROUND >= 0
+                STATE = LIB.DRAW(STATE)
+                SLOT = LIB.BELOW(STATE, LIVE)
+                STAY HERE OLD = SLOTS[SLOT]
+                REPEAT TERM, _ in COUNT_TERMS(TOKENS(LIBRARY[OLD % TEXTS]))
+                    STAY HERE SPOT = SPAN_OF(TERMS[TERM])
+                    LIQUID METAL AT = FIND_POSTING(POSTINGS, SPOT, OLD)
+                    REPEAT AT < SPOT.START + SPOT.LENGTH - 1
+                        POSTINGS = list.put(POSTINGS, AT, POSTINGS[AT + 1])
+                        AT += 1
+                    WHAT IF THIS IS A DREAM SPOT.LENGTH == 1
+                        TERMS = map.delete(TERMS, TERM)
+                    I GUESS NOT
+                        TERMS = map.put(TERMS, TERM, SPAN(START = SPOT.START, LENGTH = SPOT.LENGTH - 1, ROOM = SPOT.ROOM))
+                LIQUID METAL GAP = PLACE_OF(DOCS, OLD)
+                TOTAL_LENGTH -= LENGTHS[GAP]
+                # Whatever a search would no longer reach past the gap moves into it.
+                LIQUID METAL AT = int.bitAnd(GAP + 1, LENGTHS_SIZE - 1)
+                REPEAT DOCS[AT] >= 0
+                    STAY HERE HOME = HOME_OF(DOCS[AT], LENGTHS_SIZE)
+                    WHAT IF THIS IS A DREAM int.bitAnd(AT - HOME, LENGTHS_SIZE - 1) >= int.bitAnd(AT - GAP, LENGTHS_SIZE - 1)
+                        DOCS = list.put(DOCS, GAP, DOCS[AT])
+                        LENGTHS = list.put(LENGTHS, GAP, LENGTHS[AT])
+                        GAP = AT
+                    AT = int.bitAnd(AT + 1, LENGTHS_SIZE - 1)
+                DOCS = list.put(DOCS, GAP, -1)
+
+            STAY HERE FOUND = TOKENS(LIBRARY[NEXT_DOC % TEXTS])
+            REPEAT TERM, OCCURRENCES in COUNT_TERMS(FOUND)
+                LIQUID METAL SPOT = SPAN_OF(TERMS[TERM])
+                WHAT IF THIS IS A DREAM SPOT.LENGTH == SPOT.ROOM
+                    # The postings move to the end, where they get more room.
+                    STAY HERE MOVED = SPAN(START = list.length(POSTINGS), LENGTH = SPOT.LENGTH, ROOM = SPOT.ROOM * 2 + 2)
+                    REPEAT list.length(POSTINGS) < MOVED.START + MOVED.ROOM
+                        STAY HERE OFFSET = list.length(POSTINGS) - MOVED.START
+                        WHAT IF THIS IS A DREAM OFFSET < SPOT.LENGTH
+                            POSTINGS = list.append(POSTINGS, POSTINGS[SPOT.START + OFFSET])
+                        I GUESS NOT
+                            POSTINGS = list.append(POSTINGS, POSTING(DOC = 0, COUNT = 0))
+                    SPOT = MOVED
+                POSTINGS = list.put(POSTINGS, SPOT.START + SPOT.LENGTH, POSTING(DOC = NEXT_DOC, COUNT = OCCURRENCES))
+                TERMS = map.put(TERMS, TERM, SPAN(START = SPOT.START, LENGTH = SPOT.LENGTH + 1, ROOM = SPOT.ROOM))
+            STAY HERE PLACE = PLACE_OF(DOCS, NEXT_DOC)
+            DOCS = list.put(DOCS, PLACE, NEXT_DOC)
+            LENGTHS = list.put(LENGTHS, PLACE, list.length(FOUND))
+            TOTAL_LENGTH += list.length(FOUND)
+            SLOTS = list.put(SLOTS, SLOT, NEXT_DOC)
+            NEXT_DOC += 1
+
+        WHAT IF THIS IS A DREAM ROUND >= 0
+            STAY HERE FILLED_INDEX = INDEX(
+                TERMS = TERMS,
+                POSTINGS = POSTINGS,
+                DOCS = DOCS,
+                LENGTHS = LENGTHS,
+                TOTAL_LENGTH = TOTAL_LENGTH
+            )
+            STAY HERE HASH = ADD_QUERIES(LIB.START(), FILLED_INDEX, VOCABULARY, STATE)
+            CHECKSUM = LIB.ADD(CHECKSUM, LIB.ADD(LIB.ADD(HASH, map.length(TERMS)), TOTAL_LENGTH))
+            TIMES = list.append(TIMES, string.fromInt(LIB.NOW() - STARTED))
+        ROUND += 1
+    LIB.REPORT(CHECKSUM, TIMES)
+    TAKE IT BACK
+
+LEARN IT WELL FILLED(SIZE: int, VALUE: int) [int]
+    LIQUID METAL VALUES: [int] = []
+    REPEAT list.length(VALUES) < SIZE
+        VALUES = list.append(VALUES, VALUE)
+    TAKE IT BACK VALUES
+
+LEARN IT WELL SPAN_OF(FOUND: SPAN?) SPAN
+    WHAT IF THIS IS A DREAM FOUND == NO CHANCE
+        TAKE IT BACK SPAN(START = 0, LENGTH = 0, ROOM = 0)
+    TAKE IT BACK FOUND
+
+# By binary search: postings are in the order of their documents.
+LEARN IT WELL FIND_POSTING(POSTINGS: [POSTING], SPOT: SPAN, DOC: int) int
+    LIQUID METAL LOW = SPOT.START
+    LIQUID METAL HIGH = SPOT.START + SPOT.LENGTH
+    REPEAT LOW < HIGH
+        STAY HERE MIDDLE = (LOW + HIGH) / 2
+        WHAT IF THIS IS A DREAM POSTINGS[MIDDLE].DOC < DOC
+            LOW = MIDDLE + 1
+        I GUESS NOT
+            HIGH = MIDDLE
+    TAKE IT BACK LOW
+
+LEARN IT WELL HOME_OF(KEY: int, SIZE: int) int
+    TAKE IT BACK int.bitAnd(KEY * 2654435761 / 65536, SIZE - 1)
+
+# Where the key is, or the empty place where it would go.
+LEARN IT WELL PLACE_OF(KEYS: [int], KEY: int) int
+    LIQUID METAL AT = HOME_OF(KEY, list.length(KEYS))
+    REPEAT KEYS[AT] != KEY && KEYS[AT] >= 0
+        AT = int.bitAnd(AT + 1, list.length(KEYS) - 1)
+    TAKE IT BACK AT
+
+# --- Tokens
+
+# The runs of letters and digits, in lower case.
+LEARN IT WELL TOKENS(TEXT: string) [string]
+    STAY HERE LOWER = bytes.encode(CHARACTERS.ASCII_LOWER(TEXT))
+    LIQUID METAL FOUND: [string] = []
+    LIQUID METAL START = 0
+    LIQUID METAL AT = 0
+    REPEAT AT <= bytes.length(LOWER)
+        WHAT IF THIS IS A DREAM AT < bytes.length(LOWER) && IS_IN_TOKEN(bytes.at(LOWER, AT))
+            AT += 1
+            GO ON
+        WHAT IF THIS IS A DREAM AT > START
+            STAY HERE TOKEN = string.decode(bytes.slice(LOWER, START, AT))
+            WHAT IF THIS IS A DREAM TOKEN != NO CHANCE
+                FOUND = list.append(FOUND, TOKEN)
+        AT += 1
+        START = AT
+    TAKE IT BACK FOUND
+
+LEARN IT WELL IS_IN_TOKEN(VALUE: int) bool
+    TAKE IT BACK VALUE >= 97 && VALUE <= 122 || VALUE >= 48 && VALUE <= 57
+
+# The distinct terms in the order in which they appear.
+LEARN IT WELL COUNT_TERMS(FOUND: [string]) {string: int}
+    LIQUID METAL COUNTS: {string: int} = {}
+    REPEAT TERM in FOUND
+        STAY HERE COUNT = COUNTS[TERM]
+        WHAT IF THIS IS A DREAM COUNT == NO CHANCE
+            COUNTS = map.put(COUNTS, TERM, 1)
+        I GUESS NOT
+            COUNTS = map.put(COUNTS, TERM, COUNT + 1)
+    TAKE IT BACK COUNTS
+
+# --- Searching
+
+LEARN IT WELL ADD_QUERIES(FIRST_HASH: int, FROM: INDEX, VOCABULARY: [string], SEED: int) int
+    LIQUID METAL HASH = FIRST_HASH
+    LIQUID METAL STATE = SEED
+    LIQUID METAL N = 0
+    REPEAT N < QUERIES
+        STAY HERE QUERY, NEXT = MAKE_TEXT(VOCABULARY, 3, STATE)
+        STATE = NEXT
+        STAY HERE RESULTS = SEARCH(FROM, QUERY)
+        HASH = LIB.ADD(HASH, list.length(RESULTS))
+        REPEAT R in RESULTS
+            HASH = LIB.ADD_FLOAT(LIB.ADD(HASH, R.DOC), R.SCORE)
+        N += 1
+    TAKE IT BACK HASH
+
+# The best results by BM25, the best one first.
+LEARN IT WELL SEARCH(FROM: INDEX, QUERY: string) [RESULT]
+    STAY HERE DOC_COUNT = float.fromInt(LIVE)
+    STAY HERE AVERAGE = float.fromInt(FROM.TOTAL_LENGTH) / DOC_COUNT
+    STAY HERE WANTED = COUNT_TERMS(TOKENS(QUERY))
+    LIQUID METAL MOST_DOCS = 0
+    REPEAT TERM, _ in WANTED
+        MOST_DOCS += SPAN_OF(FROM.TERMS[TERM]).LENGTH
+    # Another hash table, from document to score, that stays half empty.
+    LIQUID METAL SIZE = 1
+    REPEAT SIZE < 2 * MOST_DOCS
+        SIZE = SIZE * 2
+    LIQUID METAL DOCS = FILLED(SIZE, -1)
+    LIQUID METAL SCORES: [float] = []
+    REPEAT list.length(SCORES) < SIZE
+        SCORES = list.append(SCORES, 0.0)
+
+    REPEAT TERM, _ in WANTED
+        STAY HERE SPOT = SPAN_OF(FROM.TERMS[TERM])
+        STAY HERE DF = float.fromInt(SPOT.LENGTH)
+        STAY HERE IDF = LIB.LN(1.0 + (DOC_COUNT - DF + 0.5) / (DF + 0.5))
+        LIQUID METAL AT = SPOT.START
+        REPEAT AT < SPOT.START + SPOT.LENGTH
+            STAY HERE FOUND = FROM.POSTINGS[AT]
+            STAY HERE COUNT = float.fromInt(FOUND.COUNT)
+            STAY HERE LENGTH = float.fromInt(FROM.LENGTHS[PLACE_OF(FROM.DOCS, FOUND.DOC)])
+            STAY HERE NORM = 1.2 * (1.0 - 0.75 + 0.75 * LENGTH / AVERAGE)
+            STAY HERE PLACE = PLACE_OF(DOCS, FOUND.DOC)
+            DOCS = list.put(DOCS, PLACE, FOUND.DOC)
+            SCORES = list.put(SCORES, PLACE, SCORES[PLACE] + IDF * (COUNT * (1.2 + 1.0)) / (COUNT + NORM))
+            AT += 1
+    TAKE IT BACK BEST_OF(DOCS, SCORES)
+
+LEARN IT WELL IS_BETTER(A: RESULT, B: RESULT) bool
+    TAKE IT BACK A.SCORE > B.SCORE || A.SCORE == B.SCORE && A.DOC < B.DOC
+
+# Goes through a heap that has the worst of the best results on top.
+LEARN IT WELL BEST_OF(DOCS: [int], SCORES: [float]) [RESULT]
+    LIQUID METAL HEAP: [RESULT] = []
+    REPEAT PLACE, DOC in DOCS
+        WHAT IF THIS IS A DREAM DOC < 0
+            GO ON
+        STAY HERE FOUND = RESULT(DOC = DOC, SCORE = SCORES[PLACE])
+        WHAT IF THIS IS A DREAM list.length(HEAP) < MOST_RESULTS
+            HEAP = WITH_RESULT(HEAP, FOUND)
+        I GUESS NOT
+            WHAT IF THIS IS A DREAM IS_BETTER(FOUND, HEAP[0])
+                HEAP = WITH_TOP(HEAP, FOUND)
+    LIQUID METAL WORST_FIRST: [RESULT] = []
+    REPEAT list.length(HEAP) > 0
+        WORST_FIRST = list.append(WORST_FIRST, HEAP[0])
+        STAY HERE LAST = HEAP[list.length(HEAP) - 1]
+        HEAP = HEAP[0..list.length(HEAP) - 1]
+        WHAT IF THIS IS A DREAM list.length(HEAP) > 0
+            HEAP = WITH_TOP(HEAP, LAST)
+    LIQUID METAL ORDERED: [RESULT] = []
+    REPEAT list.length(ORDERED) < list.length(WORST_FIRST)
+        ORDERED = list.append(ORDERED, WORST_FIRST[list.length(WORST_FIRST) - 1 - list.length(ORDERED)])
+    TAKE IT BACK ORDERED
+
+LEARN IT WELL WITH_RESULT(HEAP: [RESULT], ADDED: RESULT) [RESULT]
+    LIQUID METAL NEXT = list.append(HEAP, ADDED)
+    LIQUID METAL AT = list.length(HEAP)
+    REPEAT AT > 0 && IS_BETTER(NEXT[(AT - 1) / 2], ADDED)
+        NEXT = list.put(NEXT, AT, NEXT[(AT - 1) / 2])
+        AT = (AT - 1) / 2
+    TAKE IT BACK list.put(NEXT, AT, ADDED)
+
+# With TOP in place of what was on top, moved down to where it belongs.
+LEARN IT WELL WITH_TOP(HEAP: [RESULT], TOP: RESULT) [RESULT]
+    LIQUID METAL NEXT = HEAP
+    LIQUID METAL AT = 0
+    REPEAT 2 * AT + 1 < list.length(NEXT)
+        LIQUID METAL CHILD = 2 * AT + 1
+        WHAT IF THIS IS A DREAM CHILD + 1 < list.length(NEXT) && IS_BETTER(NEXT[CHILD], NEXT[CHILD + 1])
+            CHILD += 1
+        WHAT IF THIS IS A DREAM !IS_BETTER(TOP, NEXT[CHILD])
+            ABORT MISSION
+        NEXT = list.put(NEXT, AT, NEXT[CHILD])
+        AT = CHILD
+    TAKE IT BACK list.put(NEXT, AT, TOP)
+
+# --- Words and texts
+
+LEARN IT WELL MAKE_WORDS() [string]
+    STAY HERE SYLLABLES = string.split("ba cor den el fi gra hu in jo kel li mon ne or pa qui ra sto ti ul ver wa xe zo", " ")
+    LIQUID METAL MADE: [string] = []
+    LIQUID METAL STATE = LIB.SEEDED(1)
+    REPEAT list.length(MADE) < WORDS
+        STATE = LIB.DRAW(STATE)
+        STAY HERE COUNT = 2 + LIB.BELOW(STATE, 3)
+        LIQUID METAL PARTS: [string] = []
+        REPEAT list.length(PARTS) < COUNT
+            STATE = LIB.DRAW(STATE)
+            PARTS = list.append(PARTS, SYLLABLES[LIB.BELOW(STATE, 24)])
+        MADE = list.append(MADE, string.join(PARTS, ""))
+    TAKE IT BACK MADE
+
+LEARN IT WELL MAKE_TEXTS(VOCABULARY: [string]) [string]
+    LIQUID METAL MADE: [string] = []
+    LIQUID METAL STATE = LIB.SEEDED(2)
+    REPEAT list.length(MADE) < TEXTS
+        STATE = LIB.DRAW(STATE)
+        STAY HERE TEXT, NEXT = MAKE_TEXT(VOCABULARY, 20 + LIB.BELOW(STATE, 80), STATE)
+        MADE = list.append(MADE, TEXT)
+        STATE = NEXT
+    TAKE IT BACK MADE
+
+LEARN IT WELL MAKE_TEXT(VOCABULARY: [string], COUNT: int, SEED: int) (string, int)
+    STAY HERE SEPARATORS = [" ", " ", " ", " ", " ", " ", " ", " ", " ", " ", " ", " ", " ", ", ", ". ", "-"]
+    LIQUID METAL PARTS: [string] = []
+    LIQUID METAL STATE = SEED
+    LIQUID METAL N = 0
+    REPEAT N < COUNT
+        N += 1
+        STATE = LIB.DRAW(STATE)
+        STAY HERE U = LIB.FRACTION(STATE)
+        STAY HERE WORD = VOCABULARY[LIB.WHOLE(U * U * U * float.fromInt(WORDS))]
+        STATE = LIB.DRAW(STATE)
+        WHAT IF THIS IS A DREAM LIB.BELOW(STATE, 8) == 0
+            PARTS = list.append(PARTS, CAPITALISED(WORD))
+        I GUESS NOT
+            PARTS = list.append(PARTS, WORD)
+        WHAT IF THIS IS A DREAM N < COUNT
+            STATE = LIB.DRAW(STATE)
+            PARTS = list.append(PARTS, SEPARATORS[LIB.BELOW(STATE, 16)])
+    TAKE IT BACK string.join(PARTS, ""), STATE
+
+LEARN IT WELL CAPITALISED(WORD: string) string
+    STAY HERE LETTERS = string.split(WORD, "")
+    STAY HERE REST = string.join(LETTERS[1..list.length(LETTERS)], "")
+    TAKE IT BACK string.concat(CHARACTERS.ASCII_UPPER(LETTERS[0]), REST)

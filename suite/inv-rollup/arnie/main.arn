@@ -1,0 +1,156 @@
+I HAVE DETAILED FILES LIB
+
+JUDGMENT DAY IS INEVITABLE SCREENS = 8000
+
+JUDGMENT DAY IS INEVITABLE BLOCK_HOURS = 4
+
+JUDGMENT DAY IS INEVITABLE COMBINATIONS = 16
+
+# One screen in one block of hours.
+WHAT'S IN THIS CELL
+    COUNTRY: string
+    VENUE: string
+    SIZE: string
+    BLOCK: string
+    FLOOR_CENTS: int
+    IMPRESSIONS: int
+
+WHAT'S IN THIS SALE
+    CELL: CELL
+    SOLD: int
+    REVENUE_CENTS: int
+
+WHAT'S IN THIS GROUP
+    CELLS: int
+    IMPRESSIONS: int
+    SOLD: int
+    REVENUE_CENTS: int
+    HIGHEST_FLOOR: int
+
+WHAT'S IN THIS LINE
+    KEY: string
+    TOTALS: GROUP
+    FILL: float
+    PER_THOUSAND: float
+    RUNNING_SHARE: float
+
+IT'S SHOWTIME
+    STAY HERE CELLS = MAKE_CELLS()
+    LIB.RUN((I: int) int => HASH_LINES(REPORT(ROLL_UP(SELL(CELLS, I)))))
+
+LEARN IT WELL MAKE_CELLS() [CELL]
+    STAY HERE BLOCKS = ["00-04", "04-08", "08-12", "12-16", "16-20", "20-24"]
+    LIQUID METAL CELLS: [CELL] = []
+    REPEAT S in LIB.MAKE_POOL(SCREENS, 9)
+        LIQUID METAL TOTALS = [0, 0, 0, 0, 0, 0]
+        REPEAT HOUR, IMPRESSIONS in LIB.HOURLY_IMPRESSIONS(S)
+            STAY HERE BLOCK = HOUR % 24 / BLOCK_HOURS
+            TOTALS = list.put(TOTALS, BLOCK, TOTALS[BLOCK] + IMPRESSIONS)
+        REPEAT BLOCK, IMPRESSIONS in TOTALS
+            WHAT IF THIS IS A DREAM IMPRESSIONS > 0
+                CELLS = list.append(CELLS, CELL(
+                        COUNTRY = S.COUNTRY,
+                        VENUE = S.VENUE,
+                        SIZE = "{S.WIDTH}x{S.HEIGHT}",
+                        BLOCK = BLOCKS[BLOCK],
+                        FLOOR_CENTS = S.FLOOR_CENTS,
+                        IMPRESSIONS = IMPRESSIONS
+                ))
+    TAKE IT BACK CELLS
+
+LEARN IT WELL SELL(CELLS: [CELL], I: int) [SALE]
+    LIQUID METAL STATE = LIB.DRAW(LIB.SEEDED(I))
+    STAY HERE MAX_FLOOR = 800 + LIB.BELOW(STATE, 1200)
+    STATE = LIB.DRAW(STATE)
+    STAY HERE BUSY = 20 + LIB.BELOW(STATE, 60)
+    LIQUID METAL SALES: [SALE] = []
+    REPEAT OFFERED in CELLS
+        WHAT IF THIS IS A DREAM OFFERED.FLOOR_CENTS > MAX_FLOOR
+            GO ON
+        STATE = LIB.DRAW(STATE)
+        LIQUID METAL SHARE = BUSY + LIB.BELOW(STATE, 41)
+        WHAT IF THIS IS A DREAM SHARE > 100
+            SHARE = 100
+        STAY HERE SOLD = OFFERED.IMPRESSIONS * SHARE / 100
+        STAY HERE REVENUE = SOLD * OFFERED.FLOOR_CENTS / 1000
+        SALES = list.append(SALES, SALE(CELL = OFFERED, SOLD = SOLD, REVENUE_CENTS = REVENUE))
+    TAKE IT BACK SALES
+
+# One map of groups per combination. The combinations are the outer loop, because a map grows in place only in a
+# variable of its own.
+LEARN IT WELL ROLL_UP(SALES: [SALE]) [{string: GROUP}]
+    LIQUID METAL CUBE: [{string: GROUP}] = []
+    REPEAT list.length(CUBE) < COMBINATIONS
+        CUBE = list.append(CUBE, COMBINE(SALES, list.length(CUBE)))
+    TAKE IT BACK CUBE
+
+LEARN IT WELL COMBINE(SALES: [SALE], MASK: int) {string: GROUP}
+    LIQUID METAL GROUPS: {string: GROUP} = {}
+    REPEAT SOLD in SALES
+        STAY HERE KEY = KEY_OF(SOLD.CELL, MASK)
+        STAY HERE FOUND = GROUPS[KEY]
+        LIQUID METAL SUMS = GROUP(CELLS = 0, IMPRESSIONS = 0, SOLD = 0, REVENUE_CENTS = 0, HIGHEST_FLOOR = 0)
+        WHAT IF THIS IS A DREAM FOUND != NO CHANCE
+            SUMS = FOUND
+        GROUPS = map.put(GROUPS, KEY, GROUP(
+                CELLS = SUMS.CELLS + 1,
+                IMPRESSIONS = SUMS.IMPRESSIONS + SOLD.CELL.IMPRESSIONS,
+                SOLD = SUMS.SOLD + SOLD.SOLD,
+                REVENUE_CENTS = SUMS.REVENUE_CENTS + SOLD.REVENUE_CENTS,
+                HIGHEST_FLOOR = LARGER(SUMS.HIGHEST_FLOOR, SOLD.CELL.FLOOR_CENTS)
+        ))
+    TAKE IT BACK GROUPS
+
+LEARN IT WELL KEY_OF(C: CELL, MASK: int) string
+    TAKE IT BACK "{KEPT(MASK, 8, C.COUNTRY)}|{KEPT(MASK, 4, C.VENUE)}|{KEPT(MASK, 2, C.SIZE)}|{KEPT(MASK, 1, C.BLOCK)}"
+
+LEARN IT WELL KEPT(MASK: int, BIT: int, PART: string) string
+    WHAT IF THIS IS A DREAM int.bitAnd(MASK, BIT) == 0
+        TAKE IT BACK "*"
+    TAKE IT BACK PART
+
+LEARN IT WELL REPORT(CUBE: [{string: GROUP}]) [LINE]
+    LIQUID METAL LINES: [LINE] = []
+    REPEAT GROUPS in CUBE
+        LIQUID METAL KEYS: [string] = []
+        LIQUID METAL FOUND: [GROUP] = []
+        LIQUID METAL TOTAL = 0
+        REPEAT KEY, SUMS in GROUPS
+            KEYS = list.append(KEYS, KEY)
+            FOUND = list.append(FOUND, SUMS)
+            TOTAL += SUMS.REVENUE_CENTS
+        STAY HERE UNSORTED = FOUND
+        LIQUID METAL RUNNING = 0
+        # By key first: the second sort is stable.
+        REPEAT PLACE in LIB.SORTED_PLACES(KEYS).sortby((PLACE: int) int => -UNSORTED[PLACE].REVENUE_CENTS)
+            STAY HERE SUMS = UNSORTED[PLACE]
+            RUNNING += SUMS.REVENUE_CENTS
+            LINES = list.append(LINES, LINE(
+                    KEY = KEYS[PLACE],
+                    TOTALS = SUMS,
+                    FILL = RATIO(SUMS.SOLD, SUMS.IMPRESSIONS),
+                    PER_THOUSAND = RATIO(SUMS.REVENUE_CENTS * 1000, SUMS.SOLD),
+                    RUNNING_SHARE = RATIO(RUNNING, TOTAL)
+            ))
+    TAKE IT BACK LINES
+
+# 0 where there is nothing to divide by.
+LEARN IT WELL RATIO(PART: int, WHOLE: int) float
+    WHAT IF THIS IS A DREAM WHOLE == 0
+        TAKE IT BACK 0.0
+    TAKE IT BACK float.fromInt(PART) / float.fromInt(WHOLE)
+
+LEARN IT WELL HASH_LINES(LINES: [LINE]) int
+    LIQUID METAL HASH = LIB.ADD(LIB.START(), list.length(LINES))
+    REPEAT L in LINES
+        HASH = LIB.ADD_STRING(HASH, L.KEY)
+        STAY HERE T = L.TOTALS
+        REPEAT SUM in [T.CELLS, T.IMPRESSIONS, T.SOLD, T.REVENUE_CENTS, T.HIGHEST_FLOOR]
+            HASH = LIB.ADD(HASH, SUM)
+        HASH = LIB.ADD_FLOAT(LIB.ADD_FLOAT(LIB.ADD_FLOAT(HASH, L.FILL), L.PER_THOUSAND), L.RUNNING_SHARE)
+    TAKE IT BACK HASH
+
+LEARN IT WELL LARGER(A: int, B: int) int
+    WHAT IF THIS IS A DREAM A > B
+        TAKE IT BACK A
+    TAKE IT BACK B

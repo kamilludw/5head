@@ -1,0 +1,368 @@
+I HAVE DETAILED FILES LIB
+
+JUDGMENT DAY IS INEVITABLE INSTANCES = 250
+
+JUDGMENT DAY IS INEVITABLE NODE_LIMIT = 2000
+
+JUDGMENT DAY IS INEVITABLE ADVERTISERS = 16
+
+# The categories used here; few, so that they get in each other's way.
+JUDGMENT DAY IS INEVITABLE CATEGORIES = 12
+
+# A creative may leave this much of its slot unused.
+JUDGMENT DAY IS INEVITABLE SLACK_SECONDS = 5
+
+JUDGMENT DAY IS INEVITABLE OPEN = -1
+
+# MOST and LEAST are plays in one pass of the loop.
+WHAT'S IN THIS CREATIVE
+    ADVERTISER: int
+    CATEGORY: int
+    SECONDS: int
+    MOST: int
+    LEAST: int
+
+WHAT'S IN THIS EXCLUSION
+    A: int
+    B: int
+
+WHAT'S IN THIS PIN
+    SLOT: int
+    CREATIVE: int
+
+# A loop to fill: the last slot is followed by the first. At most 32 creatives, so that a set of them fits an int. Bit C
+# of BLOCKED_CATEGORIES is set if category C may not run on this screen.
+WHAT'S IN THIS LOOP
+    SLOT_SECONDS: [int]
+    CREATIVES: [CREATIVE]
+    BLOCKED_CATEGORIES: int
+    EXCLUSIONS: [EXCLUSION]
+    PINS: [PIN]
+
+WHAT THE HELL ARE YOU OUTCOME
+    SOLVED
+    INFEASIBLE
+    GAVE_UP
+
+WHAT'S IN THIS SOLUTION
+    OUTCOME: OUTCOME
+    NODES: int
+    PLACED: [int]
+
+# The creatives that one of them keeps out of the next slot, of the next two, and of the whole loop.
+WHAT'S IN THIS BARS
+    SAME_CATEGORY: int
+    SAME_ADVERTISER: int
+    EXCLUDED: int
+
+# A slot being filled, the candidates left for it, and the length of the trail before it.
+WHAT'S IN THIS STEP
+    SLOT: int
+    OWED: int
+    OTHERS: int
+    MARK: int
+
+# The domain of a slot before a change, to undo it.
+WHAT'S IN THIS CHANGE
+    SLOT: int
+    DOMAIN: int
+
+IT'S SHOWTIME
+    STAY HERE POOL = LIB.MAKE_POOL(2000, 5)
+    LIB.RUN((I: int) int => ITERATION(POOL, I))
+
+LEARN IT WELL ITERATION(POOL: [LIB.SCREEN], I: int) int
+    LIQUID METAL HASH = LIB.START()
+    LIQUID METAL STATE = LIB.SEEDED(I)
+    LIQUID METAL N = 0
+    REPEAT N < INSTANCES
+        STATE = LIB.DRAW(STATE)
+        STAY HERE SCREEN = POOL[LIB.BELOW(STATE, list.length(POOL))]
+        STAY HERE DRAWN, NEXT = DRAW_LOOP(STATE, SCREEN.BLOCKED_CATEGORIES)
+        STATE = NEXT
+        HASH = ADD_SOLUTION(HASH, SOLVE(DRAWN))
+        N += 1
+    TAKE IT BACK HASH
+
+LEARN IT WELL ADD_SOLUTION(HASH: int, S: SOLUTION) int
+    HOW DO I LOOK S.OUTCOME
+        SOLVED
+            LIQUID METAL NEXT = LIB.ADD(LIB.ADD(HASH, 0), S.NODES)
+            REPEAT C in S.PLACED
+                NEXT = LIB.ADD(NEXT, C)
+            TAKE IT BACK NEXT
+        INFEASIBLE
+            TAKE IT BACK LIB.ADD(LIB.ADD(HASH, 1), S.NODES)
+        GAVE_UP
+            TAKE IT BACK LIB.ADD(LIB.ADD(HASH, 2), S.NODES)
+
+LEARN IT WELL DRAW_LOOP(SEED: int, BLOCKED: int) (LOOP, int)
+    STAY HERE LENGTHS = [10, 10, 10, 15, 15, 20]
+    LIQUID METAL STATE = LIB.DRAW(SEED)
+    STAY HERE SIZE = 20 + LIB.BELOW(STATE, 9)
+    LIQUID METAL SLOT_SECONDS: [int] = []
+    LIQUID METAL TOTAL_SECONDS = 0
+    REPEAT list.length(SLOT_SECONDS) < SIZE
+        STATE = LIB.DRAW(STATE)
+        STAY HERE SECONDS = LENGTHS[LIB.BELOW(STATE, 6)]
+        SLOT_SECONDS = list.append(SLOT_SECONDS, SECONDS)
+        TOTAL_SECONDS += SECONDS
+    STAY HERE LOOPS_PER_HOUR = 3600 / TOTAL_SECONDS
+
+    LIQUID METAL ADVERTISED: [int] = []
+    REPEAT list.length(ADVERTISED) < ADVERTISERS
+        STATE = LIB.DRAW(STATE)
+        ADVERTISED = list.append(ADVERTISED, LIB.BELOW(STATE, CATEGORIES))
+    STATE = LIB.DRAW(STATE)
+    STAY HERE COUNT = 24 + LIB.BELOW(STATE, 9)
+    LIQUID METAL CREATIVES: [CREATIVE] = []
+    REPEAT list.length(CREATIVES) < COUNT
+        STAY HERE ADVERTISER = LIB.DRAW(STATE)
+        STAY HERE LENGTH = LIB.DRAW(ADVERTISER)
+        STAY HERE HOURLY = LIB.DRAW(LENGTH)
+        STATE = LIB.DRAW(HOURLY)
+        STAY HERE MOST = (10 + LIB.BELOW(HOURLY, 30)) / LOOPS_PER_HOUR
+        STAY HERE CATEGORY = ADVERTISED[LIB.BELOW(ADVERTISER, ADVERTISERS)]
+        # Nobody guarantees plays that a cap or the screen forbids.
+        LIQUID METAL LEAST = 0
+        WHAT IF THIS IS A DREAM !HAS(BLOCKED, CATEGORY)
+            LEAST = SMALLER(LARGER(LIB.BELOW(STATE, 8) - 5, 0), MOST)
+        CREATIVES = list.append(CREATIVES, CREATIVE(
+                ADVERTISER = LIB.BELOW(ADVERTISER, ADVERTISERS),
+                CATEGORY = CATEGORY,
+                SECONDS = LENGTHS[LIB.BELOW(LENGTH, 6)],
+                MOST = MOST,
+                LEAST = LEAST
+        ))
+
+    LIQUID METAL EXCLUSIONS: [EXCLUSION] = []
+    REPEAT list.length(EXCLUSIONS) < 2
+        STAY HERE FIRST = LIB.DRAW(STATE)
+        STATE = LIB.DRAW(FIRST)
+        STAY HERE A = LIB.BELOW(FIRST, CATEGORIES)
+        EXCLUSIONS = list.append(EXCLUSIONS, EXCLUSION(A = A, B = (A + 1 + LIB.BELOW(STATE, CATEGORIES - 1)) % CATEGORIES))
+
+    STATE = LIB.DRAW(STATE)
+    LIQUID METAL TRIES = LIB.BELOW(STATE, 4)
+    LIQUID METAL PINS: [PIN] = []
+    REPEAT TRIES > 0
+        STAY HERE PICKED = LIB.DRAW(STATE)
+        STATE = LIB.DRAW(PICKED)
+        STAY HERE C = LIB.BELOW(PICKED, COUNT)
+        STAY HERE SLOT = LIB.BELOW(STATE, SIZE)
+        WHAT IF THIS IS A DREAM FITS(CREATIVES[C], SLOT_SECONDS[SLOT]) && !IS_PINNED(PINS, SLOT)
+            PINS = list.append(PINS, PIN(SLOT = SLOT, CREATIVE = C))
+        TRIES -= 1
+    TAKE IT BACK LOOP(
+        SLOT_SECONDS = SLOT_SECONDS,
+        CREATIVES = CREATIVES,
+        BLOCKED_CATEGORIES = BLOCKED,
+        EXCLUSIONS = EXCLUSIONS,
+        PINS = PINS
+    ), STATE
+
+LEARN IT WELL FITS(C: CREATIVE, SLOT_SECONDS: int) bool
+    TAKE IT BACK SLOT_SECONDS >= C.SECONDS && SLOT_SECONDS <= C.SECONDS + SLACK_SECONDS
+
+LEARN IT WELL IS_PINNED(PINS: [PIN], SLOT: int) bool
+    REPEAT KNOWN in PINS
+        WHAT IF THIS IS A DREAM KNOWN.SLOT == SLOT
+            TAKE IT BACK AFFIRMATIVE
+    TAKE IT BACK NEGATIVE
+
+# Backtracking with forward checking: every open slot keeps the set of creatives that may still go there. The steps are
+# a list instead of recursive calls, because lists change in place only within one function.
+LEARN IT WELL SOLVE(L: LOOP) SOLUTION
+    STAY HERE CREATIVES = L.CREATIVES
+    STAY HERE SIZE = list.length(L.SLOT_SECONDS)
+    STAY HERE PIN_COUNT = list.length(L.PINS)
+    STAY HERE BARRED_BY = MAKE_BARS(L)
+    LIQUID METAL DOMAINS = MAKE_DOMAINS(L)
+    LIQUID METAL PLACED = FILLED(SIZE, OPEN)
+    LIQUID METAL PLAYS = FILLED(list.length(CREATIVES), 0)
+    # Lists cannot shrink in place, so only the first DEPTH and CHANGED entries count.
+    LIQUID METAL STEPS: [STEP] = []
+    LIQUID METAL DEPTH = 0
+    LIQUID METAL TRAIL: [CHANGE] = []
+    LIQUID METAL CHANGED = 0
+    LIQUID METAL NODES = 0
+    LIQUID METAL IS_OPEN = AFFIRMATIVE
+    REPEAT
+        WHAT IF THIS IS A DREAM IS_OPEN && DEPTH >= PIN_COUNT
+            IS_OPEN = MEETS_MINIMUMS(CREATIVES, PLAYS, PLACED, DOMAINS)
+        WHAT IF THIS IS A DREAM IS_OPEN
+            STAY HERE SLOT = NEXT_SLOT(L.PINS, DEPTH, PLACED, DOMAINS)
+            WHAT IF THIS IS A DREAM SLOT == NO CHANCE
+                TAKE IT BACK SOLUTION(OUTCOME = OUTCOME.SOLVED, NODES = NODES, PLACED = PLACED)
+            # A pin is a step with one candidate.
+            LIQUID METAL FIRST = 0
+            LIQUID METAL OTHERS = 0
+            WHAT IF THIS IS A DREAM DEPTH < PIN_COUNT
+                FIRST = int.bitAnd(DOMAINS[SLOT], BIT(L.PINS[DEPTH].CREATIVE))
+            I GUESS NOT
+                FIRST = int.bitAnd(DOMAINS[SLOT], OWED_CREATIVES(CREATIVES, PLAYS))
+                OTHERS = DOMAINS[SLOT] - FIRST
+            STAY HERE NEW = STEP(SLOT = SLOT, OWED = FIRST, OTHERS = OTHERS, MARK = CHANGED)
+            WHAT IF THIS IS A DREAM DEPTH < list.length(STEPS)
+                STEPS = list.put(STEPS, DEPTH, NEW)
+            I GUESS NOT
+                STEPS = list.append(STEPS, NEW)
+            DEPTH += 1
+
+        # Undo back to a step with a candidate left.
+        REPEAT DEPTH > 0
+            STAY HERE LAST = STEPS[DEPTH - 1]
+            STAY HERE TRIED = PLACED[LAST.SLOT]
+            WHAT IF THIS IS A DREAM TRIED != OPEN
+                REPEAT CHANGED > LAST.MARK
+                    CHANGED -= 1
+                    DOMAINS = list.put(DOMAINS, TRAIL[CHANGED].SLOT, TRAIL[CHANGED].DOMAIN)
+                PLAYS = list.put(PLAYS, TRIED, PLAYS[TRIED] - 1)
+                PLACED = list.put(PLACED, LAST.SLOT, OPEN)
+            WHAT IF THIS IS A DREAM LAST.OWED != 0 || LAST.OTHERS != 0
+                ABORT MISSION
+            DEPTH -= 1
+        WHAT IF THIS IS A DREAM DEPTH == 0
+            TAKE IT BACK SOLUTION(OUTCOME = OUTCOME.INFEASIBLE, NODES = NODES, PLACED = PLACED)
+        WHAT IF THIS IS A DREAM DEPTH > PIN_COUNT
+            WHAT IF THIS IS A DREAM NODES == NODE_LIMIT
+                TAKE IT BACK SOLUTION(OUTCOME = OUTCOME.GAVE_UP, NODES = NODES, PLACED = PLACED)
+            NODES += 1
+
+        STAY HERE NOW = STEPS[DEPTH - 1]
+        LIQUID METAL C = 0
+        WHAT IF THIS IS A DREAM NOW.OWED != 0
+            C = int.trailingZeros(NOW.OWED)
+            STEPS = list.put(STEPS, DEPTH - 1, STEP(SLOT = NOW.SLOT, OWED = NOW.OWED - BIT(C), OTHERS = NOW.OTHERS, MARK = NOW.MARK))
+        I GUESS NOT
+            C = int.trailingZeros(NOW.OTHERS)
+            STEPS = list.put(STEPS, DEPTH - 1, STEP(SLOT = NOW.SLOT, OWED = 0, OTHERS = NOW.OTHERS - BIT(C), MARK = NOW.MARK))
+
+        # Fill the slot and narrow the open ones.
+        PLACED = list.put(PLACED, NOW.SLOT, C)
+        PLAYS = list.put(PLAYS, C, PLAYS[C] + 1)
+        LIQUID METAL USED_UP = 0
+        WHAT IF THIS IS A DREAM PLAYS[C] == CREATIVES[C].MOST
+            USED_UP = BIT(C)
+        STAY HERE BARRED = BARRED_BY[C]
+        IS_OPEN = AFFIRMATIVE
+        REPEAT OTHER, OCCUPANT in PLACED
+            WHAT IF THIS IS A DREAM OCCUPANT != OPEN
+                GO ON
+            STAY HERE DOMAIN = DOMAINS[OTHER]
+            STAY HERE GONE = int.bitAnd(DOMAIN, int.bitOr(USED_UP, BARRED_AT(BARRED, DISTANCE(NOW.SLOT, OTHER, SIZE))))
+            WHAT IF THIS IS A DREAM GONE == 0
+                GO ON
+            WHAT IF THIS IS A DREAM CHANGED < list.length(TRAIL)
+                TRAIL = list.put(TRAIL, CHANGED, CHANGE(SLOT = OTHER, DOMAIN = DOMAIN))
+            I GUESS NOT
+                TRAIL = list.append(TRAIL, CHANGE(SLOT = OTHER, DOMAIN = DOMAIN))
+            CHANGED += 1
+            DOMAINS = list.put(DOMAINS, OTHER, DOMAIN - GONE)
+            WHAT IF THIS IS A DREAM DOMAIN == GONE
+                IS_OPEN = NEGATIVE
+                ABORT MISSION
+
+LEARN IT WELL MAKE_BARS(L: LOOP) [BARS]
+    LIQUID METAL ALL: [BARS] = []
+    REPEAT A in L.CREATIVES
+        LIQUID METAL SAME_CATEGORY = 0
+        LIQUID METAL SAME_ADVERTISER = 0
+        LIQUID METAL EXCLUDED = 0
+        REPEAT C, B in L.CREATIVES
+            WHAT IF THIS IS A DREAM A.CATEGORY == B.CATEGORY
+                SAME_CATEGORY += BIT(C)
+            WHAT IF THIS IS A DREAM A.ADVERTISER == B.ADVERTISER
+                SAME_ADVERTISER += BIT(C)
+            WHAT IF THIS IS A DREAM ARE_EXCLUDED(L.EXCLUSIONS, A.CATEGORY, B.CATEGORY)
+                EXCLUDED += BIT(C)
+        ALL = list.append(ALL, BARS(SAME_CATEGORY = SAME_CATEGORY, SAME_ADVERTISER = SAME_ADVERTISER, EXCLUDED = EXCLUDED))
+    TAKE IT BACK ALL
+
+LEARN IT WELL ARE_EXCLUDED(EXCLUSIONS: [EXCLUSION], A: int, B: int) bool
+    REPEAT PAIR in EXCLUSIONS
+        WHAT IF THIS IS A DREAM PAIR.A == A && PAIR.B == B || PAIR.A == B && PAIR.B == A
+            TAKE IT BACK AFFIRMATIVE
+    TAKE IT BACK NEGATIVE
+
+LEARN IT WELL MAKE_DOMAINS(L: LOOP) [int]
+    LIQUID METAL DOMAINS: [int] = []
+    REPEAT SECONDS in L.SLOT_SECONDS
+        LIQUID METAL DOMAIN = 0
+        REPEAT C, ONE in L.CREATIVES
+            WHAT IF THIS IS A DREAM FITS(ONE, SECONDS) && ONE.MOST > 0 && !HAS(L.BLOCKED_CATEGORIES, ONE.CATEGORY)
+                DOMAIN += BIT(C)
+        DOMAINS = list.append(DOMAINS, DOMAIN)
+    TAKE IT BACK DOMAINS
+
+# The next pin's slot, or else the open one with the fewest candidates, the first of equals.
+LEARN IT WELL NEXT_SLOT(PINS: [PIN], DEPTH: int, PLACED: [int], DOMAINS: [int]) int?
+    WHAT IF THIS IS A DREAM DEPTH < list.length(PINS)
+        TAKE IT BACK PINS[DEPTH].SLOT
+    LIQUID METAL TIGHTEST: int? = NO CHANCE
+    LIQUID METAL FEWEST = 33
+    REPEAT SLOT, OCCUPANT in PLACED
+        WHAT IF THIS IS A DREAM OCCUPANT == OPEN && int.onesCount(DOMAINS[SLOT]) < FEWEST
+            TIGHTEST = SLOT
+            FEWEST = int.onesCount(DOMAINS[SLOT])
+    TAKE IT BACK TIGHTEST
+
+LEARN IT WELL OWED_CREATIVES(CREATIVES: [CREATIVE], PLAYS: [int]) int
+    LIQUID METAL OWED = 0
+    REPEAT C, ONE in CREATIVES
+        WHAT IF THIS IS A DREAM PLAYS[C] < ONE.LEAST
+            OWED += BIT(C)
+    TAKE IT BACK OWED
+
+# Whether the open slots still have room for every play that is owed.
+LEARN IT WELL MEETS_MINIMUMS(CREATIVES: [CREATIVE], PLAYS: [int], PLACED: [int], DOMAINS: [int]) bool
+    LIQUID METAL OPEN_SLOTS = 0
+    REPEAT OCCUPANT in PLACED
+        WHAT IF THIS IS A DREAM OCCUPANT == OPEN
+            OPEN_SLOTS += 1
+    LIQUID METAL TOTAL_OWED = 0
+    REPEAT C, ONE in CREATIVES
+        STAY HERE OWED = ONE.LEAST - PLAYS[C]
+        WHAT IF THIS IS A DREAM OWED <= 0
+            GO ON
+        TOTAL_OWED += OWED
+        LIQUID METAL CANDIDATES = 0
+        REPEAT SLOT, OCCUPANT in PLACED
+            WHAT IF THIS IS A DREAM OCCUPANT == OPEN && HAS(DOMAINS[SLOT], C)
+                CANDIDATES += 1
+        WHAT IF THIS IS A DREAM CANDIDATES < OWED
+            TAKE IT BACK NEGATIVE
+    TAKE IT BACK TOTAL_OWED <= OPEN_SLOTS
+
+LEARN IT WELL BARRED_AT(BARRED: BARS, APART: int) int
+    WHAT IF THIS IS A DREAM APART == 1
+        TAKE IT BACK int.bitOr(BARRED.EXCLUDED, int.bitOr(BARRED.SAME_CATEGORY, BARRED.SAME_ADVERTISER))
+    WHAT IF THIS IS A DREAM APART == 2
+        TAKE IT BACK int.bitOr(BARRED.EXCLUDED, BARRED.SAME_ADVERTISER)
+    TAKE IT BACK BARRED.EXCLUDED
+
+LEARN IT WELL DISTANCE(A: int, B: int, SIZE: int) int
+    STAY HERE APART = LARGER(A - B, B - A)
+    TAKE IT BACK SMALLER(APART, SIZE - APART)
+
+LEARN IT WELL BIT(N: int) int
+    TAKE IT BACK int.rotateLeft(1, N)
+
+LEARN IT WELL HAS(BITS: int, N: int) bool
+    TAKE IT BACK int.bitAnd(BITS, BIT(N)) != 0
+
+LEARN IT WELL FILLED(COUNT: int, VALUE: int) [int]
+    LIQUID METAL VALUES: [int] = []
+    REPEAT list.length(VALUES) < COUNT
+        VALUES = list.append(VALUES, VALUE)
+    TAKE IT BACK VALUES
+
+LEARN IT WELL SMALLER(A: int, B: int) int
+    WHAT IF THIS IS A DREAM A < B
+        TAKE IT BACK A
+    TAKE IT BACK B
+
+LEARN IT WELL LARGER(A: int, B: int) int
+    WHAT IF THIS IS A DREAM A > B
+        TAKE IT BACK A
+    TAKE IT BACK B

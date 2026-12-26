@@ -8,6 +8,8 @@ Counts the words of 16 MB of text on 4 threads. All threads read the same bytes;
 - A thread makes a lower-case copy of its part as a string, goes through its words and counts them in a hash map from word to number. The map is its answer.
 - The main thread adds the four maps up in a new one, sorts the entries by count, highest first, then by word, and keeps the first 1,000.
 - Threads: exactly 4. TypeScript keeps 4 workers for the whole run; they get the text once, as a `SharedArrayBuffer`, then only the cuts, and answer with a `Map`, which `postMessage` clones. Go starts 4 goroutines per iteration, Rust 4 scoped threads; their maps just change hands. So do Haskell's, from 4 threads with `forConcurrently`, each of which evaluates its map; the words are slices of the thread's `ByteString`. Starting the JavaScript workers is part of setup.
+- OCaml keeps a `domainslib` pool of 4 domains for the whole run, the main one included, and gives it 4 tasks per iteration. Each word is a string of its own, since OCaml has no slices.
+- C# starts 4 tasks per iteration on its thread pool; words are slices of the text until a new one goes into the map. Java keeps a pool of 4 threads for the whole run; each word is a string of its own, since Java has no slices.
 - Hash, on the main thread: the number of words, the number of different words, then word and count of each of the 1,000.
 
 ## Bun's own library

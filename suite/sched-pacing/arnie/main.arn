@@ -1,0 +1,280 @@
+I HAVE DETAILED FILES LIB
+
+JUDGMENT DAY IS INEVITABLE SCREEN_COUNT = 650
+
+JUDGMENT DAY IS INEVITABLE CAMPAIGN_COUNT = 120
+
+JUDGMENT DAY IS INEVITABLE FLIGHT_DAYS = 28
+
+# What a screen is expected to deliver, by hour of the week and by day of the week.
+WHAT'S IN THIS FORECAST
+    HOURS: [int]
+    DAYS: [int]
+
+# What all screens are expected to deliver, by hour of the week.
+WHAT'S IN THIS NETWORK
+    POOL: [LIB.SCREEN]
+    FORECASTS: [FORECAST]
+    HOURS: [int]
+
+WHAT'S IN THIS CAMPAIGN
+    COUNTRIES: [string]
+    CATEGORY: int
+    FIRST_DAY: int
+    LAST_DAY: int
+    GOAL: int
+
+# The campaigns that may run on a screen.
+WHAT'S IN THIS CHOICE
+    CAMPAIGNS: [int]
+
+# What a campaign wants from one screen today.
+WHAT'S IN THIS LINE
+    CAMPAIGN: int
+    QUOTA: float
+
+# The lines of screen S are those from FIRST[S] until FIRST[S + 1].
+WHAT'S IN THIS PLAN
+    AIMS: [float]
+    LINES: [LINE]
+    FIRST: [int]
+
+# Other buyers take TAKEN of a country's impressions before hour UNTIL.
+WHAT'S IN THIS SPIKE
+    UNTIL: int
+    TAKEN: float
+
+IT'S SHOWTIME
+    STAY HERE POOL = LIB.MAKE_POOL(SCREEN_COUNT, 4)
+    STAY HERE FORECASTS = MAKE_FORECASTS(POOL)
+    STAY HERE ALL = NETWORK(POOL = POOL, FORECASTS = FORECASTS, HOURS = ADD_UP(FORECASTS))
+    LIB.RUN((I: int) int => ITERATION(ALL, I))
+
+LEARN IT WELL ITERATION(ALL: NETWORK, I: int) int
+    STAY HERE CODES = LIB.COUNTRIES()
+    STAY HERE CAMPAIGNS, DRAWN = DRAW_CAMPAIGNS(ALL, LIB.SEEDED(I))
+    STAY HERE CHOICES = FIND_CHOICES(ALL.POOL, CAMPAIGNS)
+    LIQUID METAL STATE: int = DRAWN
+    LIQUID METAL HASH = LIB.START()
+
+    LIQUID METAL SERVED = ZEROS(CAMPAIGN_COUNT)
+    # First hour at which each screen is up again.
+    LIQUID METAL DOWN_UNTIL = ZEROS(SCREEN_COUNT)
+    LIQUID METAL SPIKES: {string: SPIKE} = {}
+    LIQUID METAL DAY = 0
+    REPEAT DAY < FLIGHT_DAYS
+        STAY HERE TODAY = MAKE_PLAN(ALL.FORECASTS, CAMPAIGNS, CHOICES, SERVED, DOWN_UNTIL, DAY)
+        LIQUID METAL RATES = ONES(CAMPAIGN_COUNT)
+        LIQUID METAL SERVED_TODAY = ZEROS(CAMPAIGN_COUNT)
+        STAY HERE WHOLE_DAY = SUM_OF(ALL.HOURS, DAY % 7 * 24, DAY % 7 * 24 + 24)
+        LIQUID METAL SO_FAR = 0
+        LIQUID METAL HOUR = DAY * 24
+        REPEAT HOUR < DAY * 24 + 24
+            STATE = LIB.DRAW(STATE)
+            WHAT IF THIS IS A DREAM LIB.BELOW(STATE, 2) == 0
+                STATE = LIB.DRAW(STATE)
+                STAY HERE BROKEN = LIB.BELOW(STATE, SCREEN_COUNT)
+                STATE = LIB.DRAW(STATE)
+                DOWN_UNTIL = list.put(DOWN_UNTIL, BROKEN, HOUR + 4 + LIB.BELOW(STATE, 60))
+            STATE = LIB.DRAW(STATE)
+            WHAT IF THIS IS A DREAM LIB.BELOW(STATE, 24) == 0
+                STATE = LIB.DRAW(STATE)
+                STAY HERE COUNTRY = CODES[LIB.BELOW(STATE, 12)]
+                STATE = LIB.DRAW(STATE)
+                STAY HERE UNTIL = HOUR + 3 + LIB.BELOW(STATE, 10)
+                STATE = LIB.DRAW(STATE)
+                SPIKES = map.put(SPIKES, COUNTRY, SPIKE(UNTIL = UNTIL, TAKEN = 0.4 + LIB.FRACTION(STATE) * 0.5))
+
+            SERVED_TODAY = SERVE(ALL, TODAY, RATES, SERVED_TODAY, DOWN_UNTIL, SPIKES, HOUR)
+            SO_FAR += ALL.HOURS[HOUR % 168]
+            RATES = STEER(RATES, TODAY.AIMS, SERVED_TODAY, float.fromInt(SO_FAR) / float.fromInt(WHOLE_DAY))
+            HOUR += 1
+        REPEAT C, FLIGHT in CAMPAIGNS
+            WHAT IF THIS IS A DREAM !IS_IN_FLIGHT(FLIGHT, DAY)
+                GO ON
+            SERVED = list.put(SERVED, C, SERVED[C] + SERVED_TODAY[C])
+            HASH = LIB.ADD_FLOAT(LIB.ADD(HASH, SERVED[C]), RATES[C])
+        DAY += 1
+    REPEAT C, FLIGHT in CAMPAIGNS
+        HASH = LIB.ADD(LIB.ADD(HASH, FLIGHT.GOAL), LARGER(FLIGHT.GOAL - SERVED[C], 0))
+    TAKE IT BACK HASH
+
+LEARN IT WELL ZEROS(COUNT: int) [int]
+    LIQUID METAL NUMBERS: [int] = []
+    REPEAT list.length(NUMBERS) < COUNT
+        NUMBERS = list.append(NUMBERS, 0)
+    TAKE IT BACK NUMBERS
+
+LEARN IT WELL ONES(COUNT: int) [float]
+    LIQUID METAL NUMBERS: [float] = []
+    REPEAT list.length(NUMBERS) < COUNT
+        NUMBERS = list.append(NUMBERS, 1.0)
+    TAKE IT BACK NUMBERS
+
+LEARN IT WELL SUM_OF(NUMBERS: [int], FROM: int, END: int) int
+    LIQUID METAL SUM = 0
+    REPEAT N in NUMBERS[FROM..END]
+        SUM += N
+    TAKE IT BACK SUM
+
+LEARN IT WELL LARGER(A: int, B: int) int
+    WHAT IF THIS IS A DREAM A > B
+        TAKE IT BACK A
+    TAKE IT BACK B
+
+LEARN IT WELL CLAMPED(X: float, LOW: float, HIGH: float) float
+    WHAT IF THIS IS A DREAM X < LOW
+        TAKE IT BACK LOW
+    WHAT IF THIS IS A DREAM X > HIGH
+        TAKE IT BACK HIGH
+    TAKE IT BACK X
+
+# --- Setup
+
+LEARN IT WELL MAKE_FORECASTS(POOL: [LIB.SCREEN]) [FORECAST]
+    LIQUID METAL FORECASTS: [FORECAST] = []
+    REPEAT SCREEN in POOL
+        STAY HERE HOURS = LIB.HOURLY_IMPRESSIONS(SCREEN)
+        LIQUID METAL DAYS: [int] = []
+        REPEAT list.length(DAYS) < 7
+            DAYS = list.append(DAYS, SUM_OF(HOURS, list.length(DAYS) * 24, list.length(DAYS) * 24 + 24))
+        FORECASTS = list.append(FORECASTS, FORECAST(HOURS = HOURS, DAYS = DAYS))
+    TAKE IT BACK FORECASTS
+
+LEARN IT WELL ADD_UP(FORECASTS: [FORECAST]) [int]
+    LIQUID METAL HOURS = ZEROS(168)
+    REPEAT ONE in FORECASTS
+        REPEAT HOUR, EXPECTED in ONE.HOURS
+            HOURS = list.put(HOURS, HOUR, HOURS[HOUR] + EXPECTED)
+    TAKE IT BACK HOURS
+
+# --- Campaigns
+
+LEARN IT WELL DRAW_CAMPAIGNS(ALL: NETWORK, SEED: int) ([CAMPAIGN], int)
+    STAY HERE CODES = LIB.COUNTRIES()
+    LIQUID METAL CAMPAIGNS: [CAMPAIGN] = []
+    LIQUID METAL STATE = SEED
+    REPEAT list.length(CAMPAIGNS) < CAMPAIGN_COUNT
+        LIQUID METAL COUNTRIES: [string] = []
+        REPEAT list.length(COUNTRIES) < 3
+            STATE = LIB.DRAW(STATE)
+            COUNTRIES = list.append(COUNTRIES, CODES[LIB.BELOW(STATE, 12)])
+        STATE = LIB.DRAW(STATE)
+        STAY HERE CATEGORY = LIB.BELOW(STATE, LIB.CATEGORY_COUNT)
+        STATE = LIB.DRAW(STATE)
+        STAY HERE FIRST_DAY = LIB.BELOW(STATE, FLIGHT_DAYS - 6)
+        STATE = LIB.DRAW(STATE)
+        STAY HERE LAST_DAY = FIRST_DAY + 6 + LIB.BELOW(STATE, FLIGHT_DAYS - 6 - FIRST_DAY)
+        STATE = LIB.DRAW(STATE)
+        STAY HERE PERCENT = 1 + LIB.BELOW(STATE, 8)
+        LIQUID METAL SUPPLY = 0
+        REPEAT S, SCREEN in ALL.POOL
+            WHAT IF THIS IS A DREAM !MAY_RUN(COUNTRIES, CATEGORY, SCREEN)
+                GO ON
+            LIQUID METAL DAY = FIRST_DAY
+            REPEAT DAY <= LAST_DAY
+                SUPPLY += ALL.FORECASTS[S].DAYS[DAY % 7]
+                DAY += 1
+        CAMPAIGNS = list.append(CAMPAIGNS, CAMPAIGN(
+                COUNTRIES = COUNTRIES,
+                CATEGORY = CATEGORY,
+                FIRST_DAY = FIRST_DAY,
+                LAST_DAY = LAST_DAY,
+                GOAL = SUPPLY * PERCENT / 100
+        ))
+    TAKE IT BACK CAMPAIGNS, STATE
+
+LEARN IT WELL MAY_RUN(COUNTRIES: [string], CATEGORY: int, SCREEN: LIB.SCREEN) bool
+    REPEAT COUNTRY in COUNTRIES
+        WHAT IF THIS IS A DREAM COUNTRY == SCREEN.COUNTRY
+            TAKE IT BACK int.bitAnd(SCREEN.BLOCKED_CATEGORIES, int.rotateLeft(1, CATEGORY)) == 0
+    TAKE IT BACK NEGATIVE
+
+LEARN IT WELL IS_IN_FLIGHT(FLIGHT: CAMPAIGN, DAY: int) bool
+    TAKE IT BACK FLIGHT.FIRST_DAY <= DAY && DAY <= FLIGHT.LAST_DAY
+
+LEARN IT WELL FIND_CHOICES(POOL: [LIB.SCREEN], CAMPAIGNS: [CAMPAIGN]) [CHOICE]
+    LIQUID METAL CHOICES: [CHOICE] = []
+    REPEAT SCREEN in POOL
+        LIQUID METAL FOUND: [int] = []
+        REPEAT C, FLIGHT in CAMPAIGNS
+            WHAT IF THIS IS A DREAM MAY_RUN(FLIGHT.COUNTRIES, FLIGHT.CATEGORY, SCREEN)
+                FOUND = list.append(FOUND, C)
+        CHOICES = list.append(CHOICES, CHOICE(CAMPAIGNS = FOUND))
+    TAKE IT BACK CHOICES
+
+# --- A day
+
+# A campaign that is not in flight has no aim.
+LEARN IT WELL MAKE_PLAN(FORECASTS: [FORECAST], CAMPAIGNS: [CAMPAIGN], CHOICES: [CHOICE], SERVED: [int], DOWN_UNTIL: [int], DAY: int) PLAN
+    LIQUID METAL AIMS: [float] = []
+    REPEAT C, FLIGHT in CAMPAIGNS
+        LIQUID METAL AIM = 0.0
+        WHAT IF THIS IS A DREAM IS_IN_FLIGHT(FLIGHT, DAY)
+            AIM = float.fromInt(LARGER(FLIGHT.GOAL - SERVED[C], 0)) / float.fromInt(FLIGHT.LAST_DAY - DAY + 1)
+        AIMS = list.append(AIMS, AIM)
+
+    # The forecast for today of the screens that each campaign can use.
+    LIQUID METAL REACHABLE = ZEROS(list.length(CAMPAIGNS))
+    REPEAT S, ONE in FORECASTS
+        WHAT IF THIS IS A DREAM DOWN_UNTIL[S] > DAY * 24
+            GO ON
+        REPEAT C in CHOICES[S].CAMPAIGNS
+            WHAT IF THIS IS A DREAM AIMS[C] > 0.0
+                REACHABLE = list.put(REACHABLE, C, REACHABLE[C] + ONE.DAYS[DAY % 7])
+
+    LIQUID METAL LINES: [LINE] = []
+    LIQUID METAL FIRST: [int] = []
+    REPEAT S, ONE in FORECASTS
+        FIRST = list.append(FIRST, list.length(LINES))
+        WHAT IF THIS IS A DREAM DOWN_UNTIL[S] > DAY * 24
+            GO ON
+        STAY HERE EXPECTED = float.fromInt(ONE.DAYS[DAY % 7])
+        REPEAT C in CHOICES[S].CAMPAIGNS
+            WHAT IF THIS IS A DREAM AIMS[C] > 0.0
+                LINES = list.append(LINES, LINE(CAMPAIGN = C, QUOTA = AIMS[C] * EXPECTED / float.fromInt(REACHABLE[C])))
+    TAKE IT BACK PLAN(AIMS = AIMS, LINES = LINES, FIRST = list.append(FIRST, list.length(LINES)))
+
+# What each campaign was served today once this hour is over.
+LEARN IT WELL SERVE(ALL: NETWORK, TODAY: PLAN, RATES: [float], BEFORE: [int], DOWN_UNTIL: [int], SPIKES: {string: SPIKE}, HOUR: int) [int]
+    LIQUID METAL SERVED = BEFORE
+    REPEAT S, ONE in ALL.FORECASTS
+        STAY HERE FROM = TODAY.FIRST[S]
+        STAY HERE END = TODAY.FIRST[S + 1]
+        STAY HERE EXPECTED = float.fromInt(ONE.HOURS[HOUR % 168])
+        WHAT IF THIS IS A DREAM EXPECTED == 0.0 || FROM == END || DOWN_UNTIL[S] > HOUR
+            GO ON
+        LIQUID METAL SUPPLY = EXPECTED
+        STAY HERE OTHERS = SPIKES[ALL.POOL[S].COUNTRY]
+        WHAT IF THIS IS A DREAM OTHERS != NO CHANCE
+            WHAT IF THIS IS A DREAM OTHERS.UNTIL > HOUR
+                SUPPLY = float.floor(EXPECTED * (1.0 - OTHERS.TAKEN))
+
+        STAY HERE SHARE_OF_DAY = EXPECTED / float.fromInt(ONE.DAYS[HOUR / 24 % 7])
+        LIQUID METAL ASKED: [float] = []
+        LIQUID METAL SUM = 0.0
+        LIQUID METAL AT = FROM
+        REPEAT AT < END
+            STAY HERE WANTED = TODAY.LINES[AT].QUOTA * SHARE_OF_DAY * RATES[TODAY.LINES[AT].CAMPAIGN]
+            ASKED = list.append(ASKED, WANTED)
+            SUM += WANTED
+            AT += 1
+        LIQUID METAL SCALE = 1.0
+        WHAT IF THIS IS A DREAM SUM > SUPPLY
+            SCALE = SUPPLY / SUM
+        REPEAT N, WANTED in ASKED
+            STAY HERE C = TODAY.LINES[FROM + N].CAMPAIGN
+            SERVED = list.put(SERVED, C, SERVED[C] + LIB.WHOLE(WANTED * SCALE))
+    TAKE IT BACK SERVED
+
+LEARN IT WELL STEER(RATES: [float], AIMS: [float], SERVED: [int], SHARE_OF_DAY: float) [float]
+    LIQUID METAL NEXT: [float] = []
+    REPEAT C, RATE in RATES
+        STAY HERE AIM = AIMS[C]
+        WHAT IF THIS IS A DREAM AIM == 0.0
+            NEXT = list.append(NEXT, RATE)
+            GO ON
+        STAY HERE BEHIND = (AIM * SHARE_OF_DAY - float.fromInt(SERVED[C])) / AIM
+        STAY HERE CORRECTION = CLAMPED(2.0 * BEHIND, -0.2, 0.2)
+        NEXT = list.append(NEXT, CLAMPED(RATE * (1.0 + CORRECTION), 0.25, 4.0))
+    TAKE IT BACK NEXT

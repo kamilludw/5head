@@ -1,0 +1,30 @@
+{
+  "reflection": [
+    { "type": "BidRequest", "allDeclaredConstructors": true, "allDeclaredFields": true, "allDeclaredMethods": true },
+    { "type": "BidRequest$Banner", "allDeclaredConstructors": true, "allDeclaredFields": true, "allDeclaredMethods": true },
+    { "type": "BidRequest$Deal", "allDeclaredConstructors": true, "allDeclaredFields": true, "allDeclaredMethods": true },
+    { "type": "BidRequest$Device", "allDeclaredConstructors": true, "allDeclaredFields": true, "allDeclaredMethods": true },
+    { "type": "BidRequest$Dooh", "allDeclaredConstructors": true, "allDeclaredFields": true, "allDeclaredMethods": true },
+    { "type": "BidRequest$Geo", "allDeclaredConstructors": true, "allDeclaredFields": true, "allDeclaredMethods": true },
+    { "type": "BidRequest$Imp", "allDeclaredConstructors": true, "allDeclaredFields": true, "allDeclaredMethods": true },
+    { "type": "BidRequest$Pmp", "allDeclaredConstructors": true, "allDeclaredFields": true, "allDeclaredMethods": true },
+    { "type": "BidRequest$Publisher", "allDeclaredConstructors": true, "allDeclaredFields": true, "allDeclaredMethods": true },
+    { "type": "BidRequest$Quantity", "allDeclaredConstructors": true, "allDeclaredFields": true, "allDeclaredMethods": true },
+    { "type": "BidRequest$Source", "allDeclaredConstructors": true, "allDeclaredFields": true, "allDeclaredMethods": true },
+    { "type": "BidRequest$SupplyChain", "allDeclaredConstructors": true, "allDeclaredFields": true, "allDeclaredMethods": true },
+    { "type": "BidRequest$SupplyNode", "allDeclaredConstructors": true, "allDeclaredFields": true, "allDeclaredMethods": true },
+    { "type": "BidRequest$Video", "allDeclaredConstructors": true, "allDeclaredFields": true, "allDeclaredMethods": true },
+    { "type": "Reply$Auction", "allDeclaredConstructors": true, "allDeclaredFields": true, "allDeclaredMethods": true },
+    { "type": "Reply$Blocked", "allDeclaredConstructors": true, "allDeclaredFields": true, "allDeclaredMethods": true },
+    { "type": "Reply$Media", "allDeclaredConstructors": true, "allDeclaredFields": true, "allDeclaredMethods": true },
+    { "type": "Reply$Orientation", "allDeclaredConstructors": true, "allDeclaredFields": true, "allDeclaredMethods": true },
+    { "type": "Reply$PartnerDeal", "allDeclaredConstructors": true, "allDeclaredFields": true, "allDeclaredMethods": true },
+    { "type": "Reply$PartnerRequest", "allDeclaredConstructors": true, "allDeclaredFields": true, "allDeclaredMethods": true },
+    { "type": "Reply$PartnerScreen", "allDeclaredConstructors": true, "allDeclaredFields": true, "allDeclaredMethods": true },
+    { "type": "Reply$Range", "allDeclaredConstructors": true, "allDeclaredFields": true, "allDeclaredMethods": true },
+    { "type": "Reply$Reason", "allDeclaredConstructors": true, "allDeclaredFields": true, "allDeclaredMethods": true },
+    { "type": "Reply$Rejection", "allDeclaredConstructors": true, "allDeclaredFields": true, "allDeclaredMethods": true },
+    { "type": "Reply$Spot", "allDeclaredConstructors": true, "allDeclaredFields": true, "allDeclaredMethods": true },
+    { "type": "Reply$Totals", "allDeclaredConstructors": true, "allDeclaredFields": true, "allDeclaredMethods": true }
+  ]
+}

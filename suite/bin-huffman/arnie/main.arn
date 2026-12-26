@@ -1,0 +1,287 @@
+I HAVE DETAILED FILES LIB
+
+JUDGMENT DAY IS INEVITABLE SOURCE_SIZE = 524288
+
+JUDGMENT DAY IS INEVITABLE BLOCKS = 48
+
+JUDGMENT DAY IS INEVITABLE MIN_BLOCK = 32768
+
+JUDGMENT DAY IS INEVITABLE BLOCK_SPREAD = 65537
+
+JUDGMENT DAY IS INEVITABLE SYMBOLS = 256
+
+JUDGMENT DAY IS INEVITABLE MAX_BITS = 12
+
+JUDGMENT DAY IS INEVITABLE TABLE_SIZE = 4096
+
+JUDGMENT DAY IS INEVITABLE HEADER_SIZE = 128
+
+# A leaf has its symbol as ORDER, an inner node a number from 256 on.
+WHAT'S IN THIS NODE
+    WEIGHT: int
+    ORDER: int
+
+# The ORDER of both.
+WHAT'S IN THIS CHILDREN
+    LEFT: int
+    RIGHT: int
+
+IT'S SHOWTIME
+    STAY HERE SOURCES = MAKE_SOURCES()
+    LIB.RUN((I: int) int => ITERATION(SOURCES, I))
+
+LEARN IT WELL ITERATION(SOURCES: [bytes], I: int) int
+    LIQUID METAL HASH = LIB.START()
+    LIQUID METAL STATE = LIB.SEEDED(I)
+    LIQUID METAL N = 0
+    REPEAT N < BLOCKS
+        STATE = LIB.DRAW(STATE)
+        STAY HERE SOURCE = SOURCES[LIB.BELOW(STATE, 4)]
+        STATE = LIB.DRAW(STATE)
+        STAY HERE SIZE = MIN_BLOCK + LIB.BELOW(STATE, BLOCK_SPREAD)
+        STATE = LIB.DRAW(STATE)
+        STAY HERE FROM = LIB.BELOW(STATE, SOURCE_SIZE - SIZE)
+        STAY HERE BLOCK = bytes.slice(SOURCE, FROM, FROM + SIZE)
+        STAY HERE PACKED = ENCODED(BLOCK)
+        WHAT IF THIS IS A DREAM DECODED(PACKED, SIZE) != BLOCK
+            trap("block {N} did not survive")
+        HASH = LIB.ADD_BYTES(HASH, bytes.slice(PACKED, 0, HEADER_SIZE))
+        WHAT IF THIS IS A DREAM I % 8 == 7
+            HASH = LIB.ADD_BYTES(HASH, PACKED)
+        I GUESS NOT
+            HASH = LIB.ADD(HASH, bytes.length(PACKED))
+        N += 1
+    TAKE IT BACK HASH
+
+# --- The tree
+
+LEARN IT WELL IS_BEFORE(A: NODE, B: NODE) bool
+    TAKE IT BACK A.WEIGHT < B.WEIGHT || A.WEIGHT == B.WEIGHT && A.ORDER < B.ORDER
+
+# The inner nodes in the order of their numbers. The last one is the root.
+LEARN IT WELL BUILD_TREE(COUNTS: [int]) [CHILDREN]
+    LIQUID METAL TREE: [CHILDREN] = []
+    LIQUID METAL HEAP: [NODE] = []
+    REPEAT _ in COUNTS
+        HEAP = list.append(HEAP, NODE(WEIGHT = 0, ORDER = 0))
+    LIQUID METAL SIZE = 0
+    LIQUID METAL ORDER = 0
+    REPEAT ORDER < SYMBOLS || SIZE > 1
+        LIQUID METAL WEIGHT = 0
+        WHAT IF THIS IS A DREAM ORDER < SYMBOLS
+            WEIGHT = COUNTS[ORDER]
+        I GUESS NOT
+            # Take the two least from the heap.
+            LIQUID METAL TAKEN: [int] = []
+            REPEAT list.length(TAKEN) < 2
+                TAKEN = list.append(TAKEN, HEAP[0].ORDER)
+                WEIGHT += HEAP[0].WEIGHT
+                SIZE -= 1
+                STAY HERE LAST = HEAP[SIZE]
+                LIQUID METAL AT = 0
+                REPEAT 2 * AT + 1 < SIZE
+                    LIQUID METAL CHILD = 2 * AT + 1
+                    WHAT IF THIS IS A DREAM CHILD + 1 < SIZE && IS_BEFORE(HEAP[CHILD + 1], HEAP[CHILD])
+                        CHILD += 1
+                    WHAT IF THIS IS A DREAM !IS_BEFORE(HEAP[CHILD], LAST)
+                        ABORT MISSION
+                    HEAP = list.put(HEAP, AT, HEAP[CHILD])
+                    AT = CHILD
+                HEAP = list.put(HEAP, AT, LAST)
+            TREE = list.append(TREE, CHILDREN(LEFT = TAKEN[0], RIGHT = TAKEN[1]))
+        WHAT IF THIS IS A DREAM WEIGHT > 0
+            STAY HERE ADDED = NODE(WEIGHT = WEIGHT, ORDER = ORDER)
+            LIQUID METAL AT = SIZE
+            SIZE += 1
+            REPEAT AT > 0 && IS_BEFORE(ADDED, HEAP[(AT - 1) / 2])
+                HEAP = list.put(HEAP, AT, HEAP[(AT - 1) / 2])
+                AT = (AT - 1) / 2
+            HEAP = list.put(HEAP, AT, ADDED)
+        ORDER += 1
+    TAKE IT BACK TREE
+
+# The depth of every leaf, 0 for a symbol that does not occur.
+LEARN IT WELL DEPTHS(COUNTS: [int]) [int]
+    STAY HERE TREE = BUILD_TREE(COUNTS)
+    WHAT IF THIS IS A DREAM list.length(TREE) == 0
+        # A lone symbol still needs a bit.
+        TAKE IT BACK COUNTS.map((COUNT: int) int => SMALLER(COUNT, 1))
+    LIQUID METAL FOUND = FILLED(SYMBOLS + list.length(TREE), 0)
+    LIQUID METAL PLACE = list.length(TREE) - 1
+    REPEAT PLACE >= 0
+        STAY HERE DEPTH = FOUND[SYMBOLS + PLACE] + 1
+        FOUND = list.put(FOUND, TREE[PLACE].LEFT, DEPTH)
+        FOUND = list.put(FOUND, TREE[PLACE].RIGHT, DEPTH)
+        PLACE -= 1
+    TAKE IT BACK FOUND[0..SYMBOLS]
+
+LEARN IT WELL FIND_LENGTHS(COUNTS: [int]) [int]
+    LIQUID METAL HALVED = COUNTS
+    LIQUID METAL LENGTHS = DEPTHS(HALVED)
+    REPEAT LENGTHS.fold(0, (MOST: int, LENGTH: int) int => LARGER(MOST, LENGTH)) > MAX_BITS
+        HALVED = HALVED.map((COUNT: int) int => (COUNT + 1) / 2)
+        LENGTHS = DEPTHS(HALVED)
+    TAKE IT BACK LENGTHS
+
+LEARN IT WELL CANONICAL_CODES(LENGTHS: [int]) [int]
+    LIQUID METAL CODES = FILLED(SYMBOLS, 0)
+    LIQUID METAL NEXT = 0
+    LIQUID METAL LENGTH = 1
+    REPEAT LENGTH <= MAX_BITS
+        NEXT = NEXT * 2
+        REPEAT SYMBOL, WANTED in LENGTHS
+            WHAT IF THIS IS A DREAM WANTED == LENGTH
+                CODES = list.put(CODES, SYMBOL, NEXT)
+                NEXT += 1
+        LENGTH += 1
+    TAKE IT BACK CODES
+
+LEARN IT WELL FILLED(COUNT: int, VALUE: int) [int]
+    LIQUID METAL VALUES: [int] = []
+    REPEAT list.length(VALUES) < COUNT
+        VALUES = list.append(VALUES, VALUE)
+    TAKE IT BACK VALUES
+
+LEARN IT WELL SMALLER(A: int, B: int) int
+    WHAT IF THIS IS A DREAM A < B
+        TAKE IT BACK A
+    TAKE IT BACK B
+
+LEARN IT WELL LARGER(A: int, B: int) int
+    WHAT IF THIS IS A DREAM A > B
+        TAKE IT BACK A
+    TAKE IT BACK B
+
+# --- The bits
+
+LEARN IT WELL ENCODED(INPUT: bytes) bytes
+    STAY HERE SIZE = bytes.length(INPUT)
+    LIQUID METAL COUNTS = FILLED(SYMBOLS, 0)
+    LIQUID METAL AT = 0
+    REPEAT AT < SIZE
+        STAY HERE SYMBOL = bytes.at(INPUT, AT)
+        COUNTS = list.put(COUNTS, SYMBOL, COUNTS[SYMBOL] + 1)
+        AT += 1
+    STAY HERE LENGTHS = FIND_LENGTHS(COUNTS)
+    STAY HERE CODES = CANONICAL_CODES(LENGTHS)
+
+    LIQUID METAL OUT: [int] = []
+    REPEAT list.length(OUT) < HEADER_SIZE
+        STAY HERE EVEN = 2 * list.length(OUT)
+        OUT = list.append(OUT, LENGTHS[EVEN] * 16 + LENGTHS[EVEN + 1])
+
+    LIQUID METAL BUFFER = 0
+    LIQUID METAL PENDING = 0
+    AT = 0
+    REPEAT AT < SIZE
+        STAY HERE SYMBOL = bytes.at(INPUT, AT)
+        # Fewer than 20 bits are in use, and what a shift to the right wraps around is cut off.
+        BUFFER = int.bitOr(int.rotateLeft(int.bitAnd(BUFFER, 255), LENGTHS[SYMBOL]), CODES[SYMBOL])
+        PENDING += LENGTHS[SYMBOL]
+        REPEAT PENDING >= 8
+            PENDING -= 8
+            OUT = list.append(OUT, int.bitAnd(int.rotateLeft(BUFFER, -PENDING), 255))
+        AT += 1
+    WHAT IF THIS IS A DREAM PENDING > 0
+        OUT = list.append(OUT, int.bitAnd(int.rotateLeft(BUFFER, 8 - PENDING), 255))
+    TAKE IT BACK LIB.FROM_VALUES(OUT)
+
+# For every 12 bits the symbol they start with, and in the low four bits the length of its code.
+LEARN IT WELL MAKE_TABLE(LENGTHS: [int]) [int]
+    LIQUID METAL TABLE = FILLED(TABLE_SIZE, 0)
+    REPEAT SYMBOL, CODE in CANONICAL_CODES(LENGTHS)
+        STAY HERE LENGTH = LENGTHS[SYMBOL]
+        WHAT IF THIS IS A DREAM LENGTH == 0
+            GO ON
+        STAY HERE SPAN = int.rotateLeft(1, MAX_BITS - LENGTH)
+        LIQUID METAL AT = CODE * SPAN
+        REPEAT AT < (CODE + 1) * SPAN
+            TABLE = list.put(TABLE, AT, SYMBOL * 16 + LENGTH)
+            AT += 1
+    TAKE IT BACK TABLE
+
+LEARN IT WELL DECODED(PACKED: bytes, SIZE: int) bytes
+    LIQUID METAL LENGTHS: [int] = []
+    LIQUID METAL AT = 0
+    REPEAT AT < HEADER_SIZE
+        LENGTHS = list.append(LENGTHS, bytes.at(PACKED, AT) / 16)
+        LENGTHS = list.append(LENGTHS, bytes.at(PACKED, AT) % 16)
+        AT += 1
+    STAY HERE TABLE = MAKE_TABLE(LENGTHS)
+
+    STAY HERE END = bytes.length(PACKED)
+    LIQUID METAL OUT: [int] = []
+    LIQUID METAL BUFFER = 0
+    LIQUID METAL PENDING = 0
+    REPEAT list.length(OUT) < SIZE
+        REPEAT PENDING < MAX_BITS
+            BUFFER = int.bitAnd(BUFFER, TABLE_SIZE - 1) * 256
+            WHAT IF THIS IS A DREAM AT < END
+                BUFFER += bytes.at(PACKED, AT)
+            AT += 1
+            PENDING += 8
+        STAY HERE ENTRY = TABLE[int.bitAnd(int.rotateLeft(BUFFER, MAX_BITS - PENDING), TABLE_SIZE - 1)]
+        OUT = list.append(OUT, ENTRY / 16)
+        PENDING -= ENTRY % 16
+    TAKE IT BACK LIB.FROM_VALUES(OUT)
+
+# --- The sources
+
+LEARN IT WELL MAKE_SOURCES() [bytes]
+    STAY HERE TEXT, AFTER_TEXT = MAKE_TEXT(LIB.SEEDED(1))
+    STAY HERE RESIDUALS, AFTER_RESIDUALS = MAKE_RESIDUALS(AFTER_TEXT)
+    STAY HERE HEXADECIMAL, AFTER_HEXADECIMAL = MAKE_HEXADECIMAL(AFTER_RESIDUALS)
+    TAKE IT BACK [TEXT, RESIDUALS, HEXADECIMAL, MAKE_MASK(AFTER_HEXADECIMAL)]
+
+LEARN IT WELL MAKE_TEXT(SEED: int) (bytes, int)
+    LIQUID METAL LINES: [string] = []
+    LIQUID METAL SIZE = 0
+    LIQUID METAL STATE = SEED
+    REPEAT SIZE < SOURCE_SIZE
+        STAY HERE HOUR = LIB.DRAW(STATE)
+        STAY HERE MINUTE = LIB.DRAW(HOUR)
+        STAY HERE SCREEN = LIB.DRAW(MINUTE)
+        STAY HERE CAMPAIGN = LIB.DRAW(SCREEN)
+        STATE = LIB.DRAW(CAMPAIGN)
+        STAY HERE CLOCK = "{PADDED(LIB.BELOW(HOUR, 24), 100)}:{PADDED(LIB.BELOW(MINUTE, 60), 100)}"
+        STAY HERE PLAY = "SCR-{PADDED(LIB.BELOW(SCREEN, 3000), 1000000)} played cmp-{PADDED(LIB.BELOW(CAMPAIGN, 80), 1000)}"
+        STAY HERE LINE = "{CLOCK} {PLAY} for {7800 + LIB.BELOW(STATE, 9000)} ms\n"
+        LINES = list.append(LINES, LINE)
+        SIZE += string.length(LINE)
+    TAKE IT BACK bytes.slice(bytes.encode(string.join(LINES, "")), 0, SOURCE_SIZE), STATE
+
+# N with zeros in front, as many digits as LIMIT has zeros.
+LEARN IT WELL PADDED(N: int, LIMIT: int) string
+    TAKE IT BACK string.cut(string.fromInt(LIMIT + N), "1")[1]
+
+# Each group of 16 values is half as common as the one before.
+LEARN IT WELL MAKE_RESIDUALS(SEED: int) (bytes, int)
+    LIQUID METAL VALUES: [int] = []
+    LIQUID METAL STATE = SEED
+    REPEAT list.length(VALUES) < SOURCE_SIZE
+        STATE = LIB.DRAW(STATE)
+        STAY HERE GROUP = SMALLER(int.leadingZeros(STATE) - 32, 15)
+        STATE = LIB.DRAW(STATE)
+        VALUES = list.append(VALUES, 16 * GROUP + LIB.BELOW(STATE, 16))
+    TAKE IT BACK LIB.FROM_VALUES(VALUES), STATE
+
+LEARN IT WELL MAKE_HEXADECIMAL(SEED: int) (bytes, int)
+    STAY HERE DIGITS = bytes.encode("0123456789abcdef")
+    LIQUID METAL VALUES: [int] = []
+    LIQUID METAL STATE = SEED
+    REPEAT list.length(VALUES) < SOURCE_SIZE
+        STATE = LIB.DRAW(STATE)
+        VALUES = list.append(VALUES, bytes.at(DIGITS, LIB.BELOW(STATE, 16)))
+    TAKE IT BACK LIB.FROM_VALUES(VALUES), STATE
+
+LEARN IT WELL MAKE_MASK(SEED: int) bytes
+    LIQUID METAL VALUES: [int] = []
+    LIQUID METAL STATE = SEED
+    REPEAT list.length(VALUES) < SOURCE_SIZE
+        STATE = LIB.DRAW(STATE)
+        STAY HERE END = SMALLER(list.length(VALUES) + 1 + LIB.BELOW(STATE, 50000), SOURCE_SIZE)
+        STATE = LIB.DRAW(STATE)
+        STAY HERE VALUE = 255 * LIB.BELOW(STATE, 2)
+        REPEAT list.length(VALUES) < END
+            VALUES = list.append(VALUES, VALUE)
+    TAKE IT BACK LIB.FROM_VALUES(VALUES)

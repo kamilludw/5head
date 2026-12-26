@@ -1,0 +1,47 @@
+# Unsigned numbers of 64 bits that wrap around. An int holds the same bits, so a number from 2^63 on is negative. Arnie's
+# own arithmetic stops the program when a result doesn't fit.
+
+JUDGMENT DAY IS INEVITABLE LOW_BITS = 4294967295
+
+## The sum, modulo 2^64.
+TURN IT ON LEARN IT WELL PLUS(X: int, Y: int) int
+    STAY HERE LOW = int.bitAnd(X, LOW_BITS) + int.bitAnd(Y, LOW_BITS)
+    TAKE IT BACK OF_HALVES(HIGH_HALF(X) + HIGH_HALF(Y) + LOW / 4294967296, LOW)
+
+## The product, modulo 2^64.
+TURN IT ON LEARN IT WELL TIMES(X: int, Y: int) int
+    STAY HERE X_LOW = int.bitAnd(X, LOW_BITS)
+    STAY HERE Y_LOW = int.bitAnd(Y, LOW_BITS)
+    # The product of two low halves can pass 2^63, so X_LOW goes in by 16 bits at a time.
+    STAY HERE BOTTOM = int.bitAnd(X_LOW, 65535) * Y_LOW
+    STAY HERE MIDDLE = X_LOW / 65536 * Y_LOW + BOTTOM / 65536
+    # Only the low half of these counts.
+    STAY HERE CROSSED = int.bitAnd(HIGH_HALF(X) * Y_LOW, LOW_BITS) + int.bitAnd(X_LOW * HIGH_HALF(Y), LOW_BITS)
+    TAKE IT BACK OF_HALVES(MIDDLE / 65536 + CROSSED, int.bitAnd(MIDDLE, 65535) * 65536 + int.bitAnd(BOTTOM, 65535))
+
+## X shifted right by 2 to 63 bits.
+TURN IT ON LEARN IT WELL SHIFT_RIGHT(X: int, BITS: int) int
+    TAKE IT BACK int.bitAnd(int.rotateLeft(X, -BITS), int.rotateLeft(1, 64 - BITS) - 1)
+
+## The remainder for an N below 2^31.
+TURN IT ON LEARN IT WELL REMAINDER(X: int, N: int) int
+    TAKE IT BACK (SHIFT_RIGHT(X, 32) % N * 4294967296 + int.bitAnd(X, LOW_BITS)) % N
+
+## The 8 bytes at a place, little-endian.
+TURN IT ON LEARN IT WELL READ(FROM: bytes, AT: int) int
+    TAKE IT BACK OF_HALVES(READ_HALF(FROM, AT + 4), READ_HALF(FROM, AT))
+
+## The 4 bytes at a place, little-endian.
+TURN IT ON LEARN IT WELL READ_HALF(FROM: bytes, AT: int) int
+    STAY HERE HALF = bytes.readLE(FROM, AT, 4)
+    WHAT IF THIS IS A DREAM HALF == NO CHANCE
+        trap("no 4 bytes at {AT}")
+    TAKE IT BACK HALF
+
+# With its sign, which keeps its product with a low half below 2^63.
+LEARN IT WELL HIGH_HALF(X: int) int
+    TAKE IT BACK (X - int.bitAnd(X, LOW_BITS)) / 4294967296
+
+# The low 32 bits of each.
+LEARN IT WELL OF_HALVES(HIGH: int, LOW: int) int
+    TAKE IT BACK int.bitOr(int.rotateLeft(int.bitAnd(HIGH, LOW_BITS), 32), int.bitAnd(LOW, LOW_BITS))

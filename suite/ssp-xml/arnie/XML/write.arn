@@ -1,0 +1,101 @@
+## How a document is written.
+TURN IT ON WHAT'S IN THIS STYLE
+    # URLs as CDATA.
+    HAS_CDATA: bool
+    # Characters beyond ASCII as references.
+    HAS_REFERENCES: bool
+
+## What a line of a document holds.
+TURN IT ON WHAT THE HELL ARE YOU MARKUP
+    # The start of an element that goes on over the next lines.
+    OPENING(string)
+    # The end of the last one that is open.
+    CLOSING
+    # An element, by name and text.
+    ELEMENT(string, string)
+    # An element with a URL as its text.
+    LINK(string, string)
+    # Markup as it stands.
+    RAW(string)
+
+## A line of a document.
+TURN IT ON WHAT'S IN THIS LINE
+    MARKUP: MARKUP
+    ATTRIBUTES: [ATTRIBUTE]
+
+## The document made of these lines.
+TURN IT ON LEARN IT WELL WRITTEN(LINES: [LINE], WAY: STYLE) string
+    LIQUID METAL PARTS = ["<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"]
+    LIQUID METAL OPEN: [string] = []
+    REPEAT ONE in LINES
+        HOW DO I LOOK ONE.MARKUP
+            OPENING(NAME)
+                PARTS = list.append(PARTS, "{INDENTATION(OPEN)}{TAG_TEXT(NAME, ONE.ATTRIBUTES, WAY)}\n")
+                OPEN = list.append(OPEN, NAME)
+            CLOSING
+                STAY HERE NAME = OPEN[list.length(OPEN) - 1]
+                OPEN = OPEN[0..list.length(OPEN) - 1]
+                PARTS = list.append(PARTS, "{INDENTATION(OPEN)}</{NAME}>\n")
+            ELEMENT(NAME, CONTENT)
+                STAY HERE START = TAG_TEXT(NAME, ONE.ATTRIBUTES, WAY)
+                PARTS = list.append(PARTS, "{INDENTATION(OPEN)}{START}{ESCAPED(CONTENT, WAY)}</{NAME}>\n")
+            LINK(NAME, URL)
+                STAY HERE START = TAG_TEXT(NAME, ONE.ATTRIBUTES, WAY)
+                LIQUID METAL CONTENT = "<![CDATA[{URL}]]>"
+                WHAT IF THIS IS A DREAM !WAY.HAS_CDATA
+                    CONTENT = ESCAPED(URL, WAY)
+                PARTS = list.append(PARTS, "{INDENTATION(OPEN)}{START}{CONTENT}</{NAME}>\n")
+            RAW(CONTENT)
+                PARTS = list.append(PARTS, "{INDENTATION(OPEN)}{CONTENT}\n")
+    TAKE IT BACK string.join(PARTS, "")
+
+LEARN IT WELL INDENTATION(OPEN: [string]) string
+    LIQUID METAL SPACES = ""
+    REPEAT _ in OPEN
+        SPACES = "{SPACES}  "
+    TAKE IT BACK SPACES
+
+LEARN IT WELL TAG_TEXT(NAME: string, ATTRIBUTES: [ATTRIBUTE], WAY: STYLE) string
+    LIQUID METAL PARTS = ["<{NAME}"]
+    REPEAT ONE in ATTRIBUTES
+        PARTS = list.append(PARTS, " {ONE.NAME}=\"{ESCAPED(ONE.VALUE, WAY)}\"")
+    TAKE IT BACK string.join(list.append(PARTS, ">"), "")
+
+# Copies the runs between the characters it replaces.
+LEARN IT WELL ESCAPED(CONTENT: string, WAY: STYLE) string
+    STAY HERE SOURCE = bytes.encode(CONTENT)
+    LIQUID METAL PARTS: [string] = []
+    LIQUID METAL FROM = 0
+    LIQUID METAL AT = 0
+    REPEAT AT < bytes.length(SOURCE)
+        STAY HERE POINT, WIDTH = bytes.readScalar(SOURCE, AT, AFFIRMATIVE)
+        WHAT IF THIS IS A DREAM POINT == NO CHANCE
+            trap("a string is UTF-8")
+        STAY HERE REPLACEMENT = ESCAPE_OF(POINT, WAY.HAS_REFERENCES)
+        WHAT IF THIS IS A DREAM REPLACEMENT != NO CHANCE
+            PARTS = list.append(list.append(PARTS, TEXT_IN(SOURCE, FROM, AT)), REPLACEMENT)
+            FROM = AT + WIDTH
+        AT += WIDTH
+    WHAT IF THIS IS A DREAM FROM == 0
+        TAKE IT BACK CONTENT
+    TAKE IT BACK string.join(list.append(PARTS, TEXT_IN(SOURCE, FROM, AT)), "")
+
+LEARN IT WELL ESCAPE_OF(POINT: int, HAS_REFERENCES: bool) string?
+    WHAT IF THIS IS A DREAM POINT == 38
+        TAKE IT BACK "&amp;"
+    WHAT IF THIS IS A DREAM POINT == 60
+        TAKE IT BACK "&lt;"
+    WHAT IF THIS IS A DREAM POINT == 62
+        TAKE IT BACK "&gt;"
+    WHAT IF THIS IS A DREAM POINT == 34
+        TAKE IT BACK "&quot;"
+    WHAT IF THIS IS A DREAM POINT == 39
+        TAKE IT BACK "&apos;"
+    WHAT IF THIS IS A DREAM POINT < 128 || !HAS_REFERENCES
+        TAKE IT BACK NO CHANCE
+    WHAT IF THIS IS A DREAM POINT < 256
+        TAKE IT BACK "&#{POINT};"
+    STAY HERE DIGITS = string.fromIntBase(POINT, 16)
+    WHAT IF THIS IS A DREAM DIGITS == NO CHANCE
+        trap("16 is a base")
+    TAKE IT BACK "&#x{CHARACTERS.ASCII_UPPER(DIGITS)};"
